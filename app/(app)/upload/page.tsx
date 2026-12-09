@@ -3,10 +3,10 @@
 // "Go topic-free"); a topic tunes the pace target and adds tips for that topic (components/topic).
 // An optional pasted script is compared with what was said (components/script). The shared "Get feedback"
 // step that sends it all lives in components/practice.
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import formatSize from "@/lib/format-size";
 import Link from "next/link";
-import {FileAudio, LockKeyhole, Upload as UploadIcon} from "lucide-react";
+import {FileAudio, LockKeyhole, Trash2, Upload as UploadIcon} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import Waiting from "@/components/upload/waiting";
 import PracticeSwitch from "@/components/practice-switch";
@@ -18,6 +18,15 @@ import {Button} from "@/components/ui/button";
 export default function UploadPage() {
     const [file, setFile] = useState<File | null>(null);
     const [message, setMessage] = useState("");
+    // a link to the chosen file inside this browser, so it can be played before anything is uploaded
+    const [previewUrl, setPreviewUrl] = useState("");
+    useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+
+    function chooseFile(next: File | null) {
+        setFile(next);
+        setPreviewUrl(next ? URL.createObjectURL(next) : "");
+        setMessage("");
+    }
     const [busy, setBusy] = useState(false)
     // the topic, its popups, and the upload + analyze step (opens the results page when it's done)
     const scriptFlow = useScript();
@@ -68,15 +77,26 @@ export default function UploadPage() {
                         ) : (
                             <span>
                                 <span className="block text-2xl font-semibold">Choose an audio file</span>
-                                <span className="mt-1 block text-muted-foreground">MP3, WAV or M4A, up to 50 MB</span>
+                                <span className="mt-1 block text-muted-foreground">MP3, WAV or M4A, up to 50 MB. The first 10 minutes are analyzed</span>
                             </span>
                         )}
                     </label>
                     {/* accept only filters the file picker; real checks happen in validateAudio */}
                     {/* sr-only hides the plain browser input but keeps it usable for keyboards and screen readers */}
-                    <input id="audio" type="file" accept="audio/*" required
-                        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    <input id="audio" type="file" accept="audio/*"
+                        onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
+                        // emptied on every click, so a removed file can be chosen again
+                        onClick={(e) => { e.currentTarget.value = ""; }}
                         className="sr-only" />
+                    {file && (
+                        <div className="space-y-2">
+                            <p className="text-sm text-muted-foreground">Listen first to check it&apos;s the right one.</p>
+                            <audio controls src={previewUrl} aria-label={`Preview of ${file.name}`} className="w-full" />
+                            <Button type="button" variant="ghost" onClick={() => chooseFile(null)} className="h-11">
+                                <Trash2 /> Remove this file
+                            </Button>
+                        </div>
+                    )}
                     {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
                     <Button type="submit" disabled={!file} size="lg" className="h-12 w-full text-base">
                         Upload and analyze
