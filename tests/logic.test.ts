@@ -1,8 +1,9 @@
 // Checks for the small rules that decide outcomes. Run with: npm test (Node's test runner; tsx reads TypeScript and "@/").
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isOldEnough } from "@/lib/age-check";
+import { isOldEnough, parseBirth } from "@/lib/age-check";
 import { duplicateIds } from "@/lib/duplicates";
+import { limitMessage } from "@/lib/limits";
 import { parseFeedback } from "@/lib/feedback/anthropic";
 import { compareScript } from "@/lib/script/compare-script";
 import { wordsPerMin } from "@/lib/metrics/wpm";
@@ -13,6 +14,16 @@ test("age check: 13+ only, and this month's birthday counts as not yet", () => {
   assert.equal(isOldEnough(2013, 11, today), false); // birthday this month: played safe
   assert.equal(isOldEnough(2013, 12, today), false); // turns 13 next month
   assert.equal(isOldEnough(1990, 1, today), true);
+});
+
+test("age check: the server rejects birth values that aren't a real month and year", () => {
+  assert.deepEqual(parseBirth("5", "2000"), { month: 5, year: 2000 });
+  assert.equal(parseBirth(0, 2000), null);
+  assert.equal(parseBirth(13, 2000), null);
+  assert.equal(parseBirth(5, 2.5), null);
+  assert.equal(parseBirth(5, 1800), null);
+  assert.equal(parseBirth(5, new Date().getFullYear() + 1), null);
+  assert.equal(parseBirth(undefined, "x"), null);
 });
 
 const row = (id: string, created_at: string, status = "done", size_bytes = 100, duration_ms: number | null = 5000) =>
@@ -62,4 +73,14 @@ test("script: skipped words are found, fillers don't count as added", () => {
 test("pace: under 5 seconds of speech is too short to measure", () => {
   assert.equal(wordsPerMin(said("hi there")), 0);
   assert.equal(wordsPerMin(said("one two three four five six seven eight nine ten eleven twelve thirteen fourteen")), 153);
+});
+
+test("spending limits: per person, then the whole app, with env overrides", () => {
+  const env = {} as NodeJS.ProcessEnv;
+  assert.equal(limitMessage({ user: 20, today: 200, month: 1500 }, env), null);
+  assert.match(limitMessage({ user: 21, today: 1, month: 1 }, env)!, /Daily analysis limit/);
+  assert.match(limitMessage({ user: 1, today: 201, month: 201 }, env)!, /today's free limit/);
+  assert.match(limitMessage({ user: 1, today: 1, month: 1501 }, env)!, /this month/);
+  assert.match(limitMessage({ user: 1, today: 1, month: 1 }, { APP_DAILY_LIMIT: "0" } as unknown as NodeJS.ProcessEnv)!, /today/);
+  assert.equal(limitMessage({ user: 1, today: 250, month: 250 }, { APP_DAILY_LIMIT: "300" } as unknown as NodeJS.ProcessEnv), null);
 });

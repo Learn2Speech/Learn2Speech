@@ -23,7 +23,7 @@ Reply with ONLY JSON, either {"evaluable": true, "speechType": "<one id from the
 export async function classifyTopic(topic: string): Promise<TopicVerdict> {
   let reply: string;
   try {
-    reply = await requestFeedback(topicCheckPrompt(topic), { maxTokens: 1500, effort: "low" });
+    reply = await requestFeedback(topicCheckPrompt(topic), { model: "claude-haiku-5-5", maxTokens: 1500, effort: "low" });
   } catch {
     // Claude couldn't be reached. The free check already passed, so don't block the speaker: carry on with
     // the topic as a general speech. (The reason is already in the server log from requestFeedback.)

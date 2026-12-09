@@ -7,15 +7,20 @@ import {UserFacingError} from "@/lib/user-error";
 import type { CoachingFeedback, ImpromptuReview } from "@/lib/feedback/types";
 import type { TopicInfo } from "@/lib/topic/speech-types";
 import type { ScriptReview } from "@/lib/script/types";
-// maxTokens: room for the reply (thinking included). effort: how hard Claude thinks; the short topic check
-// (lib/topic/classify-topic.ts) uses "low", the feedback itself keeps the model's default.
-export async function requestFeedback(prompt: string, options: { maxTokens?: number; effort?: "low" | "medium" | "high"; signal?: AbortSignal } = {}): Promise<string> {
+// Models live here to keep cost in one place: Sonnet writes the feedback, the much cheaper Haiku does the
+// one-line topic check (lib/topic/classify-topic.ts).
+// maxTokens: room for the reply (thinking included). effort: how hard Claude thinks, which is billed, so it is
+// always set (Sonnet's own default is "high").
+export async function requestFeedback(prompt: string, options: { model?: "claude-sonnet-5-5" | "claude-haiku-5-5"; maxTokens?: number; effort?: "low" | "medium" | "high"; signal?: AbortSignal } = {}): Promise<string> {
   // The key only exists on the server (.env.local locally, Vercel settings online), never in the browser
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   if (!anthropicKey){
     console.error("ANTHROPIC_API_KEY is missing. Add it to .env.local");
     throw new UserFacingError("Feedback isn't available right now. Please try again later.");
   }
+  const model = options.model ?? "claude-sonnet-5-5";
+  // If Sonnet declines a request, the API retries it on a fallback model in the same call (not offered for Haiku)
+  const fallback = model === "claude-sonnet-5-5";
   let response: Response;
   try {
   response = await fetch("https://api.anthropic.com/v1/messages", {
@@ -25,13 +30,15 @@ export async function requestFeedback(prompt: string, options: { maxTokens?: num
       "x-api-key": anthropicKey,
       "content-type": "application/json",
       "anthropic-version": "2023-06-01",
+      ...(fallback ? { "anthropic-beta": "server-side-fallback-2026-07-01" } : {}),
     },
     body: JSON.stringify({
-     model: "claude-opus-5-5",
-    max_tokens: options.maxTokens ?? 3000, // extra room for the impromptu or topic section
-    ...(options.effort ? { output_config: { effort: options.effort } } : {}),
-    messages: [{ role: "user", content: prompt }],
-}),
+      model,
+      max_tokens: options.maxTokens ?? 5000, // a ceiling, not a cost: only what is written is billed
+      output_config: { effort: options.effort ?? "medium" },
+      ...(fallback ? { fallbacks: "default" } : {}),
+      messages: [{ role: "user", content: prompt }],
+    }),
   });
   } catch (err) {
     // no answer at all: the time limit ran out, or the network failed
@@ -59,8 +66,8 @@ export async function requestFeedback(prompt: string, options: { maxTokens?: num
     console.error("Answer declined!");
     throw new UserFacingError("Claude isn't giving feedback on this recording. Try a different recording!");
   }
-  // content is a list of blocks (text, tool calls...), so find the first one that is text
-  const analysis = data.content.find(d => d.type === "text");
+  // content is a list of blocks (thinking, text...), so take the last text one (after any fallback)
+  const analysis = data.content.findLast(d => d.type === "text");
   if (analysis === undefined || analysis.text === undefined){  
     console.error("The data text has no text.");
     throw new UserFacingError("Reply came back empty. Please try again.");

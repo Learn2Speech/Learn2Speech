@@ -10,13 +10,13 @@ import {classifyTopic} from "@/lib/topic/classify-topic"
 import type {TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
 import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
+import {limitMessage} from "@/lib/limits"
 export const maxDuration = 200;
 // A topic that can't be evaluated gets this status + code, so the page can show the "can't use that topic" popup.
 // The recording stays "uploaded", so the page can ask again (topic-free, or with a new topic) without re-uploading.
 function topicRejected(reason: string) {
     return Response.json({error: reason, code: "topic_rejected"}, {status: 422});
 }
-const DAILY_LIMIT = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const started = Date.now() // Claude gets whatever is left of the 200 seconds (see below)
@@ -84,20 +84,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // From here on, changes go through the admin client: users can't edit status or results themselves
     // (the ownership checks above already ran).
     const admin = createAdminSupabase();
-    // Spend cap: transcription and feedback cost money on every call, so each user gets a daily limit.
+    // Spend cap: transcription and feedback cost money on every call, so there is a daily limit per user and
+    // a daily and monthly limit for the whole app (lib/limits.ts).
     // Counted in analysis_log, which only the server can write, so deleting recordings doesn't reset it.
     // The log row is added FIRST and then counted, so 50 requests sent at once can't all read "0 used".
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const {data: logRow, error: logError} = await admin.from("analysis_log").insert({user_id: user.id}).select("id").single()
     if (logError || !logRow) {
         return Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
     }
-    const {count, error: countError} = await admin.from("analysis_log").select("id", {count: "exact", head: true}).eq("user_id", user.id).gte("created_at", since)
-    if (countError || (count ?? DAILY_LIMIT + 1) > DAILY_LIMIT) {
+    const countSince = (hours: number) => admin.from("analysis_log").select("id", {count: "exact", head: true})
+        .gte("created_at", new Date(Date.now() - hours * 60 * 60 * 1000).toISOString())
+    const [mine, today, month] = await Promise.all([countSince(24).eq("user_id", user.id), countSince(24), countSince(30 * 24)])
+    const countFailed = [mine, today, month].some((r) => r.error || r.count === null)
+    const overLimit = countFailed ? null : limitMessage({user: mine.count!, today: today.count!, month: month.count!})
+    if (countFailed || overLimit) {
         await admin.from("analysis_log").delete().eq("id", logRow.id)
-        return countError
+        return countFailed
             ? Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
-            : Response.json({error: "Daily analysis limit reached. Please try again tomorrow."}, {status: 429});
+            : Response.json({error: overLimit}, {status: 429});
     }
     // The Claude topic check: after the daily limit (so it can't be called endlessly) and before the claim and
     // transcription (so a rejected topic never costs an AssemblyAI run). A rejection keeps its daily-limit

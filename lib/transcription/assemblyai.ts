@@ -1,5 +1,6 @@
 import {UserFacingError} from "@/lib/user-error";
 import type { Transcript } from "@/lib/transcription/types";
+import { MAX_AUDIO_MS } from "@/lib/limits";
 // transcribeAudio(audioURL) returns a Transcript
 // 1. Get the API key from .env.local 
 //if it is missing, give me the error and i will readd it
@@ -32,7 +33,7 @@ export async function transcribeAudio(audioURL: string): Promise<Transcript> {
     // disfluencies: true keeps "um" and "uh" in the transcript. By default AssemblyAI deletes them,
     // which would make our filler-word counting impossible.
     // Always English: without this, heavily accented English was guessed as another language (e.g. Tamil)
-    body: JSON.stringify({audio_url: audioURL, disfluencies: true, language_code: "en", language_detection: false}),
+    body: JSON.stringify({audio_url: audioURL, disfluencies: true, language_code: "en", language_detection: false, audio_end_at: MAX_AUDIO_MS}),
   });
   if (!response.ok){
     console.error(`Submitting transcription failed: ${response.status}`);
@@ -76,7 +77,7 @@ export async function transcribeAudio(audioURL: string): Promise<Transcript> {
           confidence: word.confidence,
         })),
         // AssemblyAI reports the length in seconds but our app uses milliseconds everywhere
-        durationMs: (result.audio_duration ?? 0) * 1000,
+        durationMs: Math.min((result.audio_duration ?? 0) * 1000, MAX_AUDIO_MS),
       };
       return transcript;
     }
