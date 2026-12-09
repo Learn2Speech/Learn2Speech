@@ -24,7 +24,7 @@ const PRACTICE = [
 // main: the app's own pages (Practice, History) are full ink so they stand out; Tutorial and About stay muted
 const PAGES = [
   { title: "History", href: "/history", needsLogin: true, main: true, className: "" },
-  { title: "Tutorial", href: "/demo", needsLogin: false, main: false, className: "" },
+  { title: "Tutorial", href: "/demo", needsLogin: false, main: false, className: "max-[359px]:hidden" }, // also linked on the home page
   // in the footer too; on phones only there, so the top bar fits
   { title: "About", href: "/about", needsLogin: false, main: false, className: "max-sm:hidden" },
 ];
@@ -84,7 +84,7 @@ function NavLinksWithActive() {
 export default function SiteNav() {
   return (
     <header className="sticky top-0 z-20 border-b bg-background print:hidden">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-1 px-3 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-1 px-2 sm:gap-4 sm:px-6">
         <Link href="/" aria-label="Learn2Speech home" className="mr-auto text-lg font-medium">
           {/* just the bubble on phones, so the links and buttons fit */}
           <Logo className="text-lg max-sm:hidden" />
@@ -93,7 +93,8 @@ export default function SiteNav() {
         <Suspense fallback={<NavLinks activePath={null} />}>
           <NavLinksWithActive />
         </Suspense>
-        <div className="flex items-center gap-1">
+        {/* on phones the icon buttons are 36px wide (still 44px tall), so "Log in" fits at 375px */}
+        <div className="flex items-center max-sm:[&>button]:w-9 sm:gap-1">
           <SoundToggle />
           <ThemeToggle />
           <AuthButton />
