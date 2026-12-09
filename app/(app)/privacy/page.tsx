@@ -75,7 +75,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "How long we keep it, and deleting it",
-    body: "We keep your recordings and results until you delete them. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file, transcript, measurements and feedback from our storage and database. To delete your whole account, email learn2speechteam@gmail.com from the address you signed up with and we'll remove it and everything in it.",
+    body: "We keep your recordings and results until you delete them. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file, transcript, measurements and feedback from our storage and database. To delete your whole account, choose Delete account in the account menu (the round button with your letter): this permanently removes your account, recordings and results. We keep only the times analyses ran, no longer linked to you, to limit costs. If the button doesn't work, email learn2speechteam@gmail.com from the address you signed up with.",
   },
   {
     heading: "Age",
@@ -90,7 +90,7 @@ const SECTIONS: Section[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-[70ch] px-6 py-10">
-      <PageHeader title="Privacy Policy" description="Last updated November 14, 2026" />
+      <PageHeader title="Privacy Policy" description="Last updated December 8, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-2">

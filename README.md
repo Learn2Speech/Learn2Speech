@@ -48,6 +48,15 @@ npm install
    - `0004_server_only_status.sql`: only the server can change a recording's status and results; daily analysis log
    - `0005_insert_limits.sql`: limits on what users can insert, and at most 200 recordings per account
    - `0006_allow_webm_recordings.sql`: lets the bucket accept WebM audio, which Firefox records on the Record page
+   - `0007_advisor_fixes.sql`: fixes from Supabase's security and performance advisors (same rules, faster form)
+   - `0008_impromptu.sql`: Impromptu mode: a recording can carry its topic and target length
+   - `0009_fix_insert_policy_recursion.sql`: fixes the "at most 200 recordings" check so adding a recording works
+   - `0010_impromptu_custom_length.sql`: Impromptu length can be any 30 seconds to 5 minutes
+   - `0011_rename_recordings.sql`: lets a signed-in user rename their own recordings (the name only)
+   - `0012_storage_quota.sql`: per-user storage cap (200 files, 300 MB) on uploads
+   - `0013_keep_usage_counts.sql`: deleting an account keeps its analysis times (unlinked), so the spending limits can't be reset
+
+   These files are named for the **main** Supabase project. Each file's first lines say which project it is meant for; check before running one.
 3. Open **Authentication → URL Configuration** and set **Site URL** to `http://localhost:3000`, so the email confirmation link brings new users back to your local app.
 4. Open **Project Settings → API** / **API Keys** and keep it open for the next step.
 

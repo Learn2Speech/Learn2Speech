@@ -35,7 +35,7 @@ read the results, practice again. Past recordings stay in History.
 - Metrics computed by our own code: words per minute, filler words, pauses over 1 second, each with a rating.
 - Coaching feedback (summary, what went well, what to work on) is written by Claude.
 - Recordings are private to the account (Supabase Row Level Security).
-- Judges use the live app: no Supabase changes, PRs into main only.
+- Two live sites: learn2speech.vercel.app is the frozen version the Congressional App Challenge judges use (its Supabase project is never changed); learn2speechmain.vercel.app is the main version that keeps growing. Changes go through PRs into main.
 - No pricing, customers, testimonials or usage numbers exist; none may be invented.
 
 ## Brand Commitments
