@@ -9,7 +9,9 @@ import type { TopicInfo } from "@/lib/topic/speech-types";
 import type { ScriptReview } from "@/lib/script/types";
 // maxTokens: room for the reply (thinking included). effort: how hard Claude thinks; the short topic check
 // (lib/topic/classify-topic.ts) uses "low", the feedback itself keeps the model's default.
-export async function requestFeedback(prompt: string, options: { maxTokens?: number; effort?: "low" | "medium" | "high" } = {}): Promise<string> {
+// images: optional base64 JPEG still frames (video practice only, lib/body/body-feedback.ts). They go before the
+// text, as Anthropic recommends, and are never stored.
+export async function requestFeedback(prompt: string, options: { maxTokens?: number; effort?: "low" | "medium" | "high"; images?: string[] } = {}): Promise<string> {
   // The key only exists on the server (.env.local locally, Vercel settings online), never in the browser
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   if (!anthropicKey){
@@ -27,7 +29,12 @@ export async function requestFeedback(prompt: string, options: { maxTokens?: num
      model: "claude-opus-5-5",
     max_tokens: options.maxTokens ?? 3000, // extra room for the impromptu or topic section
     ...(options.effort ? { output_config: { effort: options.effort } } : {}),
-    messages: [{ role: "user", content: prompt }],
+    messages: [{ role: "user", content: options.images?.length
+      ? [
+          ...options.images.map((data) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data } })),
+          { type: "text", text: prompt },
+        ]
+      : prompt }],
 }),
   });
   // A non-OK status (bad key, no credit, rate limit...) still comes back as a normal response,

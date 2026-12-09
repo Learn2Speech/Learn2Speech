@@ -70,6 +70,35 @@ new results then start with both takes side by side.
 | "How impromptu works" popup (first visit) | `components/impromptu/impromptu-intro.tsx` |
 | Results section | `components/results/impromptu-review.tsx` |
 
+## Video practice (body language with an interactive outline)
+
+Upload a video, or turn on Camera on the Record and Impromptu pages. The browser shrinks the video, pulls out
+the sound and tracks 19 body points (MediaPipe, served from our own site), so the original file never leaves
+the device. The server re-checks the MP4 bytes and the tracking file, works out the flags itself, and asks
+Claude for notes (with up to 4 still frames unless turned off; never stored). Results add a body language
+section: the video with the outline drawn over it, pausing at each flag with that part in red. Videos are
+deleted after 90 days (email a week before if Resend is set up; the page warns from 14 days); the notes stay.
+
+| Piece | File |
+|---|---|
+| Database columns, private `videos` bucket, storage rules | `supabase/migrations/0014_videos.sql` |
+| Limits (length, size, uploads per hour/day, 90 days) | `lib/video/limits.ts` |
+| Tracking file format and its strict check | `lib/body/pose.ts` |
+| Flag rules (arms crossed, sway, look away/down, face touch) | `lib/body/analyze.ts` |
+| Flag wording and fallback notes | `lib/body/copy.ts` |
+| Claude body language notes (server) | `lib/body/body-feedback.ts` |
+| Server checks (MP4 length, frames, upload limits) | `lib/video/server-checks.ts` |
+| One-time upload link / finish check | `app/api/recordings/[id]/video/start/route.ts`, `.../finish/route.ts` |
+| 90-day warning and deletion (Vercel Cron) | `app/api/cron/videos/route.ts`, `vercel.json`, `lib/email/send-email.ts` |
+| Preparing a video in the browser | `lib/video/prepare-video.ts`, `lib/video/pose-landmarker.ts` |
+| Drawing the outline and clicking a part | `lib/video/draw-pose.ts` |
+| Consent popup, frames setting, prep hook | `components/video/use-video-prep.tsx`, `components/video/frames-bar.tsx` |
+| Analysis screen | `components/video/video-prep-screen.tsx` |
+| Interactive player | `components/video/pose-player.tsx` |
+| Results section | `components/video/body-language-section.tsx` |
+| MediaPipe files copied into `public/mediapipe` | `scripts/copy-mediapipe.mjs` |
+| Tests (`npm run test:body`) | `tests/body.test.ts` |
+
 ## Shared plumbing
 
 | Piece | File |

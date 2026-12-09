@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "History" };
 
 // Only the columns the list shows. We leave out the full transcript on purpose:
 // it holds every word with timestamps, which is too heavy to load for every row.
-type HistoryRow = Pick<Recording, "id" | "original_name" | "size_bytes" | "created_at" | "status" | "metrics" | "feedback" | "error_message" | "topic" | "target_seconds">
+type HistoryRow = Pick<Recording, "id" | "original_name" | "size_bytes" | "created_at" | "status" | "metrics" | "feedback" | "error_message" | "topic" | "target_seconds" | "media_kind">
 
 async function RecordingsList() {
 
@@ -24,7 +24,7 @@ async function RecordingsList() {
     const supabase = await createServerSupabase();
     const {data: rows, error} = await supabase
         .from("recordings")
-        .select("id, original_name, size_bytes, created_at, status, metrics, feedback, error_message, topic, target_seconds")
+        .select("id, original_name, size_bytes, created_at, status, metrics, feedback, error_message, topic, target_seconds, media_kind")
         .order("created_at", {ascending: false})
     // The Supabase client doesn't know our table's shape, so we tell TypeScript what came back
     const data = (rows ?? []) as HistoryRow[]
@@ -62,6 +62,8 @@ async function RecordingsList() {
                         <div className="flex items-start justify-between gap-3">
                             <p className="min-w-0 truncate text-xl font-semibold sm:text-2xl" title={row.original_name}>{row.original_name}</p>
                             <div className="flex shrink-0 gap-1.5">
+                                {/* a video practice run, with body language (components/video) */}
+                                {row.media_kind === "video" && <Badge variant="outline">Video</Badge>}
                                 {impromptu && <Badge variant="outline" className="border-orange/40 bg-orange/10 text-foreground">Impromptu</Badge>}
                                 {/* a redo of an earlier take (components/redo) */}
                                 {row.feedback?.redoOf && <Badge variant="outline">Redo</Badge>}

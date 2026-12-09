@@ -6,14 +6,19 @@ import type { NextConfig } from "next";
 // shortcut: 'unsafe-inline' scripts stay allowed because Next.js adds small inline scripts to every page and
 // nonces would turn off static pages; tighten with nonces if the app ever goes fully dynamic.
 // The dev server also gets 'unsafe-eval', which its hot reload needs.
+// 'wasm-unsafe-eval' lets the body tracker (MediaPipe, served from /mediapipe on our own site) run its
+// WebAssembly. It does NOT allow eval() of JavaScript. Videos play from Supabase by 10-minute signed links.
+// MediaPipe also tries to send usage logs to odml.pa.googleapis.com: connect-src blocks that ON PURPOSE
+// (nothing about the speaker leaves the device for body tracking). Don't add it.
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "media-src 'self' blob:", // blob: = playing back your own recording on the Record page
+  `media-src 'self' blob: ${supabase}`, // blob: = playing back your own recording; Supabase = your stored videos
+  "worker-src 'self' blob:",
   `connect-src 'self' ${supabase} ${supabase.replace(/^https/, "wss")}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -40,7 +45,7 @@ const nextConfig: NextConfig = {
   // - never show our pages inside another site's frame (stops "clickjacking" tricks),
   // - not guess file types (stops a file being run as something it isn't),
   // - send only our domain, not full page addresses, when users follow links to other sites,
-  // - only allow the microphone on our own pages (for the Record page), and block camera and location,
+  // - only allow the microphone and camera on our own pages (for the Record page), and block location,
   // - only use HTTPS for a year after the first visit,
   // - never load plug-ins, never submit forms to other sites, and ignore injected <base> tags,
   // - only run code from our own site and only talk to our own site and Supabase (the csp above).
@@ -53,7 +58,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },

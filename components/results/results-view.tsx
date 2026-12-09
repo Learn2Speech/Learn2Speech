@@ -21,6 +21,7 @@ type ResultsViewProps = {
   feedback: CoachingFeedback;
   transcript: Transcript;
   impromptu?: ImpromptuInfo | null; // set on impromptu runs: shows the topic and the topic/structure/time checks
+  bodySection?: React.ReactNode; // video recordings: body language with the interactive player (components/video)
 };
 
 // The filler word said most often, with how many times; null when there were none.
@@ -32,7 +33,7 @@ function topFiller(fillers: FillerHit[]) {
   return top;
 }
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu, bodySection }: ResultsViewProps) {
   const top = topFiller(metrics.fillers);
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   const big = top ? top.word : String(metrics.wordsPerMinute);
@@ -68,6 +69,8 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu }
         <h2 className="mb-8 text-2xl font-semibold sm:text-3xl">Where it happened</h2>
         <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} />
       </section>
+
+      {bodySection}
 
       {impromptu && (
         <section aria-label="Impromptu checks">

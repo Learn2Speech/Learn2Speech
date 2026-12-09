@@ -28,4 +28,14 @@ export type Recording = {
   // length in seconds (60, 120 or 180). Both null for normal recordings and uploads.
   topic: string | null;
   target_seconds: number | null;
+
+  // video practice (migration 0014). Only the server writes these. Paths are null for audio recordings,
+  // and again after the 90-day clean-up deletes the video (video_deleted_at is then set; results stay).
+  media_kind: "audio" | "video";
+  video_path: string | null;
+  pose_path: string | null;
+  video_size_bytes: number | null;
+  video_expires_at: string | null;
+  video_warned_at: string | null;
+  video_deleted_at: string | null;
 };
