@@ -1,6 +1,5 @@
 "use client"
 import {useState, Suspense} from "react";
-import {createClient} from "@/lib/supabase";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import AuthCard, {AuthMessage} from "@/components/auth/auth-card";
@@ -36,7 +35,6 @@ export default function SignUpPage() {
     // birth month (1-12) and year, only used for the age check below and never sent to Supabase
     const[birthMonth, setBirthMonth]=useState("")
     const[birthYear, setBirthYear]=useState("")
-    const supabase = createClient();
     const router = useRouter();
     async function newSubmission(event: React.FormEvent) {
         event.preventDefault();
@@ -63,16 +61,27 @@ export default function SignUpPage() {
             return;
         }
         setLoading(true)
-        const {data, error} = await supabase.auth.signUp({email, password});
+        // The server checks the age again and creates the account (app/api/signup/route.ts)
+        let result: {status?: string; error?: string; code?: string} = {}
+        try {
+            const response = await fetch("/api/signup", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({email, password, birthMonth, birthYear}),
+            })
+            result = await response.json()
+        } catch {
+            result = {error: "Could not reach the server. Check your connection and try again."}
+        }
         setLoading(false)
-        if (error) {
-            setErrorMessage(error.message)
-        } else if (data.user && data.user.identities?.length === 0) {
-            // Supabase answers "fine" for an email that already has a confirmed account
-            // (so strangers can't test which emails are signed up), but sends no code.
+        if (result.code === "underage") {
+            try { sessionStorage.setItem(UNDER_AGE_KEY, "1"); } catch {}
+        }
+        if (result.error) {
+            setErrorMessage(result.error)
+        } else if (result.status === "exists") {
             setErrorMessage("An account with this email already exists. Try logging in.")
-        } else if (data.session) {
-            // only happens if email confirmation is turned off in Supabase: already logged in
+        } else if (result.status === "signed_in") {
             router.push("/")
             // refresh() throws away pages Next.js pre-loaded before the login state changed; without it,
             // clicking Upload or History can replay an old "go to login" answer until the page is refreshed
