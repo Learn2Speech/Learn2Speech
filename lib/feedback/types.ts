@@ -5,6 +5,7 @@
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { SpeechType } from "@/lib/topic/speech-types";
 import type { ScriptReview } from "@/lib/script/types";
+import type { BodyFeedback } from "@/lib/body/types";
 
 // One specific thing to work on, plus what to actually do about it.
 export type Improvement = {
@@ -48,6 +49,7 @@ export type CoachingFeedback = {
   topic?: TopicReview; // only on runs with a typed topic
   script?: ScriptReview; // only on runs with a pasted script (lib/script)
   redoOf?: string; // id of the earlier recording this one redoes, for the side-by-side compare (lib/redo)
+  body?: BodyFeedback; // video recordings only: body language flags and notes (lib/body)
 };
 
 export type FeedbackCall = {

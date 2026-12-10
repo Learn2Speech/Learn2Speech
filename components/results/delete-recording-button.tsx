@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { createClient } from "@/lib/supabase";
 
-export default function DeleteRecordingButton({ id, filePath }: { id: string; filePath: string }) {
+// videoPaths: a video recording's video and body-tracking files (migration 0014 lets owners delete their own)
+export default function DeleteRecordingButton({ id, filePath, videoPaths = [] }: { id: string; filePath: string; videoPaths?: (string | null)[] }) {
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -23,7 +24,9 @@ export default function DeleteRecordingButton({ id, filePath }: { id: string; fi
     // File first: if that fails we stop, and nothing is half-deleted. If the file went
     // but the row didn't, the user can just try again (removing a missing file is fine).
     const { error: fileError } = await supabase.storage.from("recordings").remove([filePath]);
-    if (fileError) {
+    const videoFiles = videoPaths.filter((p): p is string => Boolean(p));
+    const { error: videoError } = videoFiles.length ? await supabase.storage.from("videos").remove(videoFiles) : { error: null };
+    if (fileError || videoError) {
       setErrorMessage("Couldn't delete the audio file. Please try again.");
       setDeleting(false);
       return;
@@ -48,7 +51,7 @@ export default function DeleteRecordingButton({ id, filePath }: { id: string; fi
           <DialogHeader>
             <DialogTitle>Delete this recording?</DialogTitle>
             <DialogDescription>
-              This permanently deletes the audio, transcript and feedback. You can&apos;t undo it.
+              This permanently deletes the {videoPaths.some(Boolean) ? "video, audio" : "audio"}, transcript and feedback. You can&apos;t undo it.
             </DialogDescription>
           </DialogHeader>
           {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}

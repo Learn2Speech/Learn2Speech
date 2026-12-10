@@ -87,6 +87,12 @@
   --orange: #C4521C;
   --highlight: #C4521C;
   --pause: #8A9795;
+  /* video practice: the body outline drawn over a video (always a dark picture, so one set for both themes).
+     Light teal lines and white joints read on dark video; flagged parts turn red, always with words beside them. */
+  --video-ground: #161C1E;
+  --pose-line: #4FB3BC;
+  --pose-joint: #FFFFFF;
+  --pose-flag: #EF5350;
   --radius: 0.25rem;
   --sidebar: #F3F5F4;
   --sidebar-foreground: #0E1314;
