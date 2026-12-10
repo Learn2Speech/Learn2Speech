@@ -64,7 +64,7 @@ const nextConfig: NextConfig = {
       },
       // pages and data that need a login must not be kept by shared caches or the back button
       {
-        source: "/:path(history|upload|api)/:rest*",
+        source: "/:path(history|upload|video|api)/:rest*",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
     ];
