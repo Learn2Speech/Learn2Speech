@@ -18,6 +18,7 @@
 //   components/live-fillers - the optional live filler counter while recording (both modes)
 //   components/redo        - /record?redo=<id>: record an earlier speech again, then compare the two takes
 //   components/practice    - the shared "Get feedback" step that sends all of the above
+//   components/video       - "Camera" switch: record video too, prepared on the device, for body language feedback
 import {useCallback, useEffect, useRef, useState} from "react";
 import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
@@ -41,6 +42,11 @@ import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
 import TopicReel from "@/components/impromptu/topic-reel";
 import {formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, randomTopic, type ImpromptuInfo, type SpeechLength} from "@/lib/impromptu/topics";
 import {cn} from "@/lib/utils";
+import VideoSwitch from "@/components/video/video-switch";
+import FramesBar from "@/components/video/frames-bar";
+import VideoPrepScreen from "@/components/video/video-prep-screen";
+import {isVideoFile, useVideoPrep} from "@/components/video/use-video-prep";
+import {VIDEO_MAX_SECONDS} from "@/lib/video/limits";
 
 // stop automatically so a forgotten recording can't grow past the 50 MB upload limit
 const MAX_SECONDS = 10 * 60;
@@ -57,10 +63,20 @@ const FORMATS = [
     {type: "audio/webm", extension: "webm"},
 ];
 
+// With the camera on: MP4 first (Safari, newer Chrome), then WebM. The browser shrinks it before upload anyway.
+const VIDEO_FORMATS = [
+    {type: "video/mp4", record: "video/mp4", extension: "mp4"},
+    {type: "video/webm", record: "video/webm;codecs=vp9,opus", extension: "webm"},
+    {type: "video/webm", record: "video/webm;codecs=vp8,opus", extension: "webm"},
+    {type: "video/webm", record: "video/webm", extension: "webm"},
+];
+
 // The first format this browser can record, or undefined if it can't record any of them
-function pickFormat() {
+function pickFormat(camera: boolean) {
     if (typeof MediaRecorder === "undefined") return undefined;
-    return FORMATS.find((f) => MediaRecorder.isTypeSupported(f.type));
+    if (camera) return VIDEO_FORMATS.find((f) => MediaRecorder.isTypeSupported(f.record));
+    const audio = FORMATS.find((f) => MediaRecorder.isTypeSupported(f.type));
+    return audio && {...audio, record: audio.type};
 }
 
 export type Mode = "free" | "impromptu";
@@ -81,6 +97,9 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
     const recorderRef = useRef<MediaRecorder | null>(null);
+    // the camera switch: record video too (components/video); its consent popup and preparing step
+    const [camera, setCamera] = useState(false);
+    const video = useVideoPrep();
     // the live microphone, kept while recording so the volume bars can listen to it
     const [stream, setStream] = useState<MediaStream | null>(null);
 
@@ -101,7 +120,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
         redoTopic: earlier && !earlier.impromptu ? earlier.topic : undefined,
         // free practice asks for the topic when the page opens, like Upload (a redo brings its own topic)
-        askOnStart: mode === "free", holdTopicPopup: redoFlow.loading || !!redoFlow.redo, setBusy, setMessage,
+        askOnStart: mode === "free", holdTopicPopup: redoFlow.loading || !!redoFlow.redo, setBusy, setMessage, video,
     });
     // impromptu: the "how it works" popup, shown once per device and again from its button
     // closing it (with a click, so the reel's ticks can play) draws the first topic
@@ -135,7 +154,9 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         const t = Date.now();
         setPhaseStart(t);
         setNow(t);
-        setLimit(target === null ? MAX_SECONDS : Math.min(MAX_SECONDS, target + graceFor(target)));
+        // a video can be at most 5 minutes, so with the camera on the recording stops there
+        const most = recorder.stream.getVideoTracks().length ? VIDEO_MAX_SECONDS : MAX_SECONDS;
+        setLimit(target === null ? most : Math.min(most, target + graceFor(target)));
         setPhase("recording");
     }, []);
 
@@ -178,16 +199,20 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         clearTake();
         const impromptu: ImpromptuInfo | null = mode === "impromptu" && topic ? {topic, targetSeconds: length} : null;
         if (mode === "impromptu" && !impromptu) return;
-        const format = pickFormat();
+        const format = pickFormat(camera);
         if (!navigator.mediaDevices || !format) {
-            setMessage("This browser can't record audio. Try the latest Chrome, Safari, Edge or Firefox, or upload a file instead.");
+            setMessage(camera
+                ? "This browser can't record video. Try the latest Chrome, Safari, Edge or Firefox, or upload a video instead."
+                : "This browser can't record audio. Try the latest Chrome, Safari, Edge or Firefox, or upload a file instead.");
             return;
         }
         let stream: MediaStream;
         try {
-            stream = await navigator.mediaDevices.getUserMedia({audio: true});
+            stream = await navigator.mediaDevices.getUserMedia(camera
+                ? {audio: true, video: {width: {ideal: 1280}, height: {ideal: 720}, facingMode: "user"}}
+                : {audio: true});
         } catch {
-            setMessage(MIC_BLOCKED);
+            setMessage(camera ? "We couldn't use your camera and microphone. Allow both in your browser's site settings, then try again." : MIC_BLOCKED);
             return;
         }
         // they left while the "allow microphone?" prompt was open: don't leave the mic on
@@ -197,7 +222,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         }
         let recorder: MediaRecorder;
         try {
-            recorder = new MediaRecorder(stream, {mimeType: format.type});
+            recorder = new MediaRecorder(stream, camera ? {mimeType: format.record, videoBitsPerSecond: 2_500_000} : {mimeType: format.record});
         } catch {
             stream.getTracks().forEach((t) => t.stop());
             setMessage("This browser can't record audio. Try the latest Chrome, Safari, Edge or Firefox, or upload a file instead.");
@@ -209,7 +234,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             stream.getTracks().forEach((t) => t.stop());
             setStream(null);
             // plain type (no ";codecs=..." suffix) so it matches validateAudio's allowed list
-            const prefix = impromptu ? "impromptu" : "recording";
+            const prefix = `${impromptu ? "impromptu" : "recording"}${camera ? "-video" : ""}`;
             const recorded = new File(chunks, `${prefix}-${new Date().toISOString().slice(0, 16).replace("T", " ")}.${format.extension}`, {type: format.type});
             setFile(recorded);
             setPreviewUrl(URL.createObjectURL(recorded));
@@ -284,6 +309,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             <MicCheck open={micOpen} onClose={() => setMicOpen(false)} />
             {topicFlow.dialogs}
             {scriptFlow.dialog}
+            {video.dialog}
             <div>
                 <PracticeSwitch current={impromptuMode ? "/impromptu" : "/record"} />
                 <PageHeader
@@ -299,7 +325,9 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                 )}
             </div>
             {/* While it's saving and analyzing, the recorder is swapped for the same waiting screen as Upload */}
-            {busy && file ? (
+            {video.progress && file ? (
+                <VideoPrepScreen progress={video.progress} fileName={file.name} onStop={video.cancel} />
+            ) : busy && file ? (
                 <Waiting stage={working ? 1 : 0} fileName={file.name} />
             ) : (
                 <div className="flex flex-col items-start gap-5 border-t border-foreground pt-6">
@@ -358,9 +386,23 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                 </Button>
                             )}
                             {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}
+                            {phase === "idle" && (
+                                <VideoSwitch id="camera-switch" label="Camera" checked={camera} disabled={busy}
+                                    onChange={(on) => { setCamera(on); clearTake(); setMessage(""); }}
+                                    hint="Record video too, for body language feedback. Up to 5 minutes." />
+                            )}
+                            {phase === "idle" && camera && <FramesBar on={video.framesOn} onChange={video.setFramesOn} locked={busy} className="border-t pt-4" />}
+                            {/* what the camera sees while recording, mirrored like a mirror; the saved video isn't flipped */}
+                            {active && stream && stream.getVideoTracks().length > 0 && (
+                                <video aria-label="Camera preview" autoPlay muted playsInline
+                                    ref={(el) => { if (el && el.srcObject !== stream) el.srcObject = stream; }}
+                                    className="aspect-video w-full max-w-xl -scale-x-100 rounded-lg bg-(--video-ground) object-cover" />
+                            )}
                             {recording && stream && <VolumeBars stream={stream} />}
                             {(recording || (file && !active)) && <LiveFillerCounter live={live} recording={recording} />}
-                            {previewUrl && <audio controls src={previewUrl} className="w-full" />}
+                            {previewUrl && (isVideoFile(file)
+                                ? <video controls playsInline src={previewUrl} aria-label="Your recording" className="w-full max-w-xl rounded-lg bg-(--video-ground)" />
+                                : <audio controls src={previewUrl} className="w-full" />)}
                             {file && !active && (
                                 <Button onClick={() => topicFlow.getFeedback()} disabled={busy} className="h-12 w-full text-base">
                                     {busy ? "Working..." : "Get feedback"}

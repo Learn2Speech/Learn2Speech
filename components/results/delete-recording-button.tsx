@@ -11,7 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { createClient } from "@/lib/supabase";
 
 // compact: the red trash-can icon used on each History row (name says which recording, for screen readers)
-export default function DeleteRecordingButton({ id, filePath, compact, name }: { id: string; filePath: string; compact?: boolean; name?: string }) {
+// videoPaths: a video recording's video and body-tracking files (migration 0014 lets owners delete their own)
+export default function DeleteRecordingButton({ id, filePath, videoPaths = [], compact, name }: { id: string; filePath: string; videoPaths?: (string | null)[]; compact?: boolean; name?: string }) {
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -24,7 +25,9 @@ export default function DeleteRecordingButton({ id, filePath, compact, name }: {
     // File first: if that fails we stop, and nothing is half-deleted. If the file went
     // but the row didn't, the user can just try again (removing a missing file is fine).
     const { error: fileError } = await supabase.storage.from("recordings").remove([filePath]);
-    if (fileError) {
+    const videoFiles = videoPaths.filter((p): p is string => Boolean(p));
+    const { error: videoError } = videoFiles.length ? await supabase.storage.from("videos").remove(videoFiles) : { error: null };
+    if (fileError || videoError) {
       setErrorMessage("Couldn't delete the audio file. Please try again.");
       setDeleting(false);
       return;
@@ -56,7 +59,7 @@ export default function DeleteRecordingButton({ id, filePath, compact, name }: {
           <DialogHeader>
             <DialogTitle>Delete this recording?</DialogTitle>
             <DialogDescription>
-              This permanently deletes the audio, transcript and feedback. You can&apos;t undo it.
+              This permanently deletes the {videoPaths.some(Boolean) ? "video, audio" : "audio"}, transcript and feedback. You can&apos;t undo it.
             </DialogDescription>
           </DialogHeader>
           {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}

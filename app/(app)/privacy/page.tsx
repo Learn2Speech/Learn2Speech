@@ -18,6 +18,7 @@ const SECTIONS: Section[] = [
       "Only you can see your recordings and results. The database itself enforces this, and you can delete any recording at any time.",
       "We don't sell your data, show ads, or use tracking or analytics tools.",
       "Your audio is sent to AssemblyAI for transcription, and the transcript (plus your speech topic and parts of your script, if you add them) to Anthropic (Claude) for feedback. Nobody else gets it.",
+      "If you practice with video, your body is tracked on your own device, the video is stored privately for 90 days, and only numbers (plus up to 4 small still frames, unless you turn them off) go to Claude. The video itself is never sent to an AI.",
     ],
   },
   {
@@ -25,6 +26,7 @@ const SECTIONS: Section[] = [
     points: [
       "Account: your email address and password. Your password is stored scrambled (hashed) by our login provider, Supabase; we never see it. If you sign in with Google, we receive your email address and name from Google, and use them only to create your account and log you in.",
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
+      "Videos (only if you choose video practice): a smaller copy of your video, made on your device before upload, and a body-tracking file with the positions of 19 points (like your shoulders, elbows and wrists) about 10 times a second. The original file you picked never leaves your device.",
       "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
       "Small browser settings: one login cookie and a few settings saved in your browser. They're listed under Cookies and browser storage below.",
     ],
@@ -39,7 +41,7 @@ const SECTIONS: Section[] = [
     heading: "Cookies and browser storage",
     points: [
       "Login cookie: set by our login provider, Supabase, so you stay signed in. The app can't work without it, so it can't be turned off; logging out removes it.",
-      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, and that you've seen the impromptu introduction. Clearing your browser's site data removes them.",
+      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, that you've seen the impromptu introduction, that you agreed to the video terms, and whether still frames from your videos may go to Claude. Clearing your browser's site data removes them.",
       "For one browser tab only: if the age check at sign-up doesn't pass, the tab remembers it until you close it.",
       "We don't use advertising, analytics or tracking cookies, and nothing follows you to other websites.",
       "Do Not Track: because we don't track you across sites or collect analytics, every visitor already gets what a Do Not Track signal asks for.",
@@ -52,6 +54,9 @@ const SECTIONS: Section[] = [
       "AssemblyAI turns your audio into text. We give it a temporary link to your recording that stops working after 10 minutes, and as soon as the transcript is done we ask AssemblyAI to delete its copy of the audio and text.",
       "Anthropic (Claude) writes your coaching feedback from your transcript and speaking stats, and checks the speech topic you type (if you add one) before feedback starts. If you add a script, we compare it with your transcript on our own server and send Anthropic only the results of that comparison (short quotes of parts you skipped or added, and your pace per part), not the whole script. Anthropic handles this data under its commercial terms, which say it doesn't train its models on data sent through its API by default.",
       "Your browser's speech recognition, only while the live filler counter on the Record page is on. It starts on for Impromptu and off for free practice, and you can switch it either way. It only starts on by itself when your browser can recognize speech on your device, so nothing leaves it. If your browser would have to send your audio to its own speech service (for example Google in Chrome, Microsoft in Edge), the counter stays off until you turn it on, and the page tells you this first. Learn2Speech never receives or saves that live text.",
+      "Video body tracking runs entirely in your browser, using Google's MediaPipe software, which our own site serves. Your video is never sent to Google for this.",
+      "Still frames (video only): unless you turn them off, up to 4 small pictures from your video, taken at the moments that were flagged, go to Anthropic (Claude) with the body-tracking numbers so it can write better feedback. We don't store them. With them off, Claude only gets the numbers.",
+      "Resend sends one email a week before a video is deleted, to the address on your account, if we've turned email on. It receives only your address and the email's text.",
       "Vercel hosts the website. Like any web host, it keeps short-term technical logs (for example, when a page was requested) so the site can run and errors can be fixed.",
     ],
   },
@@ -61,21 +66,22 @@ const SECTIONS: Section[] = [
       "Everything is sent over encrypted connections (HTTPS).",
       "Row Level Security rules in our database only return a recording or result to the account that owns it, so even someone who guesses a link can't open your data.",
       "Uploaded files get random names, and the secret keys for our AI services are only used on our server, never in your browser.",
-      "Our pages tell browsers not to let other sites embed them, and they block the camera and location, which the app never uses. The microphone is used only on the Record page, only after you click Start recording and allow it in your browser, and it turns off when you stop. Nothing is recorded in the background.",
+      "Our pages tell browsers not to let other sites embed them, and they block location, which the app never uses. The microphone (and the camera, only when you turn on Camera) is used only on the Record and Impromptu pages, only after you click Start and allow it in your browser, and it turns off when you stop. Nothing is recorded in the background.",
+      "Videos are kept in a separate private storage area. You can't be sent a public link to one: playing or downloading it uses a link our server makes for you that stops working after 10 minutes. Uploads only work through a one-time link our server gives out after checking your login, your limits and the file.",
       "No system is perfectly secure, but we keep the data we hold to what the app needs.",
     ],
   },
   {
-    heading: "Your voice",
-    body: "We only measure how you speak: pace, filler words and pauses. We don't build a voiceprint, and we don't try to identify who is speaking or to recognize your voice later.",
+    heading: "Your voice and body",
+    body: "We only measure how you speak and move: pace, filler words, pauses, and (for videos) where your head, arms, body and legs are. We don't build a voiceprint or a faceprint, and we don't try to identify who you are or to recognize your voice or face later.",
   },
   {
     heading: "Recording other people",
-    body: "Please only upload or record your own voice, or people who have agreed to be recorded and analyzed.",
+    body: "Please only upload or record your own voice and video, or people who have agreed to be recorded and analyzed.",
   },
   {
     heading: "How long we keep it, and deleting it",
-    body: "We keep your recordings and results until you delete them. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file, transcript, measurements and feedback from our storage and database. To delete your whole account, choose Delete account in the account menu (the round button with your letter): this permanently removes your account, recordings and results. We keep only the times analyses ran, no longer linked to you, to limit costs. If the button doesn't work, email learn2speechteam@gmail.com from the address you signed up with.",
+    body: "We keep your recordings and results until you delete them, except videos: a video and its body-tracking file are deleted automatically 90 days after upload (the results page shows the date from 14 days before, and we email you a week before if email is on), while its feedback stays. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file (and video, if any), transcript, measurements and feedback from our storage and database. To delete your whole account, choose Delete account in the account menu (the round button with your letter): this permanently removes your account, recordings, videos and results. We keep only the times analyses ran, no longer linked to you, to limit costs. If the button doesn't work, email learn2speechteam@gmail.com from the address you signed up with.",
   },
   {
     heading: "Age",
@@ -90,7 +96,7 @@ const SECTIONS: Section[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-[70ch] px-6 py-10">
-      <PageHeader title="Privacy Policy" description="Last updated December 8, 2026" />
+      <PageHeader title="Privacy Policy" description="Last updated December 9, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-2">

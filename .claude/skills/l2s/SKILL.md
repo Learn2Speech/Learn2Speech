@@ -246,6 +246,13 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-09: Video practice and the outline player.** Light teal outline with white joints over a dark
+  video ground (one set for both themes: `--video-ground`, `--pose-line`, `--pose-joint`, `--pose-flag`); a
+  flagged part turns red and is always named in words beside it. The player stops at each flag; every flag is
+  also a real button in the list, and Space/N/P work, so nothing depends on clicking the drawing. The blink
+  is off with reduced motion. Analysis screen shows the latest frame with the outline and a big teal %.
+  `components/video/*`, `lib/video/draw-pose.ts`, `app/globals.css`.
+
 - **2026-11-15: History tools.** Search (name or topic) and From/To date filters above the list (native
   date inputs, filtered in the browser, "Showing X of Y" announced), shown once there are 2+ recordings.
   Each row has a pencil (Rename) and a red trash can (Delete, with the same confirm popup) at the top right,

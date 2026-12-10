@@ -18,6 +18,7 @@ import { createServerSupabase } from "@/lib/supabase-server";
 import { isStuck, type Recording } from "@/lib/recording-types";
 import RetryAnalysisButton from "@/components/results/retry-analysis-button";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
+import BodyLanguageSection from "@/components/video/body-language-section";
 
 // Tab title = the recording's file name, or "Page not found" when the row doesn't exist or isn't yours
 // (Row Level Security hides other people's). One small extra query; the page below already loads at request time.
@@ -70,7 +71,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         ))}
         {/* available in every state, so users can always erase their own data */}
         <RenameRecordingButton id={recording.id} name={recording.original_name} />
-        <DeleteRecordingButton id={recording.id} filePath={recording.file_path} />
+        <DeleteRecordingButton id={recording.id} filePath={recording.file_path} videoPaths={[recording.video_path, recording.pose_path]} />
       </div>
     </div>
   );
@@ -88,6 +89,24 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
       .neq("size_bytes", recording.size_bytes) // not the same audio uploaded twice (every number would read "same")
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     const previous = (prev as Pick<Recording, "metrics"> | null)?.metrics;
+    // Video recordings: 10-minute links to the video and its body tracking. They're made with the user's own
+    // login, so the storage rules (migration 0014) only allow their own files; never logged or cached.
+    const body = recording.feedback.body;
+    let links: { video: string; pose: string; download: string } | null = null;
+    if (body && recording.video_path && recording.pose_path) {
+      const videos = supabase.storage.from("videos");
+      const safeName = recording.original_name.replace(/\.[^.]+$/, "").replace(/[^\w -]+/g, "").slice(0, 80) || "practice-video";
+      const [video, pose, download] = await Promise.all([
+        videos.createSignedUrl(recording.video_path, 600),
+        videos.createSignedUrl(recording.pose_path, 600),
+        videos.createSignedUrl(recording.video_path, 600, { download: `${safeName}.mp4` }),
+      ]);
+      if (video.data && pose.data && download.data) links = { video: video.data.signedUrl, pose: pose.data.signedUrl, download: download.data.signedUrl };
+    }
+    const bodySection = body ? (
+      <BodyLanguageSection body={body} durationMs={recording.duration_ms ?? recording.transcript.durationMs} links={links}
+        expiresAt={recording.video_path ? recording.video_expires_at : null} deletedAt={recording.video_deleted_at} />
+    ) : null;
     return (
       <>
         {header}
@@ -98,7 +117,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         ) : (
           previous && <SinceLastTime current={recording.metrics} previous={previous} />
         )}
-        <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} />
+        <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} bodySection={bodySection} />
       </>
     );
   }

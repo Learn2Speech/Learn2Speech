@@ -16,10 +16,12 @@ import {createClient} from "@/lib/supabase";
 import uploadRecording, {analyzeRecording, TopicRejectedError} from "@/lib/upload-recording";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
 import {quickTopicProblem} from "@/lib/topic/check-topic";
+import {isVideoFile, STOPPED, type VideoPrep} from "@/components/video/use-video-prep";
+import type {PreparedVideo} from "@/lib/video/prepare-video";
 
 export const ANALYZING_MESSAGE = "Analyzing...this can take a few minutes.";
 
-export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage}: {
+export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage, video}: {
     file: File | null;
     impromptu?: ImpromptuInfo | null; // impromptu runs already have a topic, so a typed topic and script are ignored
     script?: string | null; // the pasted script, if any
@@ -29,6 +31,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     holdTopicPopup?: boolean; // keep the topic popup shut (a redo is loading its own topic)
     setBusy: (busy: boolean) => void;
     setMessage: (message: string) => void;
+    video?: VideoPrep; // video practice (components/video): a video file is prepared on the device first
 }) {
     const supabase = createClient();
     const router = useRouter();
@@ -40,7 +43,8 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     const [retrying, setRetrying] = useState(false); // topic popup opened from the "can't evaluate" popup
     const [rejection, setRejection] = useState<string | null>(null);
     // a recording that was uploaded but held back because of its topic; only reused for the same file
-    const [held, setHeld] = useState<{file: File; id: string} | null>(null);
+    // (a video keeps its still frames too, so the retry can send them again)
+    const [held, setHeld] = useState<{file: File; id: string; frames?: PreparedVideo["frames"]} | null>(null);
     const heldId = held && held.file === file ? held.id : null;
 
     async function getFeedback(chosen: string | null = topic) {
@@ -56,11 +60,17 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
         }
         const extras = {topic: sendTopic, script: impromptu ? null : script, redoOf};
         setBusy(true);
+        let prepared: PreparedVideo | null = null;
         try {
             let id = heldId;
             if (id) {
                 setMessage(ANALYZING_MESSAGE);
-                await analyzeRecording(id, extras);
+                await analyzeRecording(id, {...extras, frames: held?.frames});
+            } else if (video && isVideoFile(file)) {
+                // prepared on the device first (shrink, sound, body tracking); null = the consent popup was cancelled
+                prepared = await video.prepare(file);
+                if (!prepared) { setBusy(false); return; }
+                id = await uploadRecording(supabase, prepared.audio, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, prepared);
             } else {
                 id = await uploadRecording(supabase, file, () => setMessage(ANALYZING_MESSAGE), impromptu, extras);
             }
@@ -68,8 +78,9 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
             router.push(`/history/${id}`);
         } catch (err) {
             setBusy(false);
+            if (err instanceof Error && err.message === STOPPED) { setMessage(""); return; }
             if (err instanceof TopicRejectedError) {
-                setHeld({file, id: err.recordingId});
+                setHeld({file, id: err.recordingId, frames: prepared?.frames ?? held?.frames});
                 setMessage("");
                 setRejection(err.message);
                 return;

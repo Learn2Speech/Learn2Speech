@@ -17,7 +17,7 @@ import type { Recording } from "@/lib/recording-types"
 export const metadata: Metadata = { title: "History" };
 
 // the columns selected below
-type Row = Pick<Recording, "id" | "original_name" | "file_path" | "size_bytes" | "duration_ms" | "created_at" | "status" | "metrics" | "feedback" | "error_message" | "topic" | "target_seconds">;
+type Row = Pick<Recording, "id" | "original_name" | "file_path" | "size_bytes" | "duration_ms" | "created_at" | "status" | "metrics" | "feedback" | "error_message" | "topic" | "target_seconds" | "media_kind">;
 
 // Only the columns the list shows (HistoryRow). We leave out the full transcript on purpose:
 // it holds every word with timestamps, which is too heavy to load for every row.
@@ -28,7 +28,7 @@ async function RecordingsList() {
     const supabase = await createServerSupabase();
     const {data: rows, error} = await supabase
         .from("recordings")
-        .select("id, original_name, file_path, size_bytes, duration_ms, created_at, status, metrics, feedback, error_message, topic, target_seconds")
+        .select("id, original_name, file_path, size_bytes, duration_ms, created_at, status, metrics, feedback, error_message, topic, target_seconds, media_kind")
         .order("created_at", {ascending: false})
     // The Supabase client doesn't know our table's shape, so we tell TypeScript what came back
     const data = (rows ?? []) as Row[]

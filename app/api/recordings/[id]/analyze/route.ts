@@ -9,8 +9,14 @@ import {cleanTopic, quickTopicProblem} from "@/lib/topic/check-topic"
 import {classifyTopic} from "@/lib/topic/classify-topic"
 import type {TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
-import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
+import {gunzipSync} from "node:zlib"
+import {poseTrackSchema} from "@/lib/body/pose"
+import {analyzeBody} from "@/lib/body/analyze"
+import {getBodyFeedback} from "@/lib/body/body-feedback"
+import {parseFrames, posePathFor} from "@/lib/video/server-checks"
+import type {BodyFeedback} from "@/lib/body/types"
 import {limitMessage} from "@/lib/limits"
+import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
 export const maxDuration = 200;
 // A topic that can't be evaluated gets this status + code, so the page can show the "can't use that topic" popup.
 // The recording stays "uploaded", so the page can ask again (topic-free, or with a new topic) without re-uploading.
@@ -28,7 +34,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     //   topic  - what the speech is about, typed by the speaker (lib/topic)
     //   script - the script they pasted (lib/script)
     //   redoOf - the earlier recording this take redoes, for the side-by-side compare (lib/redo)
-    let body: {topic?: unknown; script?: unknown; redoOf?: unknown} = {}
+    //   frames - video only: up to 4 small JPEG stills for Claude (checked in lib/video/server-checks.ts, never stored)
+    let body: {topic?: unknown; script?: unknown; redoOf?: unknown; frames?: unknown} = {}
     try {
         body = ((await request.json()) as typeof body | null) ?? {}
     } catch {
@@ -52,6 +59,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Server-side check that the file really is in this user's own folder (the browser could send any path)
     if (!new RegExp(`^${user.id}/[0-9a-f-]{36}\\.[a-zA-Z0-9]{1,5}$`).test(data.file_path)) {
         return Response.json({error: "Recording not found."}, {status: 404});
+    }
+    // Video recordings (migration 0014): the tracking file must be at the one path the server gave it,
+    // and still frames must pass their checks, before anything is counted or paid for.
+    const isVideo = data.media_kind === "video"
+    if (isVideo && data.pose_path !== posePathFor(user.id, id)) {
+        return Response.json({error: "Recording not found."}, {status: 404});
+    }
+    const frames = isVideo ? parseFrames(body.frames, 6 * 60 * 1000) : []
+    if (frames === null) {
+        return Response.json({error: "The still frames didn't look right. Please try again."}, {status: 400});
     }
     // Every server key the analysis needs, checked BEFORE anything starts. A missing one would otherwise
     // crash with no message, or fail halfway (after AssemblyAI was already paid for). The recording stays
@@ -133,16 +150,30 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // If there is an error in any of these, catch it, end it, and display the error. 
     // Safety system
     try{
+        // Body language (video only) runs at the same time as transcription, so it adds little wait.
+        // It never fails the whole analysis: getBodyFeedback falls back to our own text if Claude's part fails.
+        const bodyWork: Promise<BodyFeedback | null> = isVideo ? (async () => {
+            const {data: file, error: poseError} = await admin.storage.from("videos").download(data.pose_path)
+            if (poseError || !file) throw new UserFacingError("Could not read your body tracking. Please try again.")
+            // checked again here: the file was checked when it was saved, but never trust storage blindly
+            const pose = poseTrackSchema.safeParse(JSON.parse(gunzipSync(Buffer.from(await file.arrayBuffer())).toString("utf8")))
+            if (!pose.success) throw new UserFacingError("Could not read your body tracking. Please try again.")
+            return getBodyFeedback(analyzeBody(pose.data), pose.data.durationMs, frames)
+        })() : Promise.resolve(null)
         // Takes the path of the file that has been chosen and converts it to link for Assembly AI
-        const link = await createAudioURL(data.file_path)
-        // Uses the link and physically uses the path that has been cleared by the guards to send in that link and transcribe audio with the link
-        const transcript = await transcribeAudio(link)
-        // Uses that transcript and gets feedback (plus the impromptu or topic section, if any)
-        // Claude gets the time left before the 200-second limit (minus 10s to save), so a slow reply fails
-        // cleanly as "failed" (retryable) instead of the server being stopped with the row stuck on "analyzing"
-        const timeLeft = (maxDuration - 10) * 1000 - (Date.now() - started)
-        const {metrics, feedback} = await getFeedback(transcript, {impromptu, topic, script, signal: AbortSignal.timeout(Math.max(timeLeft, 1000))})
+        const speechWork = (async () => {
+            const link = await createAudioURL(data.file_path)
+            // Uses the link and physically uses the path that has been cleared by the guards to send in that link and transcribe audio with the link
+            const transcript = await transcribeAudio(link)
+            // Uses that transcript and gets feedback (plus the impromptu or topic section, if any)
+            // Claude gets the time left before the 200-second limit (minus 10s to save), so a slow reply fails
+            // cleanly as "failed" (retryable) instead of the server being stopped with the row stuck on "analyzing"
+            const timeLeft = (maxDuration - 10) * 1000 - (Date.now() - started)
+            return {transcript, ...(await getFeedback(transcript, {impromptu, topic, script, signal: AbortSignal.timeout(Math.max(timeLeft, 1000))}))}
+        })()
+        const [{transcript, metrics, feedback}, bodyFeedback] = await Promise.all([speechWork, bodyWork])
         if (redoOf) feedback.redoOf = redoOf
+        if (bodyFeedback) feedback.body = bodyFeedback
 
         //  Here we are now taking the values we got from Rian's code and taking them back and updating our table/database with them
         // They are extremely useful so we are giving the audio to Rian and his code doees his thing and then we take the outputs and reorganize them into the table below

@@ -21,7 +21,7 @@ import type { Recording } from "@/lib/recording-types";
 
 // Only what the list shows: the History page trims each recording to this before sending it to the browser,
 // instead of the full metrics and feedback (a few KB each, times up to 200 recordings).
-export type HistoryRow = Pick<Recording, "id" | "original_name" | "file_path" | "size_bytes" | "duration_ms" | "created_at" | "status" | "error_message" | "topic" | "target_seconds"> & {
+export type HistoryRow = Pick<Recording, "id" | "original_name" | "file_path" | "size_bytes" | "duration_ms" | "created_at" | "status" | "error_message" | "topic" | "target_seconds" | "media_kind"> & {
   scores: { wordsPerMinute: number; fillerCount: number; pauses: number } | null; // null until analyzed
   summary: string | null;
   typedTopic: string | null; // a topic the speaker typed (topic mode)
@@ -135,6 +135,8 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {/* solid orange so it can't be missed: this one isn't counted in the charts */}
                     {duplicates.includes(row.id) && <Badge className="border-transparent bg-primary text-primary-foreground">Duplicate</Badge>}
+                    {/* a video practice run, with body language (components/video) */}
+                    {row.media_kind === "video" && <Badge variant="outline">Video</Badge>}
                     {impromptu && <Badge variant="outline" className="border-orange/40 bg-orange/10 text-foreground">Impromptu</Badge>}
                     {/* a redo of an earlier take (components/redo) */}
                     {row.redo && <Badge variant="outline">Redo</Badge>}
