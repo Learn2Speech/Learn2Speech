@@ -43,8 +43,77 @@ function color(el: Element, name: string, fallback: string) {
   return getComputedStyle(el).getPropertyValue(name).trim() || fallback;
 }
 
-// red: parts that are flagged right now. scale: 1 on a phone-size canvas, bigger lines on big ones.
-export function drawPose(ctx: CanvasRenderingContext2D, frame: number[] | null, red: ReadonlySet<BodyPart> = new Set(), pulse = 0) {
+// Live readouts drawn in small type next to each part: head tilt and turn, each arm's elbow bend and how far
+// it's raised from the side, torso lean, and stance width. Angles use real pixel proportions (w, h).
+export type Readout = { part: BodyPart; text: string; x: number; y: number; align: "left" | "right" | "center" };
+const deg = (rad: number) => Math.round((rad * 180) / Math.PI);
+function angleAt(a: Seg, b: Seg, c: Seg) {
+  const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+  const cos = (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(v1[0], v1[1]) * Math.hypot(v2[0], v2[1]) || 1);
+  return Math.acos(Math.max(-1, Math.min(1, cos)));
+}
+export function poseReadouts(frame: number[], w: number, h: number): Readout[] {
+  const pt = (i: number) => {
+    const p = pointAt(frame, i);
+    return p.v >= DRAW_SEEN ? ([p.x * w, p.y * h] as Seg) : null;
+  };
+  const out: Readout[] = [];
+  const lS = pt(P.lShoulder), rS = pt(P.rShoulder), lH = pt(P.lHip), rH = pt(P.rHip);
+  if (!lS || !rS) return out;
+  const shoulderW = Math.hypot(lS[0] - rS[0], lS[1] - rS[1]) || 1;
+  const midS: Seg = [(lS[0] + rS[0]) / 2, (lS[1] + rS[1]) / 2];
+  const gap = shoulderW * 0.35;
+
+  // head: tilt from the eye line, turn from where the nose sits between the ears
+  const lEye = pt(P.lEye), rEye = pt(P.rEye), nose = pt(P.nose), lEar = pt(P.lEar), rEar = pt(P.rEar);
+  const headC = lEar && rEar ? [(lEar[0] + rEar[0]) / 2, (lEar[1] + rEar[1]) / 2] : nose;
+  if (headC) {
+    const bits: string[] = [];
+    if (lEye && rEye) {
+      const a = Math.atan2(lEye[1] - rEye[1], lEye[0] - rEye[0]);
+      const tilt = deg(Math.abs(a) > Math.PI / 2 ? a - Math.sign(a) * Math.PI : a);
+      bits.push(`tilt ${Math.abs(tilt)}°`);
+    }
+    if (nose && lEar && rEar) {
+      const half = Math.max(Math.abs(lEar[0] - rEar[0]) / 2, shoulderW * 0.12);
+      const turn = deg(Math.asin(Math.max(-1, Math.min(1, (nose[0] - (lEar[0] + rEar[0]) / 2) / half))));
+      bits.push(`turn ${Math.abs(turn)}°`);
+    }
+    if (bits.length) out.push({ part: "head", text: bits.join(" · "), x: headC[0] + shoulderW * 0.45, y: headC[1], align: "left" });
+  }
+
+  // arms: elbow bend (180 = straight) and raise (0 = hanging at the side)
+  const down: Seg = lH && rH ? [((lH[0] + rH[0]) / 2) - midS[0], ((lH[1] + rH[1]) / 2) - midS[1]] : [0, 1];
+  for (const [sh, el, wr] of [[P.lShoulder, P.lElbow, P.lWrist], [P.rShoulder, P.rElbow, P.rWrist]] as const) {
+    const s = pt(sh), e = pt(el), wri = pt(wr);
+    if (!s || !e) continue;
+    const raise = angleAt([s[0] + down[0], s[1] + down[1]], s, e);
+    const bits = [`raise ${deg(raise)}°`];
+    if (wri) bits.unshift(`elbow ${deg(angleAt(s, e, wri))}°`);
+    const outward = e[0] >= midS[0];
+    out.push({ part: sh === P.lShoulder ? "leftArm" : "rightArm", text: bits.join(" · "), x: e[0] + (outward ? gap : -gap), y: e[1], align: outward ? "left" : "right" });
+  }
+
+  // torso lean from upright, and which way (on screen)
+  if (lH && rH) {
+    const midH: Seg = [(lH[0] + rH[0]) / 2, (lH[1] + rH[1]) / 2];
+    const lean = deg(Math.atan2(midS[0] - midH[0], midH[1] - midS[1]));
+    // inside the torso, just above the hips, so it never sits on top of an arm's numbers
+    out.push({ part: "torso", text: `lean ${Math.abs(lean)}°${lean === 0 ? "" : lean > 0 ? " →" : " ←"}`, x: midH[0], y: midS[1] + (midH[1] - midS[1]) * 0.72, align: "center" });
+  }
+
+  // stance: how far apart the feet are, in shoulder widths
+  const lA = pt(P.lAnkle), rA = pt(P.rAnkle);
+  if (lA && rA) {
+    const stance = Math.abs(lA[0] - rA[0]) / shoulderW;
+    out.push({ part: "legs", text: `stance ${stance.toFixed(1)}× shoulders`, x: Math.max(lA[0], rA[0]) + gap, y: Math.min(lA[1], rA[1]), align: "left" });
+  }
+  return out;
+}
+
+// red: parts flagged to fix right now; green: parts in a good moment. labels: draw the live readouts.
+export function drawPose(ctx: CanvasRenderingContext2D, frame: number[] | null, red: ReadonlySet<BodyPart> = new Set(), pulse = 0,
+  { green = new Set<BodyPart>(), labels = false }: { green?: ReadonlySet<BodyPart>; labels?: boolean } = {}) {
   const { width: w, height: h } = ctx.canvas;
   ctx.clearRect(0, 0, w, h);
   if (!frame) return;
@@ -52,6 +121,8 @@ export function drawPose(ctx: CanvasRenderingContext2D, frame: number[] | null, 
   const line = color(el, "--pose-line", "#4FB3BC");
   const joint = color(el, "--pose-joint", "#FFFFFF");
   const flag = color(el, "--pose-flag", "#EF5350");
+  const good = color(el, "--pose-good", "#66BB6A");
+  const tint = (part: BodyPart) => (red.has(part) ? flag : green.has(part) ? good : line);
   const unit = Math.max(1.5, Math.min(w, h) / 220);
   const shapes = poseShapes(frame, w, h);
   ctx.lineCap = "round";
@@ -74,11 +145,12 @@ export function drawPose(ctx: CanvasRenderingContext2D, frame: number[] | null, 
   }
 
   // normal parts first, flagged parts on top (thicker, red)
-  const order = [...shapes].sort((a, b) => Number(red.has(a.part)) - Number(red.has(b.part)));
+  const rank = (p: BodyPart) => (red.has(p) ? 2 : green.has(p) ? 1 : 0);
+  const order = [...shapes].sort((a, b) => rank(a.part) - rank(b.part));
   for (const s of order) {
     const flagged = red.has(s.part);
-    ctx.strokeStyle = flagged ? flag : line;
-    ctx.lineWidth = unit * (flagged ? 3.2 + pulse * 1.5 : 2);
+    ctx.strokeStyle = tint(s.part);
+    ctx.lineWidth = unit * (flagged ? 3.2 + pulse * 1.5 : green.has(s.part) ? 3 : 2);
     ctx.beginPath();
     if ("circle" in s) {
       ctx.arc(s.circle.x, s.circle.y, s.circle.r, 0, Math.PI * 2);
@@ -99,6 +171,27 @@ export function drawPose(ctx: CanvasRenderingContext2D, frame: number[] | null, 
     ctx.arc(p.x * w, p.y * h, unit * 2.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+  }
+
+  // the live numbers: small type on a dark pill, in the part's colour, beside each part
+  if (labels) {
+    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    const size = Math.round(Math.max(10.5 * dpr, Math.min(13 * dpr, unit * 4.5)));
+    ctx.font = `600 ${size}px Archivo, system-ui, sans-serif`;
+    ctx.textBaseline = "middle";
+    const padX = size * 0.4, boxH = size * 1.45;
+    for (const r of poseReadouts(frame, w, h)) {
+      const textW = ctx.measureText(r.text).width;
+      let x = r.align === "left" ? r.x : r.align === "center" ? r.x - textW / 2 - padX : r.x - textW - padX * 2;
+      x = Math.max(2, Math.min(w - textW - padX * 2 - 2, x));
+      const y = Math.max(boxH / 2 + 2, Math.min(h - boxH / 2 - 2, r.y));
+      ctx.fillStyle = "rgba(0,0,0,0.62)";
+      ctx.beginPath();
+      ctx.roundRect(x, y - boxH / 2, textW + padX * 2, boxH, boxH / 2);
+      ctx.fill();
+      ctx.fillStyle = red.has(r.part) ? flag : green.has(r.part) ? good : "#FFFFFF";
+      ctx.fillText(r.text, x + padX, y + 0.5);
+    }
   }
 }
 

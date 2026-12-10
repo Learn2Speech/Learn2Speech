@@ -4,17 +4,24 @@
 // Everything is measured relative to the speaker's own shoulder width, so it works whether they stand
 // close to the camera or far away. Thresholds are first guesses; tune them with real practice videos.
 import { P, frameTime, pointAt, type Point, type PoseTrack } from "./pose";
-import type { BodyAnalysis, BodyFlag, BodyMetrics, BodyPart, FlagKind } from "./types";
+import { GOOD_KINDS, type BodyAnalysis, type BodyFlag, type BodyMetrics, type BodyPart, type FlagKind } from "./types";
 
 // Flags shown to users. handHidden and stiff are measured but stay off until they're tuned on real videos.
 export const ENABLED_FLAGS: ReadonlySet<FlagKind> = new Set(["armsCrossed", "sway", "lookAway", "lookDown", "faceTouch"]);
 export const MAX_FLAGS = 8;
 const MAX_PER_KIND = 2;
+export const MAX_GOOD = 4; // good moments, on top of the flags to fix
 
 const SEEN = 0.5; // visibility needed to trust a point
 const MIN_MS: Record<FlagKind, number> = {
   armsCrossed: 2000, lookAway: 3000, lookDown: 3000, faceTouch: 400, handHidden: 3000, stiff: 20000, sway: 0,
+  openGestures: 3000, steadyFacing: 8000, planted: 10000,
 };
+// Sway has to be a real, repeated side-to-side swing, not a small lean or tracking wobble:
+// each swing at least 15% of shoulder width, at least 4 turnarounds, lasting at least 4 seconds.
+const SWAY_MIN = 0.15;
+const SWAY_TURNS = 4;
+const SWAY_MIN_MS = 4000;
 const MERGE_GAP_MS = 1500; // two episodes this close together count as one
 
 type Px = { x: number; y: number };
@@ -143,9 +150,9 @@ export function analyzeBody(track: PoseTrack): BodyAnalysis {
   runs(hidden.map((h) => h.left), "handHidden", { side: "left" });
   runs(hidden.map((h) => h.right), "handHidden", { side: "right" });
 
-  // Sway: the body centre swinging side to side. Smooth it over about half a second, then count swings
-  // of at least 6% of shoulder width (and under 60%, which would be walking, not swaying).
-  const win = Math.max(1, Math.round(track.fps * 0.3));
+  // Sway: the body centre swinging side to side. Smooth it over about a second, then count swings of at
+  // least SWAY_MIN shoulder widths (and under 60%, which would be walking, not swaying).
+  const win = Math.max(1, Math.round(track.fps * 0.5));
   const smooth = centerX.map((_, i) => {
     let sum = 0, n = 0;
     for (let k = i - win; k <= i + win; k++) { const v = centerX[k]; if (v !== null && v !== undefined) { sum += v; n++; } }
@@ -159,9 +166,9 @@ export function analyzeBody(track: PoseTrack): BodyAnalysis {
     if (x === null) { extreme = null; dir = 0; continue; }
     if (!extreme) { extreme = { x, t: frames[i].t }; continue; }
     const move = x - extreme.x;
-    if (dir === 0) { if (Math.abs(move) >= 0.06 * S) { dir = Math.sign(move); extreme = { x, t: frames[i].t }; } continue; }
+    if (dir === 0) { if (Math.abs(move) >= SWAY_MIN * S) { dir = Math.sign(move); extreme = { x, t: frames[i].t }; } continue; }
     if (Math.sign(move) === dir) { extreme = { x, t: frames[i].t }; continue; }
-    if (Math.abs(move) >= 0.06 * S && Math.abs(move) <= 0.6 * S) {
+    if (Math.abs(move) >= SWAY_MIN * S && Math.abs(move) <= 0.6 * S) {
       swings.push(extreme.t); dir = -dir; extreme = { x, t: frames[i].t };
     } else if (Math.abs(move) > 0.6 * S) {
       swings.push(-1); dir = -dir; extreme = { x, t: frames[i].t }; // a big step breaks a sway run
@@ -170,7 +177,8 @@ export function analyzeBody(track: PoseTrack): BodyAnalysis {
   let run: number[] = [];
   let swayCount = 0;
   const closeRun = () => {
-    if (run.length >= 3) { episodes.push({ kind: "sway", startMs: run[0], endMs: run[run.length - 1] + 500 }); swayCount++; }
+    const endMs = run[run.length - 1] + 500;
+    if (run.length >= SWAY_TURNS && endMs - run[0] >= SWAY_MIN_MS) { episodes.push({ kind: "sway", startMs: run[0], endMs }); swayCount++; }
     run = [];
   };
   for (const t of swings) {
@@ -181,14 +189,51 @@ export function analyzeBody(track: PoseTrack): BodyAnalysis {
 
   // Gestures: a wrist moving faster than 1.5 shoulder-widths a second, at most one count per 0.7 s per hand.
   let gestures = 0;
+  const gestureAt: boolean[] = frames.map(() => false);
   for (const wristIndex of [P.lWrist, P.rWrist]) {
     let lastAt = -Infinity;
     for (let i = 1; i < frames.length; i++) {
       const a = frames[i - 1].pts?.[wristIndex], b = frames[i].pts?.[wristIndex];
       if (!seen(a) || !seen(b)) continue;
       const speed = dist(a!, b!) / S / (stepMs / 1000);
-      if (speed > 1.5 && frames[i].t - lastAt > 700) { gestures++; lastAt = frames[i].t; }
+      if (speed > 1.5 && frames[i].t - lastAt > 700) { gestures++; lastAt = frames[i].t; gestureAt[i] = true; }
     }
+  }
+
+  // --- good moments -------------------------------------------------------------------------------
+  // Open gestures: a stretch where the hands keep moving (a gesture at least every 2 s) with the arms
+  // uncrossed and the hands above the hips.
+  const openHands = frames.map((f, i) => {
+    const p = f.pts;
+    if (!p || crossed[i] || !seen(p[P.lWrist]) || !seen(p[P.rWrist]) || !seen(p[P.lHip]) || !seen(p[P.rHip])) return false;
+    const hipY = (px(p[P.lHip]).y + px(p[P.rHip]).y) / 2;
+    return px(p[P.lWrist]).y < hipY + 0.2 * S || px(p[P.rWrist]).y < hipY + 0.2 * S;
+  });
+  const gap = Math.round(track.fps * 2);
+  const gesturing = frames.map((_, i) => {
+    if (!openHands[i]) return false;
+    let before = false, after = false;
+    for (let k = Math.max(0, i - gap); k <= i; k++) if (gestureAt[k]) before = true;
+    for (let k = i; k <= Math.min(frames.length - 1, i + gap); k++) if (gestureAt[k]) after = true;
+    return before && after;
+  });
+  runs(gesturing, "openGestures");
+  // Steady facing: facing the camera the whole stretch
+  runs(head.map((h) => h === "facing"), "steadyFacing");
+  // Planted: legs in view, body centre staying within a small range for 10+ seconds, arms not crossed
+  if (legsInView) {
+    const still: boolean[] = frames.map(() => false);
+    const span = Math.round(track.fps * 2);
+    for (let i = 0; i < frames.length; i++) {
+      let lo = Infinity, hi = -Infinity, ok = true;
+      for (let k = Math.max(0, i - span); k <= Math.min(frames.length - 1, i + span); k++) {
+        const x = centerX[k];
+        if (x === null || x === undefined) { ok = false; break; }
+        lo = Math.min(lo, x); hi = Math.max(hi, x);
+      }
+      still[i] = ok && hi - lo <= 0.12 * S && !crossed[i];
+    }
+    runs(still, "planted");
   }
   const bodyMinutes = (withShoulders.length * stepMs) / 60000;
 
@@ -202,7 +247,9 @@ export function analyzeBody(track: PoseTrack): BodyAnalysis {
     personPct,
   };
 
-  return { metrics, flags: pickFlags(episodes, legsInView) };
+  const bad = pickFlags(episodes.filter((e) => !GOOD_KINDS.has(e.kind)), legsInView);
+  const good = pickGood(episodes.filter((e) => GOOD_KINDS.has(e.kind)), legsInView);
+  return { metrics, flags: [...bad, ...good].sort((a, b) => a.startMs - b.startMs) };
 }
 
 function partsFor(kind: FlagKind, side: "left" | "right" | undefined, legsInView: boolean): BodyPart[] {
@@ -215,6 +262,9 @@ function partsFor(kind: FlagKind, side: "left" | "right" | undefined, legsInView
     case "faceTouch": return [arm, "head"];
     case "handHidden": return [arm];
     case "stiff": return ["leftArm", "rightArm"];
+    case "openGestures": return ["leftArm", "rightArm"];
+    case "steadyFacing": return ["head"];
+    case "planted": return ["torso", "legs"];
   }
 }
 
@@ -258,9 +308,24 @@ function pickFlags(all: { kind: FlagKind; startMs: number; endMs: number; side?:
     .sort((a, b) => a.startMs - b.startMs);
 }
 
+// Good moments: the longest one of each kind (they're long stretches, so one each is enough), up to MAX_GOOD.
+function pickGood(all: { kind: FlagKind; startMs: number; endMs: number }[], legsInView: boolean): BodyFlag[] {
+  const best = new Map<FlagKind, { kind: FlagKind; startMs: number; endMs: number; n: number }>();
+  for (const e of all) {
+    const cur = best.get(e.kind);
+    const n = (cur?.n ?? 0) + 1;
+    if (!cur || e.endMs - e.startMs > cur.endMs - cur.startMs) best.set(e.kind, { ...e, n });
+    else cur.n = n;
+  }
+  return [...best.values()].slice(0, MAX_GOOD).map((e) => ({
+    id: `${e.kind}-${e.startMs}`, kind: e.kind, parts: partsFor(e.kind, undefined, legsInView),
+    startMs: e.startMs, endMs: e.endMs, repeats: e.n, tone: "good" as const,
+  }));
+}
+
 // Up to `count` moments worth showing Claude: the middle of each flag (longest first), else spread out.
 export function pickFrameTimes(analysis: BodyAnalysis, durationMs: number, count: number): number[] {
-  const fromFlags = [...analysis.flags]
+  const fromFlags = analysis.flags.filter((f) => f.tone !== "good")
     .sort((a, b) => (b.endMs - b.startMs) - (a.endMs - a.startMs))
     .map((f) => Math.round((f.startMs + f.endMs) / 2));
   const spread = [0.25, 0.5, 0.75].map((r) => Math.round(durationMs * r));

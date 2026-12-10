@@ -17,6 +17,8 @@ export default function BodyLanguageSection({ body, durationMs, links, expiresAt
 }) {
   const m = body.metrics;
   const flags = body.flags;
+  const toFix = flags.filter((f) => f.tone !== "good").length;
+  const good = flags.length - toFix;
   const daysLeft = expiresAt ? daysUntil(expiresAt) : null;
   const posture = m.swayCount === 0 ? "Steady" : m.swayCount === 1 ? "Swayed once" : `Swayed ${m.swayCount} times`;
   const cards = [
@@ -30,7 +32,8 @@ export default function BodyLanguageSection({ body, durationMs, links, expiresAt
       <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Body language</p>
       <h2 id="body-heading" className="mt-1 max-w-[30ch] text-3xl leading-[1.05] font-semibold sm:text-4xl">{body.verdict}</h2>
       <p className="mt-3 text-lg text-muted-foreground">
-        {flags.length === 0 ? "No flags" : flags.length === 1 ? "1 flag" : `${flags.length} flags`} in {formatTime(durationMs)}
+        {toFix === 0 ? "Nothing to fix" : toFix === 1 ? "1 thing to fix" : `${toFix} things to fix`}
+        {good > 0 && `, ${good} good moment${good === 1 ? "" : "s"}`} in {formatTime(durationMs)}
         {m.facingPct !== null && ` · facing the camera ${m.facingPct}% of the time`}
       </p>
       <p className="mt-2 max-w-[65ch] text-lg">{body.summary}</p>
@@ -56,7 +59,9 @@ export default function BodyLanguageSection({ body, durationMs, links, expiresAt
               <li key={f.id} className="grid gap-1 py-4 sm:grid-cols-[6rem_minmax(0,1fr)]">
                 <span className="text-sm text-muted-foreground tabular-nums">{formatTime(f.startMs)}</span>
                 <div>
-                  <p><span className="font-semibold">{partsLabel(f.parts)}</span> · {f.title}</p>
+                  <p>
+                    <span className={f.tone === "good" ? "font-semibold text-(--good)" : "font-semibold"}>{f.tone === "good" ? "Good: " : ""}{partsLabel(f.parts)}</span> · {f.title}
+                  </p>
                   <p className="text-muted-foreground">{f.why} {f.fix}</p>
                 </div>
               </li>
