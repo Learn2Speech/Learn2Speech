@@ -15,11 +15,12 @@ import { cn } from "@/lib/utils";
 // needsLogin: the page guard sends logged-out visitors to /login, so we don't let Next.js
 // pre-load it. A pre-load made while logged out saves the "go to login" answer, and clicking
 // the link right after logging in would replay it (until a refresh).
-// The three ways to practice, in the "Practice" menu.
+// The ways to practice, in the "Practice" menu.
 const PRACTICE = [
   { title: "Upload", href: "/upload" },
   { title: "Record", href: "/record" },
-  { title: "Impromptu", href: "/impromptu", isNew: true }, // newest mode: a "New" tag invites people to try it
+  { title: "Impromptu", href: "/impromptu" },
+  { title: "Video", href: "/video", isNew: true }, // newest mode: a "New" tag invites people to try it
 ];
 // main: the app's own pages (Practice, History) are full ink so they stand out; Tutorial and About stay muted
 const PAGES = [
@@ -58,7 +59,7 @@ function NavLinks({ activePath }: { activePath: string | null }) {
           Practice
           {/* a small orange dot = something new inside (the tag itself is in the menu) */}
           <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-          <span className="sr-only">(new: Impromptu)</span>
+          <span className="sr-only">(new: Video)</span>
           <ChevronDown aria-hidden="true" className="size-3.5 max-sm:hidden" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">

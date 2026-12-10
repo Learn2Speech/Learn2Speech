@@ -14,6 +14,7 @@ export const PAGE_NAMES: Record<string, string> = {
   upload: "Practice",
   record: "Practice",
   impromptu: "Practice",
+  video: "Practice",
   history: "History",
 };
 
