@@ -9,7 +9,7 @@ import type { BodyAnalysis, BodyFeedback, NotedFlag } from "@/lib/body/types";
 function prompt(analysis: BodyAnalysis, durationMs: number, frameTimes: number[]): string {
   const m = analysis.metrics;
   const flags = analysis.flags.map((f) =>
-    `- id "${f.id}": ${flagTitle(f)} (${partsLabel(f.parts)}), from ${formatTime(f.startMs)} to ${formatTime(f.endMs)}` +
+    `- id "${f.id}"${f.tone === "good" ? " [GOOD MOMENT]" : ""}: ${flagTitle(f)} (${partsLabel(f.parts)}), from ${formatTime(f.startMs)} to ${formatTime(f.endMs)}` +
     (f.repeats > 1 ? `, happened ${f.repeats} times in total` : ""));
   return `You are a friendly public-speaking coach for high school students and adults. Below is a body-language
 analysis of one practice video, measured by software that tracked the speaker's body. Write short, kind,
@@ -22,7 +22,8 @@ Hands visible: ${m.handsVisiblePct === null ? "unknown" : `${m.handsVisiblePct}%
 Swaying episodes: ${m.swayCount}
 Legs in view: ${m.legsInView ? "yes" : "no (do not comment on legs or stance)"}
 
-Flags (each is a moment the software caught):
+Moments the software caught. Most are things to fix; ones marked [GOOD MOMENT] are things the speaker did
+well (for those, "why" says why it works and "fix" says how to keep doing it):
 ${flags.length ? flags.join("\n") : "- none"}
 ${frameTimes.length ? `
 ${frameTimes.length} still frame(s) from the video are attached, in this order: ${frameTimes.map(formatTime).join(", ")}.
@@ -35,7 +36,7 @@ Rules:
 - Every sentence is short and plain enough for a ninth grader. Second person ("you").
 - The verdict leads with the most important finding, under 70 characters, no ending period. Example:
   "Steady stance, but your arms cross when you pause"
-- If there are no flags, say what went well.
+- If there are no flags to fix, say what went well. Mention a good moment in the summary when there is one.
 
 Reply with ONLY this JSON, no other text:
 {
@@ -50,7 +51,7 @@ const text = (x: unknown, max: number) => (typeof x === "string" && x.trim().len
 
 function fallback(analysis: BodyAnalysis): Pick<BodyFeedback, "verdict" | "summary" | "strengths"> {
   const m = analysis.metrics;
-  const top = [...analysis.flags].sort((a, b) => (b.endMs - b.startMs) - (a.endMs - a.startMs))[0];
+  const top = analysis.flags.filter((f) => f.tone !== "good").sort((a, b) => (b.endMs - b.startMs) - (a.endMs - a.startMs))[0];
   return {
     verdict: top ? `Mostly steady. Watch for: ${flagTitle(top).toLowerCase()}` : "Steady body language throughout",
     summary: m.facingPct !== null ? `You faced the camera ${m.facingPct}% of the time.` : "We couldn't see your face clearly enough to measure eye contact.",

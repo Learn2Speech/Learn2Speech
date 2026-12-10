@@ -31,6 +31,9 @@ export function flagTitle(flag: Pick<BodyFlag, "kind" | "startMs" | "endMs">): s
     faceTouch: "Touched your face",
     handHidden: `Hand out of sight for ${length}`,
     stiff: `No gestures for ${length}`,
+    openGestures: `Open, active gestures for ${length}`,
+    steadyFacing: `Faced your audience for ${length}`,
+    planted: `Steady, planted stance for ${length}`,
   };
   return titles[flag.kind];
 }
@@ -44,6 +47,10 @@ export const FALLBACK_NOTE: Record<FlagKind, { why: string; fix: string }> = {
   faceTouch: { why: "Touching your face can look nervous and blocks your voice.", fix: "Rest that hand at your side and use it for a gesture on your next point." },
   handHidden: { why: "A hidden hand takes away a gesture and can look tense.", fix: "Keep both hands where the audience can see them." },
   stiff: { why: "Without gestures, a speech can look stiff.", fix: "Use one open-hand gesture to mark each main point." },
+  // good moments: "fix" is what to keep doing
+  openGestures: { why: "Your hands moved with your words, which makes your points easier to follow.", fix: "Keep using open-hand gestures like these on your main points." },
+  steadyFacing: { why: "Facing your audience this long builds trust and keeps them with you.", fix: "Keep coming back to your audience like this, even when you check notes." },
+  planted: { why: "A steady stance makes you look calm and confident.", fix: "Keep your feet planted like this and move only when you change ideas." },
 };
 
 export function formatTime(ms: number) {

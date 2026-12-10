@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { analyzeBody } from "../lib/body/analyze";
 import { MEDIAPIPE_INDEX, P, poseTrackSchema, type PoseTrack } from "../lib/body/pose";
 import { mp4DurationMs, parseFrames } from "../lib/video/server-checks";
+import { pickSpeaker } from "../lib/body/pick-speaker";
 
 type XY = [number, number];
 // A person facing the camera in a 960x540 video. Their left shoulder is on the right of the picture.
@@ -29,9 +30,13 @@ function track(seconds: number, change: (t: number, pts: Record<keyof typeof P, 
   return { v: 1, fps, w: 960, h: 540, durationMs: seconds * 1000, frames };
 }
 
-test("a still, facing speaker gets no flags", () => {
+const toFix = (flags: { tone?: string }[]) => flags.filter((f) => f.tone !== "good");
+
+test("a still, facing speaker gets nothing to fix, and good moments for facing and stance", () => {
   const { metrics, flags } = analyzeBody(track(20));
-  assert.equal(flags.length, 0);
+  assert.equal(toFix(flags).length, 0);
+  assert.deepEqual(flags.map((f) => f.kind).sort(), ["planted", "steadyFacing"]);
+  assert.ok(flags.every((f) => f.tone === "good"));
   assert.equal(metrics.facingPct, 100);
   assert.equal(metrics.legsInView, true);
 });
@@ -170,4 +175,62 @@ test("still frames: only small real JPEGs, at most 4", () => {
   assert.equal(parseFrames([{ time: 1000, data: "data:text/html;base64,PHNjcmlwdD4=" }], 10000), null, "not an image");
   const huge = `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200_000)]).toString("base64")}`;
   assert.equal(parseFrames([{ time: 1000, data: huge }], 10000), null, "too big");
+});
+
+test("a slight lean or small wobble is NOT flagged as sway", () => {
+  const { flags, metrics } = analyzeBody(track(20, (t, p) => {
+    const dx = 0.01 * Math.sin(t * Math.PI); // small side-to-side wobble (5% of shoulder width)
+    for (const k of Object.keys(p) as (keyof typeof P)[]) p[k] = [p[k][0] + dx + (k.includes("Shoulder") ? 0.01 : 0), p[k][1]];
+  }));
+  assert.equal(metrics.swayCount, 0);
+  assert.equal(flags.filter((f) => f.kind === "sway").length, 0);
+});
+
+test("a couple of quick shifts are not sway: it has to keep going", () => {
+  const { flags } = analyzeBody(track(20, (t, p) => {
+    const dx = t >= 5 && t < 7 ? 0.03 * Math.sin((t - 5) * Math.PI) : 0;
+    for (const k of Object.keys(p) as (keyof typeof P)[]) p[k] = [p[k][0] + dx, p[k][1]];
+  }));
+  assert.equal(flags.filter((f) => f.kind === "sway").length, 0);
+});
+
+test("moving the hands on each point is a good moment", () => {
+  const { flags, metrics } = analyzeBody(track(20, (t, p) => {
+    // both hands lift and open every 1.2 seconds
+    const up = Math.floor(t / 0.6) % 2 === 0;
+    p.lWrist = up ? [0.72, 0.38] : [0.62, 0.53];
+    p.rWrist = up ? [0.28, 0.38] : [0.38, 0.53];
+  }));
+  assert.ok((metrics.gesturesPerMin ?? 0) > 20);
+  const open = flags.find((f) => f.kind === "openGestures");
+  assert.ok(open);
+  assert.equal(open.tone, "good");
+});
+
+// an audience member sitting in front of the camera: back to it, cut off at the bottom
+const AUDIENCE: Record<keyof typeof P, XY> = {
+  nose: [0.3, 0.75], lEye: [0.31, 0.74], rEye: [0.29, 0.74], lEar: [0.33, 0.75], rEar: [0.27, 0.75],
+  lShoulder: [0.2, 0.85], rShoulder: [0.4, 0.85], lElbow: [0.15, 0.95], rElbow: [0.45, 0.95],
+  lWrist: [0.2, 0.99], rWrist: [0.4, 0.99], lIndex: [0.2, 1], rIndex: [0.4, 1],
+  lHip: [0.22, 1], rHip: [0.38, 1], lKnee: [0.22, 1], rKnee: [0.38, 1], lAnkle: [0.22, 1], rAnkle: [0.38, 1],
+};
+function encode(pts: Record<keyof typeof P, XY>, hide: (keyof typeof P)[] = []) {
+  return (Object.keys(P) as (keyof typeof P)[]).flatMap((k) => [Math.round(pts[k][0] * 1000), Math.round(pts[k][1] * 1000), hide.includes(k) ? 10 : 95]);
+}
+
+test("the speaker is picked, not an audience member in front of the camera", () => {
+  const speaker = encode(STANDING);
+  // the audience member's face isn't seen (back to the camera) and their hips and legs are off the bottom
+  const audience = encode(AUDIENCE, ["nose", "lEye", "rEye", "lHip", "rHip", "lKnee", "rKnee", "lAnkle", "rAnkle"]);
+  const picked = pickSpeaker(Array.from({ length: 50 }, (_, i) => (i % 2 ? [audience, speaker] : [speaker, audience])));
+  assert.ok(picked.every((f) => f === speaker));
+});
+
+test("when the speaker is missed in a frame, it doesn't jump to the audience member", () => {
+  const speaker = encode(STANDING);
+  const audience = encode(AUDIENCE, ["nose", "lEye", "rEye", "lHip", "rHip", "lKnee", "rKnee", "lAnkle", "rAnkle"]);
+  const frames = Array.from({ length: 40 }, (_, i) => (i >= 20 && i < 23 ? [audience] : [speaker, audience]));
+  const picked = pickSpeaker(frames);
+  assert.deepEqual(picked.slice(20, 23), [null, null, null]);
+  assert.equal(picked[25], speaker);
 });

@@ -1,10 +1,11 @@
 "use client";
 // The interactive video on a video recording's results page. The body outline (head, torso, arms, legs,
 // joints, dotted centre line) is drawn on a layer over the video, moving with the speaker. When a flag
-// starts, the video pauses (if "Stop at each flag" is on) and that part turns red; clicking the red part,
+// starts, the video pauses (if "Stop at each moment" is on) and that part turns red (or green for a good
+// moment, something to keep doing); small live numbers (angles, lean, stance) sit beside each part. Clicking the part,
 // a flag mark on the timeline, or a flag in the list opens its feedback.
 //
-// Keyboard: Space plays and pauses, N and P go to the next and previous flag, Enter on a flag opens it.
+// Keyboard: Space plays and pauses, N and P go to the next and previous moment. Enter on a flag opens it.
 // Every flag is also a real button in the list, so nothing depends on clicking the drawing.
 // Reduced motion: the red part doesn't blink; the player still pauses at flags.
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
@@ -41,6 +42,7 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
     const [activeId, setActiveId] = useState<string | null>(null);
     const [stopAtFlags, setStopAtFlags] = useState(true);
     const [showOutline, setShowOutline] = useState(true);
+    const [showNumbers, setShowNumbers] = useState(true);
     const activeAt = useRef(0); // when the open flag was opened, for the short blink
     const lastTime = useRef(0);
     const stoppedAt = useRef<string | null>(null); // so a flag doesn't stop the video twice in a row
@@ -56,12 +58,13 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
         return () => { cancelled = true; };
     }, [poseSrc]);
 
-    // parts that are red right now: every flag happening at this moment, plus the open one
-    const redAt = useCallback((ms: number) => {
-        const red = new Set<BodyPart>();
-        for (const f of flags) if (ms >= f.startMs && ms <= f.endMs) f.parts.forEach((p) => red.add(p));
-        active?.parts.forEach((p) => red.add(p));
-        return red;
+    // parts lit right now: red for things to fix, green for good moments (red wins), plus the open one
+    const colorsAt = useCallback((ms: number) => {
+        const red = new Set<BodyPart>(), green = new Set<BodyPart>();
+        const now = flags.filter((f) => (ms >= f.startMs && ms <= f.endMs) || f === active);
+        for (const f of now) if (f.tone !== "good") f.parts.forEach((p) => red.add(p));
+        for (const f of now) if (f.tone === "good") f.parts.forEach((p) => { if (!red.has(p)) green.add(p); });
+        return {red, green, any: new Set<BodyPart>([...red, ...green])};
     }, [flags, active]);
 
     const openFlag = useCallback((flag: NotedFlag, seek = true) => {
@@ -97,11 +100,12 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
             if (!pose || !showOutline) { ctx.clearRect(0, 0, w, h); return; }
             const since = performance.now() - activeAt.current;
             const pulse = active && !reducedMotion.current && since < 1800 ? (Math.sin((since / 300) * Math.PI) + 1) / 2 : 0;
-            drawPose(ctx, frameAt(pose, ms), redAt(ms), pulse);
+            const {red, green} = colorsAt(ms);
+            drawPose(ctx, frameAt(pose, ms), red, pulse, {green, labels: showNumbers});
         };
         raf = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(raf);
-    }, [pose, showOutline, stopAtFlags, flags, redAt, openFlag, active]);
+    }, [pose, showOutline, showNumbers, stopAtFlags, flags, colorsAt, openFlag, active]);
 
     function toggle() {
         const video = videoRef.current;
@@ -138,8 +142,7 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
             const rect = canvas.getBoundingClientRect();
             const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
             const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-            const red = redAt(ms);
-            const part = partAt(frame, canvas.width, canvas.height, x, y, red);
+            const part = partAt(frame, canvas.width, canvas.height, x, y, colorsAt(ms).any);
             if (part) {
                 const flag = (active?.parts.includes(part) ? active : null)
                     ?? flags.find((f) => f.parts.includes(part) && ms >= f.startMs && ms <= f.endMs);
@@ -155,7 +158,7 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
         const frame = pose && showOutline ? frameAt(pose, ms) : null;
         if (!canvas || !frame) return;
         const rect = canvas.getBoundingClientRect();
-        const part = partAt(frame, canvas.width, canvas.height, ((e.clientX - rect.left) / rect.width) * canvas.width, ((e.clientY - rect.top) / rect.height) * canvas.height, redAt(ms));
+        const part = partAt(frame, canvas.width, canvas.height, ((e.clientX - rect.left) / rect.width) * canvas.width, ((e.clientY - rect.top) / rect.height) * canvas.height, colorsAt(ms).any);
         canvas.style.cursor = part ? "pointer" : "default";
     }
 
@@ -173,7 +176,7 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
 
     return (
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-            <div role="group" aria-label="Video with body outline. Space plays and pauses, N and P go to the next and previous flag." tabIndex={0}
+            <div role="group" aria-label="Video with body outline. Space plays and pauses, N and P go to the next and previous moment." tabIndex={0}
                 onKeyDown={onKeyDown} className="min-w-0 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                 <div className="relative mx-auto overflow-hidden rounded-lg bg-(--video-ground)"
                     style={{aspectRatio: String(ratio), width: `min(100%, calc(70vh * ${ratio}))`}}>
@@ -206,10 +209,10 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
                     <div className="relative min-w-0 flex-1 pt-5">
                         {sortedMarks.map(({f, i, left}) => (
                             <button key={f.id} type="button" onClick={() => openFlag(f)}
-                                aria-label={`Flag ${i + 1} at ${formatTime(f.startMs)}: ${partsLabel(f.parts)}, ${f.title}`}
+                                aria-label={`${f.tone === "good" ? "Good moment" : "Flag"} ${i + 1} at ${formatTime(f.startMs)}: ${partsLabel(f.parts)}, ${f.title}`}
                                 className="absolute top-0 flex size-6 -translate-x-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                                 style={{left: `${left}%`}}>
-                                <span className={cn("size-3 rounded-full bg-destructive", f.id === activeId && "ring-2 ring-foreground ring-offset-1 ring-offset-background")} />
+                                <span className={cn("size-3 rounded-full", f.tone === "good" ? "bg-(--good)" : "bg-destructive", f.id === activeId && "ring-2 ring-foreground ring-offset-1 ring-offset-background")} />
                             </button>
                         ))}
                         <input type="range" min={0} max={total} step={100} value={Math.min(time, total)} aria-label="Video position"
@@ -220,8 +223,9 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
                     <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{formatTime(time)} / {formatTime(total)}</span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-x-8 gap-y-1">
-                    <VideoSwitch id="stop-at-flags" label="Stop at each flag" checked={stopAtFlags} onChange={setStopAtFlags} />
+                    <VideoSwitch id="stop-at-flags" label="Stop at each moment" checked={stopAtFlags} onChange={setStopAtFlags} />
                     <VideoSwitch id="show-outline" label="Show outline" checked={showOutline} onChange={setShowOutline} />
+                    <VideoSwitch id="show-numbers" label="Show angles" checked={showNumbers} onChange={setShowNumbers} disabled={!showOutline} />
                     <a href={downloadSrc} className="flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">
                         <Download className="size-4" /> Download video
                     </a>
@@ -234,14 +238,14 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
                     {active ? (
                         <div className="rounded-lg border bg-card p-5">
                             <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-                                Flag {activeIndex + 1} of {flags.length} · {formatTime(active.startMs)}
+                                {active.tone === "good" ? "Good moment" : "To fix"} · {activeIndex + 1} of {flags.length} · {formatTime(active.startMs)}
                             </p>
-                            <p className="mt-2 text-2xl font-semibold text-destructive">{partsLabel(active.parts)}</p>
+                            <p className={cn("mt-2 text-2xl font-semibold", active.tone === "good" ? "text-(--good)" : "text-destructive")}>{partsLabel(active.parts)}</p>
                             <p className="mt-1 text-lg font-semibold">
                                 {active.title}{active.repeats > 1 && <span className="font-normal text-muted-foreground"> · {active.repeats} times in all</span>}
                             </p>
                             <p className="mt-3 text-muted-foreground">{active.why}</p>
-                            <p className="mt-4 font-semibold">Try this</p>
+                            <p className="mt-4 font-semibold">{active.tone === "good" ? "Keep doing this" : "Try this"}</p>
                             <p className="text-muted-foreground">{active.fix}</p>
                             <Button type="button" onClick={keepPlaying} className="mt-5 h-12 w-full text-base">Keep playing</Button>
                             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -249,12 +253,12 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
                                     <ChevronLeft /> Previous
                                 </Button>
                                 <Button type="button" variant="outline" onClick={() => step(1)} disabled={activeIndex >= flags.length - 1} className="h-11 border-foreground/30!">
-                                    Next flag <ChevronRight />
+                                    Next <ChevronRight />
                                 </Button>
                             </div>
                         </div>
                     ) : flags.length ? (
-                        <p className="text-muted-foreground">Play the video: it stops at each flag and the part turns red. Click the red part, or a flag below, to see what to change.</p>
+                        <p className="text-muted-foreground">Play the video: it stops at each moment. Red parts are things to fix, green parts are things you did well. Click a lit part, or a moment below, to see more.</p>
                     ) : (
                         <p className="text-muted-foreground">No flags in this video. Play it to see your outline.</p>
                     )}
@@ -262,7 +266,9 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
 
                 {flags.length > 0 && (
                     <div>
-                        <h3 className="border-b border-foreground pb-2 text-lg font-semibold">All {flags.length} flags</h3>
+                        <h3 className="border-b border-foreground pb-2 text-lg font-semibold">
+                            All moments <span className="font-normal text-muted-foreground">· {flags.filter((f) => f.tone !== "good").length} to fix, {flags.filter((f) => f.tone === "good").length} good</span>
+                        </h3>
                         <ul className="divide-y">
                             {flags.map((f) => (
                                 <li key={f.id}>
@@ -270,7 +276,11 @@ export default function PosePlayer({src, poseSrc, downloadSrc, flags, durationMs
                                         className={cn("flex min-h-11 w-full items-baseline gap-3 rounded-md px-2 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 hover:bg-muted",
                                             f.id === activeId && "ring-2 ring-primary")}>
                                         <span className="w-10 shrink-0 text-sm text-muted-foreground tabular-nums">{formatTime(f.startMs)}</span>
-                                        <span><span className="font-semibold">{partsLabel(f.parts)}</span> · {f.title}</span>
+                                        <span>
+                                            <span aria-hidden="true" className={cn("mr-2 inline-block size-2.5 rounded-full", f.tone === "good" ? "bg-(--good)" : "bg-destructive")} />
+                                            <span className="sr-only">{f.tone === "good" ? "Good: " : "To fix: "}</span>
+                                            <span className="font-semibold">{partsLabel(f.parts)}</span> · {f.title}
+                                        </span>
                                     </button>
                                 </li>
                             ))}

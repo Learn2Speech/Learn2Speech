@@ -4,7 +4,10 @@
 // The parts of the outline that can turn red. Left and right are the SPEAKER's own left and right.
 export type BodyPart = "head" | "torso" | "leftArm" | "rightArm" | "legs";
 
-export type FlagKind = "armsCrossed" | "sway" | "lookAway" | "lookDown" | "faceTouch" | "handHidden" | "stiff";
+export type FlagKind = "armsCrossed" | "sway" | "lookAway" | "lookDown" | "faceTouch" | "handHidden" | "stiff"
+  // good moments (tone "good"): shown in green, with what to keep doing
+  | "openGestures" | "steadyFacing" | "planted";
+export const GOOD_KINDS: ReadonlySet<FlagKind> = new Set(["openGestures", "steadyFacing", "planted"]);
 
 export type BodyFlag = {
   id: string; // kind + start time, unique in one video
@@ -14,6 +17,7 @@ export type BodyFlag = {
   endMs: number;
   repeats: number; // how many times this kind happened in the whole video (only the longest ones become stops)
   side?: "left" | "right"; // which arm, for one-arm flags
+  tone?: "good"; // a good moment to keep doing; missing = something to fix (older results have no tone)
 };
 
 export type BodyMetrics = {

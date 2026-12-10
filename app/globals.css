@@ -93,6 +93,8 @@
   --pose-line: #4FB3BC;
   --pose-joint: #FFFFFF;
   --pose-flag: #EF5350;
+  --pose-good: #66BB6A; /* good moments on the video */
+  --good: #2E7D32; /* good-moment text on the page (5.1:1 on white) */
   --radius: 0.25rem;
   --sidebar: #F3F5F4;
   --sidebar-foreground: #0E1314;
@@ -136,6 +138,7 @@
   --teal-mark: #4FB3BC;
   --brand: #4FB3BC;
   --teal-on-mark: #4FB3BC;
+  --good: #66BB6A;
   --orange: #E8793F;
   --highlight: #E8793F;
   --pause: #3E5156;
