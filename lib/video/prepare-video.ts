@@ -5,6 +5,7 @@
 //   3. Track the body with MediaPipe, about 10 times a second (lib/body/pose.ts format).
 //   4. If allowed, grab up to 4 small still frames at the flagged moments for Claude (never stored).
 // Uses Mediabunny (WebCodecs) for 1, 2 and the frames; it runs faster than real time on most computers.
+import { pickSpeaker, speakerScore } from "@/lib/body/pick-speaker";
 import {
   ALL_FORMATS, BlobSource, BufferSource, BufferTarget, CanvasSink, Conversion, Input, Mp4OutputFormat, Output, Quality,
   WavOutputFormat, getFirstEncodableAudioCodec, getFirstEncodableVideoCodec,
@@ -128,14 +129,15 @@ export async function prepareVideo(file: File, options: { sendFrames: boolean; o
     const durationMs = Math.round((await stored.computeDuration()) * 1000);
     const fps = durationMs <= 150_000 ? 10 : 8;
     const total = Math.floor((durationMs / 1000) * fps);
-    const trackScale = Math.min(1, 384 / Math.max(width, height));
+    // 640 px: big enough to find a speaker standing far back on a stage
+    const trackScale = Math.min(1, 640 / Math.max(width, height));
     const sink = new CanvasSink(storedTrack, { width: even(width * trackScale), height: even(height * trackScale), fit: "fill", poolSize: 2 });
     const landmarker = await loadPoseLandmarker().catch(() => {
       throw new VideoPrepError("The body tracker didn't load. Check your connection and try again.");
     });
     const tsBase = nextTimestampBase();
     const times = Array.from({ length: total }, (_, i) => i / fps);
-    const poseFrames: (number[] | null)[] = [];
+    const everyone: number[][][] = []; // all people found in each frame; the speaker is picked after
     let i = 0;
     for await (const wrapped of sink.canvasesAtTimestamps(times)) {
       stop();
@@ -144,9 +146,13 @@ export async function prepareVideo(file: File, options: { sendFrames: boolean; o
         const ts = tsBase + Math.round(times[i] * 1000);
         const result = landmarker.detectForVideo(wrapped.canvas, ts);
         noteTimestamp(ts);
-        encoded = result.landmarks[0] ? encodeLandmarks(result.landmarks[0]) : null;
+        const people = result.landmarks.map((l) => encodeLandmarks(l));
+        everyone.push(people);
+        // the preview shows the most speaker-like person so far (the final pick follows one person)
+        encoded = people.reduce<number[] | null>((a, p) => (!a || speakerScore(p) > speakerScore(a) ? p : a), null);
+      } else {
+        everyone.push([]);
       }
-      poseFrames.push(encoded);
       i++;
       if (i % 3 === 0 || i === total) {
         onProgress({
@@ -155,7 +161,7 @@ export async function prepareVideo(file: File, options: { sendFrames: boolean; o
         });
       }
     }
-    const pose: PoseTrack = { v: 1, fps, w: width, h: height, durationMs, frames: poseFrames };
+    const pose: PoseTrack = { v: 1, fps, w: width, h: height, durationMs, frames: pickSpeaker(everyone) };
 
     // 4) still frames for Claude, only if the user allowed it
     const frames: PreparedVideo["frames"] = [];

@@ -12,7 +12,7 @@ export function loadPoseLandmarker(): Promise<PoseLandmarker> {
     const options = (delegate: "GPU" | "CPU") => ({
       baseOptions: { modelAssetPath: "/mediapipe/pose_landmarker_lite.task", delegate },
       runningMode: "VIDEO" as const,
-      numPoses: 1,
+      numPoses: 4, // everyone in view; lib/body/pick-speaker.ts keeps only the speaker
     });
     try {
       return await PoseLandmarker.createFromOptions(files, options("GPU"));
