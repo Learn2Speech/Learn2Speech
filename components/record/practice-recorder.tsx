@@ -20,7 +20,7 @@
 //   components/practice    - the shared "Get feedback" step that sends all of the above
 //   components/video       - "Camera" switch: record video too, prepared on the device, for body language feedback
 import {useCallback, useEffect, useRef, useState} from "react";
-import {CircleHelp, Mic, Minus, Plus, Shuffle, Square} from "lucide-react";
+import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
 import PracticeSwitch from "@/components/practice-switch";
@@ -406,6 +406,12 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                             {file && !active && (
                                 <Button onClick={() => topicFlow.getFeedback()} disabled={busy} className="h-12 w-full text-base">
                                     {busy ? "Working..." : "Get feedback"}
+                                </Button>
+                            )}
+                            {/* nothing has left the device yet, so deleting just forgets the take */}
+                            {file && !active && (
+                                <Button variant="ghost" onClick={() => { setMessage(""); clearTake(); }} disabled={busy} className="h-11">
+                                    <Trash2 /> Delete this recording
                                 </Button>
                             )}
                         </>

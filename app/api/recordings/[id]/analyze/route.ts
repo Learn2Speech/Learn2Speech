@@ -15,15 +15,17 @@ import {analyzeBody} from "@/lib/body/analyze"
 import {getBodyFeedback} from "@/lib/body/body-feedback"
 import {parseFrames, posePathFor} from "@/lib/video/server-checks"
 import type {BodyFeedback} from "@/lib/body/types"
+import {limitMessage} from "@/lib/limits"
+import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
 export const maxDuration = 200;
 // A topic that can't be evaluated gets this status + code, so the page can show the "can't use that topic" popup.
 // The recording stays "uploaded", so the page can ask again (topic-free, or with a new topic) without re-uploading.
 function topicRejected(reason: string) {
     return Response.json({error: reason, code: "topic_rejected"}, {status: 422});
 }
-const DAILY_LIMIT = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const started = Date.now() // Claude gets whatever is left of the 200 seconds (see below)
     const {id} = await params
     if (!UUID.test(id)) {
         return Response.json({error: "Recording not found."}, {status: 404});
@@ -99,20 +101,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // From here on, changes go through the admin client: users can't edit status or results themselves
     // (the ownership checks above already ran).
     const admin = createAdminSupabase();
-    // Spend cap: transcription and feedback cost money on every call, so each user gets a daily limit.
+    // Spend cap: transcription and feedback cost money on every call, so there is a daily limit per user and
+    // a daily and monthly limit for the whole app (lib/limits.ts).
     // Counted in analysis_log, which only the server can write, so deleting recordings doesn't reset it.
     // The log row is added FIRST and then counted, so 50 requests sent at once can't all read "0 used".
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const {data: logRow, error: logError} = await admin.from("analysis_log").insert({user_id: user.id}).select("id").single()
     if (logError || !logRow) {
         return Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
     }
-    const {count, error: countError} = await admin.from("analysis_log").select("id", {count: "exact", head: true}).eq("user_id", user.id).gte("created_at", since)
-    if (countError || (count ?? DAILY_LIMIT + 1) > DAILY_LIMIT) {
+    const countSince = (hours: number) => admin.from("analysis_log").select("id", {count: "exact", head: true})
+        .gte("created_at", new Date(Date.now() - hours * 60 * 60 * 1000).toISOString())
+    const [mine, today, month] = await Promise.all([countSince(24).eq("user_id", user.id), countSince(24), countSince(30 * 24)])
+    const countFailed = [mine, today, month].some((r) => r.error || r.count === null)
+    const overLimit = countFailed ? null : limitMessage({user: mine.count!, today: today.count!, month: month.count!})
+    if (countFailed || overLimit) {
         await admin.from("analysis_log").delete().eq("id", logRow.id)
-        return countError
+        return countFailed
             ? Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
-            : Response.json({error: "Daily analysis limit reached. Please try again tomorrow."}, {status: 429});
+            : Response.json({error: overLimit}, {status: 429});
     }
     // The Claude topic check: after the daily limit (so it can't be called endlessly) and before the claim and
     // transcription (so a rejected topic never costs an AssemblyAI run). A rejection keeps its daily-limit
@@ -123,8 +129,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         if (!verdict.ok) return topicRejected(verdict.reason)
         topic = {topic: typedTopic, speechType: verdict.speechType}
     }
-    // a row stuck on "analyzing" (server timed out) becomes retryable 10 min after its analysis started
-    const stale = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    // a row stuck on "analyzing" (server timed out) becomes retryable once its analysis is surely dead
+    const stale = new Date(Date.now() - STALE_ANALYSIS_MS).toISOString();
     // Repeat guard + claim in ONE step: only a recording that is "uploaded" or "failed" can be switched to
     // "analyzing", so two requests sent at the same time can't both start a paid analysis.
     const {data: claimed, error: updateError} = await admin.from("recordings").update({status: "analyzing", analysis_started_at: new Date().toISOString()}).eq("id", id).eq("user_id", user.id).or(`status.in.(uploaded,failed),and(status.eq.analyzing,analysis_started_at.lt.${stale})`).select("id")
@@ -135,7 +141,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         return Response.json({error: "Could not update status."}, {status: 500})
     }
     if (!claimed || claimed.length === 0) {
-        return Response.json({error: "This recording has already been analyzed."}, {status: 409});
+        return Response.json({error: data.status === "done"
+            ? "This recording has already been analyzed."
+            : "This recording is already being analyzed. Check History in a minute."}, {status: 409});
     }
 
     // The try catch below make sit so that the code will do everything in try but acts as a giant error marker
@@ -158,7 +166,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             // Uses the link and physically uses the path that has been cleared by the guards to send in that link and transcribe audio with the link
             const transcript = await transcribeAudio(link)
             // Uses that transcript and gets feedback (plus the impromptu or topic section, if any)
-            return {transcript, ...(await getFeedback(transcript, {impromptu, topic, script}))}
+            // Claude gets the time left before the 200-second limit (minus 10s to save), so a slow reply fails
+            // cleanly as "failed" (retryable) instead of the server being stopped with the row stuck on "analyzing"
+            const timeLeft = (maxDuration - 10) * 1000 - (Date.now() - started)
+            return {transcript, ...(await getFeedback(transcript, {impromptu, topic, script, signal: AbortSignal.timeout(Math.max(timeLeft, 1000))}))}
         })()
         const [{transcript, metrics, feedback}, bodyFeedback] = await Promise.all([speechWork, bodyWork])
         if (redoOf) feedback.redoOf = redoOf

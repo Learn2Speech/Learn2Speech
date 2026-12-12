@@ -5,10 +5,10 @@
 // step that sends it all lives in components/practice.
 // Used by two pages: /upload (audio) and /video (a video, prepared on the device first by components/video,
 // then sent the same way; its results add body language with an interactive outline player).
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import formatSize from "@/lib/format-size";
 import Link from "next/link";
-import {FileAudio, FileVideo, LockKeyhole, Upload as UploadIcon} from "lucide-react";
+import {FileAudio, FileVideo, LockKeyhole, Trash2, Upload as UploadIcon} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import Waiting from "@/components/upload/waiting";
 import PracticeSwitch from "@/components/practice-switch";
@@ -26,6 +26,13 @@ const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
 export default function UploadScreen({kind}: {kind: "audio" | "video"}) {
     const [file, setFile] = useState<File | null>(null);
     const [message, setMessage] = useState("");
+    // a link to the chosen file inside this browser, so it can be played before anything is uploaded
+    const [previewUrl, setPreviewUrl] = useState("");
+    useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+    function setChosen(next: File | null) {
+        setFile(next);
+        setPreviewUrl(next ? URL.createObjectURL(next) : "");
+    }
     const [busy, setBusy] = useState(false)
     // video: consent popup, still-frames setting, and preparing it on the device (components/video)
     const video = useVideoPrep();
@@ -37,11 +44,11 @@ export default function UploadScreen({kind}: {kind: "audio" | "video"}) {
         setMessage("");
         // the picker's filter is only a hint, so check the type here too (the server checks again)
         if (chosen && kind === "video" && !VIDEO_TYPES.includes(chosen.type)) {
-            setFile(null);
+            setChosen(null);
             setMessage("Choose an MP4, MOV or WebM video.");
             return;
         }
-        setFile(chosen);
+        setChosen(chosen);
     }
 
     function handleUpload(event: React.FormEvent) {
@@ -101,16 +108,29 @@ export default function UploadScreen({kind}: {kind: "audio" | "video"}) {
                             <span>
                                 <span className="block text-2xl font-semibold">{kind === "video" ? "Choose a video" : "Choose an audio file"}</span>
                                 <span className="mt-1 block text-muted-foreground">
-                                    {kind === "video" ? "MP4, MOV or WebM, up to 5 minutes. Film from head to knees if you can." : "MP3, WAV or M4A, up to 50 MB"}
+                                    {kind === "video" ? "MP4, MOV or WebM, up to 5 minutes. Film from head to knees if you can." : "MP3, WAV or M4A, up to 50 MB. The first 10 minutes are analyzed"}
                                 </span>
                             </span>
                         )}
                     </label>
                     {/* accept only filters the file picker; real checks happen in validateAudio */}
                     {/* sr-only hides the plain browser input but keeps it usable for keyboards and screen readers */}
-                                        <input id="audio" type="file" accept={kind === "video" ? VIDEO_TYPES.join(",") : "audio/*"} required
+                    <input id="audio" type="file" accept={kind === "video" ? VIDEO_TYPES.join(",") : "audio/*"}
                         onChange={(e) => choose(e.target.files?.[0] ?? null)}
+                        // emptied on every click, so a removed file can be chosen again
+                        onClick={(e) => { e.currentTarget.value = ""; }}
                         className="sr-only" />
+                    {file && (
+                        <div className="space-y-2">
+                            <p className="text-sm text-muted-foreground">{kind === "video" ? "Play it first to check it\u2019s the right one." : "Listen first to check it\u2019s the right one."}</p>
+                            {kind === "video"
+                                ? <video controls src={previewUrl} aria-label={`Preview of ${file.name}`} className="max-h-72 w-full rounded-lg bg-black" />
+                                : <audio controls src={previewUrl} aria-label={`Preview of ${file.name}`} className="w-full" />}
+                            <Button type="button" variant="ghost" onClick={() => choose(null)} className="h-11">
+                                <Trash2 /> Remove this file
+                            </Button>
+                        </div>
+                    )}
                     {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
                     <Button type="submit" disabled={!file} size="lg" className="h-12 w-full text-base">
                         {kind === "video" ? "Analyze my video" : "Upload and analyze"}

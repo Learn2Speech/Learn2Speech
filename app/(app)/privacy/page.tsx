@@ -81,7 +81,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "How long we keep it, and deleting it",
-    body: "We keep your recordings and results until you delete them, except videos: a video and its body-tracking file are deleted automatically 90 days after upload (the results page shows the date from 14 days before, and we email you a week before if email is on), while its feedback stays. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file (and video, if any), transcript, measurements and feedback from our storage and database. To delete your whole account, email learn2speechteam@gmail.com from the address you signed up with and we'll remove it and everything in it.",
+    body: "We keep your recordings and results until you delete them, except videos: a video and its body-tracking file are deleted automatically 90 days after upload (the results page shows the date from 14 days before, and we email you a week before if email is on), while its feedback stays. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file (and video, if any), transcript, measurements and feedback from our storage and database. To delete your whole account, choose Delete account in the account menu (the round button with your letter): this permanently removes your account, recordings, videos and results. We keep only the times analyses ran, no longer linked to you, to limit costs. If the button doesn't work, email learn2speechteam@gmail.com from the address you signed up with.",
   },
   {
     heading: "Age",

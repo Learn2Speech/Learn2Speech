@@ -7,7 +7,8 @@ import type {User} from "@supabase/supabase-js";
 import {Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
-import {Accessibility, LifeBuoy, LogOut} from "lucide-react";
+import {Accessibility, LifeBuoy, LogOut, Trash2} from "lucide-react";
+import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 export default function AuthButton() {
     const [user, setUser]=useState<User | null>(null);
     const [loading, setLoading]=useState(true);
@@ -15,6 +16,7 @@ export default function AuthButton() {
     const supabase = createClient();
     const router = useRouter();
     const [showConfirm, setShowConfirm] = useState(false);
+    const [showDelete, setShowDelete] = useState(false);
     useEffect(() => {
         async function check() {
             const {data} = await supabase.auth.getUser();
@@ -59,9 +61,11 @@ export default function AuthButton() {
                         <DropdownMenuItem render={<a href="mailto:learn2speechteam@gmail.com?subject=Learn2Speech%20help" />}><LifeBuoy /> Help</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" onClick={() => setShowConfirm(true)}><LogOut /> Log out</DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" onClick={() => setShowDelete(true)}><Trash2 /> Delete account</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
                 {errorMessage && <p className="text-xs text-destructive">{errorMessage}</p>}
+                <DeleteAccountDialog open={showDelete} onClose={() => setShowDelete(false)} />
                 {/* The popup lives here in the code but is drawn on top of the whole page.
                     It only appears while its "open" prop is true. */}
                 <Dialog open={showConfirm} onOpenChange={() => setShowConfirm(false)}>

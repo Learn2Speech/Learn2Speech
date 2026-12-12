@@ -16,3 +16,14 @@ export function isOldEnough(birthYear: number, birthMonth: number, today: Date =
   if (thisMonth <= birthMonth) age -= 1; // birthday not (safely) reached yet this year
   return age >= MINIMUM_AGE;
 }
+
+// Reads the birth month and year a sign-up request sent. Returns null for anything that isn't a real
+// month (1-12) and a plausible whole year, so the server never trusts the browser's own check.
+export function parseBirth(month: unknown, year: unknown): { month: number; year: number } | null {
+  const m = Number(month);
+  const y = Number(year);
+  const thisYear = new Date().getFullYear();
+  if (!Number.isInteger(m) || m < 1 || m > 12) return null;
+  if (!Number.isInteger(y) || y > thisYear || y < thisYear - 120) return null;
+  return { month: m, year: y };
+}
