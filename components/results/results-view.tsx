@@ -1,6 +1,5 @@
-// Everything we show for one finished recording, in reading order: the headline finding in giant
-// type (the filler word you said most, or your pace if you used none), the three numbers, where
-// things happened, the coaching, then the transcript to look back at.
+// Everything we show for one finished recording, in reading order: the coach's one-line summary as the
+// headline, the three numbers, where things happened, the coaching, then the transcript to look back at.
 // Used by /history/[id] and by the tutorial at /demo. Each part has a data-tour name so the
 // tutorial (components/tour.tsx) can point at it.
 import Link from "next/link";
@@ -14,7 +13,7 @@ import ScriptReview from "@/components/script/script-review";
 import TranscriptView from "@/components/results/transcript-view";
 import { speechTypeInfo } from "@/lib/topic/speech-types";
 import type { CoachingFeedback } from "@/lib/feedback/types";
-import type { FillerHit, SpeechMetrics } from "@/lib/metrics/types";
+import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { Transcript } from "@/lib/transcription/types";
 import type { ImpromptuInfo } from "@/lib/impromptu/topics";
 
@@ -26,19 +25,8 @@ type ResultsViewProps = {
   bodySection?: React.ReactNode; // video recordings: body language with the interactive player (components/video)
 };
 
-// The filler word said most often, with how many times; null when there were none.
-function topFiller(fillers: FillerHit[]) {
-  const counts = new Map<string, number>();
-  for (const filler of fillers) counts.set(filler.word, (counts.get(filler.word) ?? 0) + 1);
-  let top: { word: string; count: number } | null = null;
-  for (const [word, count] of counts) if (!top || count > top.count) top = { word, count };
-  return top;
-}
-
 export default function ResultsView({ metrics, feedback, transcript, impromptu, bodySection }: ResultsViewProps) {
-  const top = topFiller(metrics.fillers);
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
-  const big = top ? top.word : String(metrics.wordsPerMinute);
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
     <div className="space-y-16">
@@ -55,25 +43,12 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           </Link>
         </section>
       )}
-      <section data-tour="headline" className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-12">
-        {/* decoration: the heading next to it says the same thing. --len sizes the type so any word fits. */}
-        <p
-          aria-hidden="true"
-          style={{ "--len": big.length } as React.CSSProperties}
-          className="um-in -ml-[0.04em] py-[0.08em] text-[length:calc(105vw/var(--len))] leading-[0.75] font-black tracking-[-0.04em] whitespace-nowrap text-(--brand) select-none lg:text-[length:min(calc(54rem/var(--len)),calc(58vw/var(--len)))]"
-        >
-          {big}
-        </p>
-        <div className="rise-in">
-          <h2 className="text-3xl leading-[1.05] font-semibold sm:text-4xl">
-            {top
-              ? `You said “${top.word}” ${top.count === 1 ? "once" : `${top.count} times`}.`
-              : metrics.wordsPerMinute
-                ? `${metrics.wordsPerMinute} words per minute, and not one filler word.`
-                : "Not one filler word, but it was too short to measure your pace."}
-          </h2>
-          <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">{feedback.summary}</p>
-        </div>
+      {/* the lead: the coach's one-line verdict, big. The counts come right after in the metrics. */}
+      <section data-tour="headline" aria-labelledby="summary" className="border-t border-foreground pt-6">
+        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">The short version</p>
+        <h2 id="summary" className="rise-in mt-3 max-w-[38ch] text-2xl leading-[1.2] font-semibold text-pretty [animation-delay:0ms] sm:text-4xl sm:leading-[1.15]">
+          {feedback.summary}
+        </h2>
       </section>
 
       <section data-tour="metrics">

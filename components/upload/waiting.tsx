@@ -5,6 +5,7 @@
 // decoration. The bar animation is the "wave" rule in globals.css.
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
+import { LogoMark } from "@/components/brand/logo";
 
 const STAGES = [
   { title: "Saving your recording", text: "It goes into your private storage. Only you can open it." },
@@ -68,12 +69,22 @@ export default function Waiting({ stage, fileName }: { stage: 0 | 1; fileName: s
         ))}
       </ol>
 
-      {/* key={tip} restarts the little rise-in animation each time the tip changes.
-          aria-hidden: the tips are extra, and reading a new one every 6 seconds would be noise. */}
-      <p key={tip} aria-hidden="true" className="rise-in mt-8 border-t pt-4 text-lg [animation-delay:0ms]">
-        <span className="text-muted-foreground">While you wait: </span>
-        {tip}
-      </p>
+      {/* Our logo "says" the tip: it nods as each new tip starts and the words come in one after another.
+          key={tip} restarts both animations. aria-hidden: the tips are extra, and reading a new one every
+          6 seconds would be noise. Motion lives in globals.css (.talk, .word-in), off with reduced motion. */}
+      <div key={tip} aria-hidden="true" className="mt-8 flex items-start gap-4 border-t pt-5">
+        <LogoMark className="talk h-10 w-auto shrink-0 sm:h-12" />
+        <div>
+          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">While you wait</p>
+          <p className="mt-1 text-xl leading-snug font-semibold text-pretty sm:text-2xl">
+            {tip.split(" ").map((word, i) => (
+              <span key={i}>
+                <span className="word-in" style={{ animationDelay: `${150 + i * 35}ms` }}>{word}</span>{" "}
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

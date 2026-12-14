@@ -13,18 +13,19 @@ const OPTIONS = [
 
 export default function PracticeSwitch({ current }: { current: "/record" | "/impromptu" | "/upload" | "/video" }) {
   return (
-    <nav aria-label="How to practice" className="mb-6 inline-flex sm:mb-8 rounded-lg border bg-secondary p-1">
+    <nav aria-label="How to practice" className="mb-6 grid w-full grid-cols-4 rounded-lg border bg-secondary p-1 sm:mb-8 sm:inline-flex sm:w-auto">
       {OPTIONS.map(({ href, label, Icon }) => (
         <Link
           key={href}
           href={href}
           aria-current={href === current ? "page" : undefined}
           className={cn(
-            "flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors sm:px-4",
+            // phones: four equal labels, no icons, so all four fit on a 320px screen
+            "flex h-10 items-center justify-center gap-2 rounded-md px-1 text-sm font-medium transition-colors max-[359px]:text-xs sm:px-4",
             href === current ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          <Icon className="size-4" /> {label}
+          <Icon aria-hidden="true" className="size-4 max-sm:hidden" /> {label}
         </Link>
       ))}
     </nav>

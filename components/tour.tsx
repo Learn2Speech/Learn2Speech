@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 const STEPS = [
-  { target: "headline", title: "The headline", text: "First you see the filler word you said most, in giant type, next to the coach's short summary." },
+  { target: "headline", title: "The headline", text: "First you see the coach's short summary: the main thing to know about this run." },
   { target: "metrics", title: "Your three numbers", text: "Pace, filler words and long pauses. The orange tick is where you landed; the teal stretch is the range to aim for." },
   { target: "timeline", title: "Where it happened", text: "The whole recording from left to right. Orange bars are filler words, and gaps are silence." },
   { target: "feedback", title: "Your coaching", text: "What went well, then what to work on, with the most important fix first." },
