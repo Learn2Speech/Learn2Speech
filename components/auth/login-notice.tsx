@@ -16,6 +16,7 @@ export const PAGE_NAMES: Record<string, string> = {
   impromptu: "Practice",
   video: "Practice",
   history: "History",
+  contact: "Contact us",
 };
 
 export default function LoginNotice() {
