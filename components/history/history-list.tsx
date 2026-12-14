@@ -21,7 +21,7 @@ import type { Recording } from "@/lib/recording-types";
 
 // Only what the list shows: the History page trims each recording to this before sending it to the browser,
 // instead of the full metrics and feedback (a few KB each, times up to 200 recordings).
-export type HistoryRow = Pick<Recording, "id" | "original_name" | "file_path" | "size_bytes" | "duration_ms" | "created_at" | "status" | "error_message" | "topic" | "target_seconds" | "media_kind"> & {
+export type HistoryRow = Pick<Recording, "id" | "original_name" | "file_path" | "size_bytes" | "duration_ms" | "created_at" | "status" | "error_message" | "topic" | "target_seconds" | "media_kind" | "video_path" | "pose_path"> & {
   scores: { wordsPerMinute: number; fillerCount: number; pauses: number } | null; // null until analyzed
   summary: string | null;
   typedTopic: string | null; // a topic the speaker typed (topic mode)
@@ -165,7 +165,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                 </Link>
                 <div className="absolute top-5 right-0 flex gap-1">
                   <RenameRecordingButton id={row.id} name={row.original_name} compact />
-                  <DeleteRecordingButton id={row.id} filePath={row.file_path} name={row.original_name} compact />
+                  <DeleteRecordingButton id={row.id} filePath={row.file_path} videoPaths={[row.video_path, row.pose_path]} name={row.original_name} compact />
                 </div>
               </li>
             );

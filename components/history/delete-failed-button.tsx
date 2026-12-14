@@ -1,5 +1,5 @@
 "use client"; // needs clicks and the browser's Supabase login
-// History: "Delete failed" removes every recording whose analysis failed (row and audio file), after a
+// History: "Delete failed" removes every recording whose analysis failed (row, audio and any video files), after a
 // confirm popup. A button, not automatic: a failed recording can still be retried from its results page.
 // Same order as deleting one recording: files first, then rows, so a failure part-way can simply be tried
 // again (removing a missing file is fine) and no file is left that nobody can see but still counts toward
@@ -24,8 +24,10 @@ export default function DeleteFailedButton({ ids }: { ids: string[] }) {
     setDeleting(true);
     setErrorMessage("");
     const supabase = createClient();
-    const { data: failed, error } = await supabase.from("recordings").select("file_path").in("id", ids).eq("status", "failed");
-    const { error: fileError } = error || !failed.length ? { error } : await supabase.storage.from("recordings").remove(failed.map((row) => row.file_path));
+    const { data: failed, error } = await supabase.from("recordings").select("file_path, video_path, pose_path").in("id", ids).eq("status", "failed");
+    const videoFiles = (failed ?? []).flatMap((row) => [row.video_path, row.pose_path]).filter((p): p is string => Boolean(p));
+    const { error: videoError } = error || !videoFiles.length ? { error } : await supabase.storage.from("videos").remove(videoFiles);
+    const { error: fileError } = error || videoError || !failed.length ? { error: error || videoError } : await supabase.storage.from("recordings").remove(failed.map((row) => row.file_path));
     const { error: rowError } = error || fileError ? { error: true } : await supabase.from("recordings").delete().in("id", ids).eq("status", "failed");
     setDeleting(false);
     if (rowError) return setErrorMessage("Couldn't delete them. Please try again.");
@@ -43,7 +45,7 @@ export default function DeleteFailedButton({ ids }: { ids: string[] }) {
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Delete {count}?</DialogTitle>
             <DialogDescription className="text-base">
-              This permanently deletes their audio. They have no feedback, and your other recordings stay. You can&apos;t undo it.
+              This permanently deletes their audio (and video, if any). They have no feedback, and your other recordings stay. You can&apos;t undo it.
             </DialogDescription>
           </DialogHeader>
           {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}

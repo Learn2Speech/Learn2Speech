@@ -10,7 +10,7 @@
 // the redirect; enforce in proxy.ts (with a server-set time) if that ever matters.
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import { PAGE_NAMES } from "@/components/auth/login-notice";
+import { PAGE_NAMES } from "@/lib/page-names";
 
 export const AWAY_MINUTES = 30;
 const KEY = "l2s-last-active"; // "time|sessionId"

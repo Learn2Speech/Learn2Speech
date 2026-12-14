@@ -13,6 +13,15 @@ export class TopicRejectedError extends Error {
     }
 }
 
+// Thrown when the recording was saved but its analysis didn't run or failed (daily limit, no connection...).
+// The page keeps recordingId, so pressing Get feedback again re-analyzes it instead of uploading a second copy.
+export class AnalyzeFailedError extends Error {
+    constructor(message: string, readonly recordingId: string) {
+        super(message);
+        this.name = "AnalyzeFailedError";
+    }
+}
+
 // The optional extras sent with "Get feedback": a typed topic (lib/topic), a pasted script (lib/script),
 // and the earlier recording this take redoes (lib/redo). Impromptu runs send none of the first two.
 // frames: video only, the still frames the speaker allowed for Claude (lib/video/prepare-video.ts).
@@ -90,7 +99,12 @@ export default async function uploadRecording(supabase: SupabaseClient, file: Fi
     }
     onAnalyzing?.();
     const frames = video?.frames;
-    await analyzeRecording(newRecording.id, impromptu ? {redoOf: extras.redoOf, frames} : {...extras, frames});
+    try {
+        await analyzeRecording(newRecording.id, impromptu ? {redoOf: extras.redoOf, frames} : {...extras, frames});
+    } catch (err) {
+        if (err instanceof TopicRejectedError) throw err;
+        throw new AnalyzeFailedError(err instanceof Error ? err.message : "Analysis failed. Please try again.", newRecording.id);
+    }
     return newRecording.id;
 }
 

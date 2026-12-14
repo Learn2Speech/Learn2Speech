@@ -1,6 +1,7 @@
  "use client";
 import {useState, Suspense} from "react";
-import LoginNotice, {PAGE_NAMES} from "@/components/auth/login-notice";
+import LoginNotice from "@/components/auth/login-notice";
+import {PAGE_NAMES} from "@/lib/page-names";
 import {createClient} from "@/lib/supabase";
 import {useRouter} from "next/navigation";
 import Link from "next/link";

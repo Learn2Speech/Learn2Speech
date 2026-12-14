@@ -93,3 +93,13 @@ test("contact: the free junk check stops keysmash, one-word and repeated message
   assert.equal(quickFeedbackProblem("The pace slider is great, but the upload button was hard to find."), null);
   assert.equal(quickFeedbackProblem("Record page crashed on my iPhone."), null);
 });
+
+test("login return: only known page names count, never built-in keys or other sites", async () => {
+  const { isKnownPage } = await import("@/lib/page-names");
+  assert.equal(isKnownPage("contact"), true);
+  assert.equal(isKnownPage("history"), true);
+  assert.equal(isKnownPage("constructor"), false);
+  assert.equal(isKnownPage("//evil.com"), false);
+  assert.equal(isKnownPage(""), false);
+  assert.equal(isKnownPage(null), false);
+});

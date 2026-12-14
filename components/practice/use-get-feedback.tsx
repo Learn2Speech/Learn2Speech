@@ -20,7 +20,7 @@ import {useRouter} from "next/navigation";
 import TopicDialog from "@/components/topic/topic-dialog";
 import TopicRejectedDialog from "@/components/topic/topic-rejected-dialog";
 import {createClient} from "@/lib/supabase";
-import uploadRecording, {analyzeRecording, TopicRejectedError} from "@/lib/upload-recording";
+import uploadRecording, {AnalyzeFailedError, analyzeRecording, TopicRejectedError} from "@/lib/upload-recording";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
 import {quickTopicProblem} from "@/lib/topic/check-topic";
 import {isVideoFile, STOPPED, type VideoPrep} from "@/components/video/use-video-prep";
@@ -105,6 +105,8 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
         } catch (err) {
             setBusy(false);
             if (err instanceof Error && err.message === STOPPED) { setMessage(""); return; }
+            // saved but not analyzed: keep it, so the next press analyzes this one instead of uploading again
+            if (err instanceof AnalyzeFailedError) setHeld({file, id: err.recordingId, frames: prepared?.frames ?? held?.frames});
             if (err instanceof TopicRejectedError) {
                 setHeld({file, id: err.recordingId, frames: prepared?.frames ?? held?.frames});
                 setMessage("");
