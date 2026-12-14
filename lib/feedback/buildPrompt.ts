@@ -92,6 +92,7 @@ function impromptuSection(transcript: Transcript, impromptu: ImpromptuInfo): Sec
     1. onTopic: did they answer the topic, or drift away from it? "strong" = clearly answers it throughout, "okay" = mostly on topic with some drifting or only partly answers it, "weak" = mostly about something else.
     2. structure: is there an opening that states their answer or main idea, distinct supporting points (reasons, examples, stories), and a closing that wraps up instead of trailing off? Report opening (true/false), mainPoints (a whole number), and closing (true/false). "strong" = all three parts clear, "okay" = one part missing or unclear, "weak" = hard to follow.
     3. timeUse: explain the rating you were given: compare the actual length to the target, and if the transcript shows it, mention whether they ran out of things to say, rushed the ending, or spent too long on one point.
+    If onTopic is "weak" (including random or unrelated talk), the summary must start by saying plainly that the speech didn't answer the topic, and the first improvement must be about answering it. Don't praise content that has nothing to do with the topic.
     Mention impromptu-specific tips in improvements where they matter most. Add these under an "impromptu" field.`,
         field: `"impromptu": {"onTopic": {"rating": "strong", "comment": "..."}, "structure": {"rating": "okay", "comment": "...", "opening": true, "mainPoints": 2, "closing": false}, "timeUse": {"rating": "${timeRating}", "comment": "..."}}`,
     };

@@ -84,3 +84,22 @@ test("spending limits: per person, then the whole app, with env overrides", () =
   assert.match(limitMessage({ user: 1, today: 1, month: 1 }, { APP_DAILY_LIMIT: "0" } as unknown as NodeJS.ProcessEnv)!, /today/);
   assert.equal(limitMessage({ user: 1, today: 250, month: 250 }, { APP_DAILY_LIMIT: "300" } as unknown as NodeJS.ProcessEnv), null);
 });
+
+test("contact: the free junk check stops keysmash, one-word and repeated messages, lets real ones through", async () => {
+  const { quickFeedbackProblem } = await import("@/lib/contact/quick-check");
+  assert.notEqual(quickFeedbackProblem("hi"), null);
+  assert.notEqual(quickFeedbackProblem("asdfgh jkljkl qwerty sdfsdf"), null);
+  assert.notEqual(quickFeedbackProblem("good good good good good"), null);
+  assert.equal(quickFeedbackProblem("The pace slider is great, but the upload button was hard to find."), null);
+  assert.equal(quickFeedbackProblem("Record page crashed on my iPhone."), null);
+});
+
+test("login return: only known page names count, never built-in keys or other sites", async () => {
+  const { isKnownPage } = await import("@/lib/page-names");
+  assert.equal(isKnownPage("contact"), true);
+  assert.equal(isKnownPage("history"), true);
+  assert.equal(isKnownPage("constructor"), false);
+  assert.equal(isKnownPage("//evil.com"), false);
+  assert.equal(isKnownPage(""), false);
+  assert.equal(isKnownPage(null), false);
+});

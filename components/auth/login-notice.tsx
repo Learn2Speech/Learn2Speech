@@ -8,15 +8,7 @@ import { LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import { AWAY_MINUTES } from "@/components/auth/session-timeout";
 
-// Only pages we know about get a name, so a made-up ?from= value shows nothing (and can't redirect anywhere else).
-export const PAGE_NAMES: Record<string, string> = {
-  // all three are "Practice" in the top bar
-  upload: "Practice",
-  record: "Practice",
-  impromptu: "Practice",
-  video: "Practice",
-  history: "History",
-};
+import { PAGE_NAMES } from "@/lib/page-names";
 
 export default function LoginNotice() {
   const params = useSearchParams();

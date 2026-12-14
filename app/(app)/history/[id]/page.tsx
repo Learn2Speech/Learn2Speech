@@ -134,13 +134,16 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
             <p className="text-destructive">Analysis failed: {recording.error_message ?? "unknown reason"}</p>
           ) : stuck ? (
             <p className="text-destructive">This analysis didn&apos;t finish.</p>
+          ) : recording.status === "uploaded" ? (
+            <p className="text-muted-foreground">This recording hasn&apos;t been analyzed yet.</p>
           ) : (
             <p className="flex items-center gap-2 text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              {recording.status === "analyzing" ? "Still analyzing... refresh in a few minutes." : "Waiting to be analyzed."}
+              Still analyzing... refresh in a few minutes.
             </p>
           )}
-          {recording.status === "failed" || stuck ? (
+          {/* "uploaded" = saved, but the analysis never started (daily limit, lost connection): it can start now */}
+          {recording.status === "failed" || recording.status === "uploaded" || stuck ? (
             <RetryAnalysisButton id={recording.id} />
           ) : (
             <Link href="/upload" className={buttonVariants({ variant: "outline" })}>Upload another speech</Link>

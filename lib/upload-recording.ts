@@ -13,6 +13,15 @@ export class TopicRejectedError extends Error {
     }
 }
 
+// Thrown when the recording was saved but its analysis didn't run or failed (daily limit, no connection...).
+// The page keeps recordingId, so pressing Get feedback again re-analyzes it instead of uploading a second copy.
+export class AnalyzeFailedError extends Error {
+    constructor(message: string, readonly recordingId: string) {
+        super(message);
+        this.name = "AnalyzeFailedError";
+    }
+}
+
 // The optional extras sent with "Get feedback": a typed topic (lib/topic), a pasted script (lib/script),
 // and the earlier recording this take redoes (lib/redo). Impromptu runs send none of the first two.
 // frames: video only, the still frames the speaker allowed for Claude (lib/video/prepare-video.ts).
@@ -53,7 +62,7 @@ export async function analyzeRecording(id: string, extras: AnalyzeExtras = {}): 
 // The extras (typed topic, script, redo) aren't saved on the row; they go to the analyze route, which checks them.
 // A video (lib/video) is sent as its sound (the WAV in `file`, through the same steps as audio) plus the shrunk
 // video and its body tracking, through the server's video routes. See sendVideo below.
-export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, video?: PreparedVideo): Promise<string> {
+export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, video?: PreparedVideo, name?: string): Promise<string> {
     const problem = validateAudio(file);
     if (problem) throw new Error(problem);
     const {data} = await supabase.auth.getUser();
@@ -68,7 +77,7 @@ export default async function uploadRecording(supabase: SupabaseClient, file: Fi
     const {data: newRecording, error: insertError} = await supabase.from("recordings").insert({
         user_id: data.user.id,
         file_path: address,
-        original_name: (video ? video.name : file.name).slice(0, 200), // the database allows 200 characters
+        original_name: (name?.trim() || (video ? video.name : file.name)).slice(0, 200), // the database allows 200 characters
         size_bytes: file.size,
         // only sent for impromptu runs, so normal uploads don't depend on the new columns
         ...(impromptu ? {topic: impromptu.topic, target_seconds: impromptu.targetSeconds} : {}),
@@ -90,7 +99,12 @@ export default async function uploadRecording(supabase: SupabaseClient, file: Fi
     }
     onAnalyzing?.();
     const frames = video?.frames;
-    await analyzeRecording(newRecording.id, impromptu ? {redoOf: extras.redoOf, frames} : {...extras, frames});
+    try {
+        await analyzeRecording(newRecording.id, impromptu ? {redoOf: extras.redoOf, frames} : {...extras, frames});
+    } catch (err) {
+        if (err instanceof TopicRejectedError) throw err;
+        throw new AnalyzeFailedError(err instanceof Error ? err.message : "Analysis failed. Please try again.", newRecording.id);
+    }
     return newRecording.id;
 }
 

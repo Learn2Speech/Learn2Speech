@@ -1,6 +1,7 @@
 "use client"; // remembers on this device that the intro was seen
-// Impromptu: the "How impromptu works" popup. Opens by itself the first time someone visits /impromptu
-// (remembered on this device under "l2s-impromptu-intro"), and again from the "How impromptu works" button.
+// Impromptu: the "How impromptu works" popup. Opens by itself once per visit to /impromptu until someone
+// presses "Don't show again" (remembered on this device under "l2s-impromptu-intro"), and always from the
+// "How impromptu works" button.
 // Closing it draws the first topic.
 // Styled like the other popups (DIALOG_CLASS): flat frame, 8px radius, 48px button, house ease.
 import {useState, useSyncExternalStore} from "react";
@@ -38,11 +39,13 @@ export function useImpromptuIntro(onClose?: () => void) {
     const [reopened, setReopened] = useState(false);
     const open = wasSeen === false || reopened;
 
-    function close() {
+    function close(forever = false) {
         seenThisVisit = true;
-        try {
-            localStorage.setItem(KEY, "seen");
-        } catch {}
+        if (forever) {
+            try {
+                localStorage.setItem(KEY, "seen");
+            } catch {}
+        }
         setReopened(false);
         listeners.forEach((listener) => listener());
         onClose?.();
@@ -69,7 +72,11 @@ export function useImpromptuIntro(onClose?: () => void) {
                         </li>
                     ))}
                 </ol>
-                <Button onClick={close} className="h-12 px-6 text-base sm:justify-self-end">Got it</Button>
+                {/* way out on the left, main action on the right, like the other popups */}
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+                    <Button variant="ghost" onClick={() => close(true)} className="h-12 px-6 text-base">Don&apos;t show again</Button>
+                    <Button onClick={() => close()} className="h-12 px-6 text-base">Got it</Button>
+                </div>
             </DialogContent>
         </Dialog>
     );

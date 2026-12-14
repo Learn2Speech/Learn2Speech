@@ -10,7 +10,7 @@ import {classifyTopic} from "@/lib/topic/classify-topic"
 import type {TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
 import {gunzipSync} from "node:zlib"
-import {poseTrackSchema} from "@/lib/body/pose"
+import {poseTrackSchema, type PoseTrack} from "@/lib/body/pose"
 import {analyzeBody} from "@/lib/body/analyze"
 import {getBodyFeedback} from "@/lib/body/body-feedback"
 import {parseFrames, posePathFor} from "@/lib/video/server-checks"
@@ -150,16 +150,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // If there is an error in any of these, catch it, end it, and display the error. 
     // Safety system
     try{
-        // Body language (video only) runs at the same time as transcription, so it adds little wait.
-        // It never fails the whole analysis: getBodyFeedback falls back to our own text if Claude's part fails.
-        const bodyWork: Promise<BodyFeedback | null> = isVideo ? (async () => {
+        // Video only: read the body-tracking file BEFORE any paid work starts, so a broken file fails the run
+        // without also paying for a transcription and feedback that would be thrown away.
+        let pose: PoseTrack | null = null
+        if (isVideo) {
             const {data: file, error: poseError} = await admin.storage.from("videos").download(data.pose_path)
             if (poseError || !file) throw new UserFacingError("Could not read your body tracking. Please try again.")
             // checked again here: the file was checked when it was saved, but never trust storage blindly
-            const pose = poseTrackSchema.safeParse(JSON.parse(gunzipSync(Buffer.from(await file.arrayBuffer())).toString("utf8")))
-            if (!pose.success) throw new UserFacingError("Could not read your body tracking. Please try again.")
-            return getBodyFeedback(analyzeBody(pose.data), pose.data.durationMs, frames)
-        })() : Promise.resolve(null)
+            let parsed: unknown
+            try { parsed = JSON.parse(gunzipSync(Buffer.from(await file.arrayBuffer())).toString("utf8")) } catch { parsed = null }
+            const checked = poseTrackSchema.safeParse(parsed)
+            if (!checked.success) throw new UserFacingError("Could not read your body tracking. Please try again.")
+            pose = checked.data
+        }
+        // Body language then runs at the same time as transcription, so it adds little wait. It never fails the
+        // whole analysis: getBodyFeedback falls back to our own text if Claude's part fails.
+        const bodyWork: Promise<BodyFeedback | null> = pose
+            ? getBodyFeedback(analyzeBody(pose), pose.durationMs, frames)
+            : Promise.resolve(null)
         // Takes the path of the file that has been chosen and converts it to link for Assembly AI
         const speechWork = (async () => {
             const link = await createAudioURL(data.file_path)

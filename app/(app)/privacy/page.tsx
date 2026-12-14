@@ -28,6 +28,7 @@ const SECTIONS: Section[] = [
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
       "Videos (only if you choose video practice): a smaller copy of your video, made on your device before upload, and a body-tracking file with the positions of 19 points (like your shoulders, elbows and wrists) about 10 times a second. The original file you picked never leaves your device.",
       "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
+      "Feedback (only if you send it from the Contact page): what it's about, your message, and your account, so we can reply. Only our team can read it, and deleting your account deletes it.",
       "Small browser settings: one login cookie and a few settings saved in your browser. They're listed under Cookies and browser storage below.",
     ],
   },
@@ -41,7 +42,8 @@ const SECTIONS: Section[] = [
     heading: "Cookies and browser storage",
     points: [
       "Login cookie: set by our login provider, Supabase, so you stay signed in. The app can't work without it, so it can't be turned off; logging out removes it.",
-      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, that you've seen the impromptu introduction, that you agreed to the video terms, and whether still frames from your videos may go to Claude. Clearing your browser's site data removes them.",
+      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, that you chose not to see the impromptu introduction again, that you agreed to the video terms, and whether still frames from your videos may go to Claude. Clearing your browser's site data removes them.",
+      "Sign-in return cookie: when you press Continue with Google, a cookie remembers for up to 10 minutes which Learn2Speech page to bring you back to, and is removed as soon as you're back.",
       "For one browser tab only: if the age check at sign-up doesn't pass, the tab remembers it until you close it.",
       "We don't use advertising, analytics or tracking cookies, and nothing follows you to other websites.",
       "Do Not Track: because we don't track you across sites or collect analytics, every visitor already gets what a Do Not Track signal asks for.",
@@ -52,11 +54,11 @@ const SECTIONS: Section[] = [
     points: [
       "Supabase stores your account, recordings and results. Recordings are kept in a private storage area, and each person can only reach their own files and results.",
       "AssemblyAI turns your audio into text. We give it a temporary link to your recording that stops working after 10 minutes, and as soon as the transcript is done we ask AssemblyAI to delete its copy of the audio and text.",
-      "Anthropic (Claude) writes your coaching feedback from your transcript and speaking stats, and checks the speech topic you type (if you add one) before feedback starts. If you add a script, we compare it with your transcript on our own server and send Anthropic only the results of that comparison (short quotes of parts you skipped or added, and your pace per part), not the whole script. Anthropic handles this data under its commercial terms, which say it doesn't train its models on data sent through its API by default.",
+      "Anthropic (Claude) writes your coaching feedback from your transcript and speaking stats, checks the speech topic you type (if you add one) before feedback starts, and checks messages sent from the Contact page to filter out junk. If you add a script, we compare it with your transcript on our own server and send Anthropic only the results of that comparison (short quotes of parts you skipped or added, and your pace per part), not the whole script. Anthropic handles this data under its commercial terms, which say it doesn't train its models on data sent through its API by default.",
       "Your browser's speech recognition, only while the live filler counter on the Record page is on. It starts on for Impromptu and off for free practice, and you can switch it either way. It only starts on by itself when your browser can recognize speech on your device, so nothing leaves it. If your browser would have to send your audio to its own speech service (for example Google in Chrome, Microsoft in Edge), the counter stays off until you turn it on, and the page tells you this first. Learn2Speech never receives or saves that live text.",
       "Video body tracking runs entirely in your browser, using Google's MediaPipe software, which our own site serves. Your video is never sent to Google for this.",
       "Still frames (video only): unless you turn them off, up to 4 small pictures from your video, taken at the moments that were flagged, go to Anthropic (Claude) with the body-tracking numbers so it can write better feedback. We don't store them. With them off, Claude only gets the numbers.",
-      "Resend sends one email a week before a video is deleted, to the address on your account, if we've turned email on. It receives only your address and the email's text.",
+      "Resend sends our emails, if we've turned email on: one email a week before a video is deleted, to the address on your account, and each message you send from the Contact page, to our team inbox with your email address so we can reply. It receives only the addresses and the email's text.",
       "Vercel hosts the website. Like any web host, it keeps short-term technical logs (for example, when a page was requested) so the site can run and errors can be fixed.",
     ],
   },
@@ -96,7 +98,7 @@ const SECTIONS: Section[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-[70ch] px-6 py-10">
-      <PageHeader title="Privacy Policy" description="Last updated December 9, 2026" />
+      <PageHeader title="Privacy Policy" description="Last updated December 13, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-2">

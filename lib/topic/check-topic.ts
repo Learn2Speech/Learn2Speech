@@ -27,7 +27,7 @@ function hasKeyboardRun(word: string): boolean {
 }
 
 // A word that looks mashed rather than typed on purpose
-function looksMashed(original: string): boolean {
+export function looksMashed(original: string): boolean {
   const word = original.toLowerCase();
   if (word.length < 3) return false;
   const isAcronym = original.length <= 6 && original === original.toUpperCase(); // NASA, HTML, STEM

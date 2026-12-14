@@ -246,6 +246,29 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-13: Contact page.** `/contact` (footer link "Contact us"): pick Feedback / Report a problem /
+  Question / Sponsoring (same segmented look as the mode switch), write a message, and it opens the person's
+  email app filled in, with the address and a Copy button as a fallback. Nothing is stored, so /privacy is
+  unchanged. `app/(app)/contact/page.tsx`, `components/contact/contact-form.tsx`.
+
+- **2026-12-13: Menus, impromptu intro and off-topic runs.** Dropdowns (Practice, account) now grow and fade
+  from their trigger (200 ms house ease, 150 ms out, CSS transitions so a quick re-click reverses smoothly;
+  opacity only with reduced motion) and the Practice chevron turns while open. "How impromptu works" opens
+  once per visit until "Don't show again" (ghost, left) is pressed. An impromptu run rated "weak" on topic
+  gets a red-tinted box at the top of its results ("You didn't answer the topic.", the topic, Claude's
+  comment, "Try another topic"), and the prompt makes the summary say so first.
+  `components/ui/dropdown-menu.tsx`, `components/site-nav.tsx`, `components/impromptu/impromptu-intro.tsx`,
+  `components/results/results-view.tsx`, `lib/feedback/buildPrompt.ts`.
+  Then: results no longer open with the giant filler word and "You said ... once" (misleading on a
+  good run); they lead with the coach's summary, big, under a "The short version" label. The waiting
+  screen's tips are "said" by the logo mark: it nods (`.talk`) and the words rise in one by one
+  (`.word-in`, 35 ms apart), in bold ink. The practice switch is a 4-column grid on phones (no icons) so
+  Record / Impromptu / Upload / Video fit at 320px; Video got its tab title.
+  Every recording needs a name before Get feedback ("Name this recording", above the button, saved as its
+  History name). An audio upload with the same file size as a finished recording first asks "Already
+  uploaded?" (Cancel / Upload anyway), so the same audio isn't analyzed twice by mistake.
+  `components/practice/use-get-feedback.tsx`.
+
 - **2026-12-09: Video practice and the outline player.** Light teal outline with white joints over a dark
   video ground (one set for both themes: `--video-ground`, `--pose-line`, `--pose-joint`, `--pose-flag`); a
   flagged part turns red and is always named in words beside it. The player stops at each flag; every flag is
@@ -263,7 +286,7 @@ Newest first. One entry per big design change: date, what changed, why, where.
   progress section says "Not enough recordings yet" instead of disappearing; the same audio uploaded again
   (same file size and same length; not the name, which Rename and Record change; `lib/duplicates.ts`) gets
   a solid orange "Duplicate" tag on the newer copy and is left out of the charts. A "Hide duplicates" switch
-  (shown only when there are some) hides them from the list without deleting anything.
+  (always shown, so it doesn't vanish when the last duplicate is deleted) hides them from the list without deleting anything.
   A Type filter (All / Impromptu / Practice) sits next to the search. "Keep chart in view" (off by default,
   lg+ only, not remembered) pins the main progress chart under the top bar while the list scrolls; never
   on phones, where it would cover most of the screen. Switches share `components/ui/switch-toggle.tsx`.

@@ -403,6 +403,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                             {previewUrl && (isVideoFile(file)
                                 ? <video controls playsInline src={previewUrl} aria-label="Your recording" className="w-full max-w-xl rounded-lg bg-(--video-ground)" />
                                 : <audio controls src={previewUrl} className="w-full" />)}
+                            {file && !active && <div className="w-full">{topicFlow.nameField}</div>}
                             {file && !active && (
                                 <Button onClick={() => topicFlow.getFeedback()} disabled={busy} className="h-12 w-full text-base">
                                     {busy ? "Working..." : "Get feedback"}

@@ -8,6 +8,7 @@ import {useState} from "react";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {createClient} from "@/lib/supabase";
+import {rememberReturnPage} from "@/lib/page-names";
 import {AuthMessage} from "@/components/auth/auth-card";
 import {Button} from "@/components/ui/button";
 
@@ -41,6 +42,7 @@ export default function SocialButtons() {
     async function signIn(provider: Provider) {
         setErrorMessage("");
         setLoading(provider);
+        rememberReturnPage(new URLSearchParams(window.location.search).get("from"));
         const {error} = await supabase.auth.signInWithOAuth({provider, options: {redirectTo: `${window.location.origin}/auth/callback`}});
         // on success the browser leaves for Google/Apple, so loading stays on
         if (error) {
