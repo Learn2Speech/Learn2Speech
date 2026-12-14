@@ -3,6 +3,8 @@
 // things happened, the coaching, then the transcript to look back at.
 // Used by /history/[id] and by the tutorial at /demo. Each part has a data-tour name so the
 // tutorial (components/tour.tsx) can point at it.
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import FeedbackPanel from "@/components/results/feedback-panel";
 import ImpromptuReview from "@/components/results/impromptu-review";
 import MetricsCards from "@/components/results/metrics-cards";
@@ -37,8 +39,22 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
   const top = topFiller(metrics.fillers);
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   const big = top ? top.word : String(metrics.wordsPerMinute);
+  const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
     <div className="space-y-16">
+      {/* say the answer first: an impromptu run that didn't answer its topic is told so before any numbers */}
+      {offTopic && impromptu && (
+        <section aria-labelledby="off-topic" className="-mb-6 rounded-lg border border-destructive/40 bg-destructive/10 p-5 sm:p-6">
+          <h2 id="off-topic" className="text-xl font-semibold">You didn&apos;t answer the topic.</h2>
+          <p className="mt-2 max-w-[65ch]">
+            Your topic was <span className="font-semibold">&ldquo;{impromptu.topic}&rdquo;</span>. {offTopic.comment}
+          </p>
+          <p className="mt-2 max-w-[65ch] text-muted-foreground">The pace and filler counts below still count, but the point of impromptu is answering the question.</p>
+          <Link href="/impromptu" className={buttonVariants({ variant: "outline", size: "lg", className: "mt-4 h-12 border-foreground/30! px-6" })}>
+            Try another topic
+          </Link>
+        </section>
+      )}
       <section data-tour="headline" className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-12">
         {/* decoration: the heading next to it says the same thing. --len sizes the type so any word fits. */}
         <p

@@ -246,6 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-13: Menus, impromptu intro and off-topic runs.** Dropdowns (Practice, account) now grow and fade
+  from their trigger (200 ms house ease, 150 ms out, CSS transitions so a quick re-click reverses smoothly;
+  opacity only with reduced motion) and the Practice chevron turns while open. "How impromptu works" opens
+  once per visit until "Don't show again" (ghost, left) is pressed. An impromptu run rated "weak" on topic
+  gets a red-tinted box at the top of its results ("You didn't answer the topic.", the topic, Claude's
+  comment, "Try another topic"), and the prompt makes the summary say so first.
+  `components/ui/dropdown-menu.tsx`, `components/site-nav.tsx`, `components/impromptu/impromptu-intro.tsx`,
+  `components/results/results-view.tsx`, `lib/feedback/buildPrompt.ts`.
+
 - **2026-12-09: Video practice and the outline player.** Light teal outline with white joints over a dark
   video ground (one set for both themes: `--video-ground`, `--pose-line`, `--pose-joint`, `--pose-flag`); a
   flagged part turns red and is always named in words beside it. The player stops at each flag; every flag is

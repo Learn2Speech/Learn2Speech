@@ -55,12 +55,12 @@ function NavLinks({ activePath }: { activePath: string | null }) {
   return (
     <nav aria-label="Main" className="flex items-center sm:gap-1">
       <DropdownMenu>
-        <DropdownMenuTrigger className={cn(LINK, "font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50", onPractice && "bg-secondary")}>
+        <DropdownMenuTrigger className={cn(LINK, "group font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50", onPractice && "bg-secondary")}>
           Practice
           {/* a small orange dot = something new inside (the tag itself is in the menu) */}
           <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
           <span className="sr-only">(new: Video)</span>
-          <ChevronDown aria-hidden="true" className="size-3.5 max-sm:hidden" />
+          <ChevronDown aria-hidden="true" className="size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180 max-sm:hidden" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
           {PRACTICE.map((p) => (
