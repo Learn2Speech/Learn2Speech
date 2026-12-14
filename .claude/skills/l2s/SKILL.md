@@ -246,6 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-14: Keyboard-only pass.** Tabbed through every logged-out page forward and back, plus the
+  Practice menu, skip link, pace slider, theme switch and cookie notice. Fixed: the tutorial bar and cookie
+  notice covered footer links when focused (WCAG 2.4.11). Bars fixed to the bottom now report their height
+  (`components/use-bottom-bar.ts`), and globals.css adds that much room under the page plus
+  `scroll-padding` so Tab keeps focus clear of them (top too, for the sticky bar). The cookie notice stacks
+  above the tutorial bar instead of hiding its Next button, and OK sends focus to the page content. The
+  Upload box had no focus ring because the file input sat beside its label, not inside it. **Rule: any new
+  fixed bottom bar calls `useBottomBar`; a `has-[:focus-visible]` ring only works on a real ancestor.**
+
 - **2026-12-13: Contact page.** `/contact` (footer link "Contact us", giant teal "Hi." on lg+): pick Feedback /
   Report a problem / Question / Sponsoring (same segmented look as the mode switch), write a message, press Send.
   Logged out, the button is "Log in to send". A quick in-browser check catches keysmash and too-short text;

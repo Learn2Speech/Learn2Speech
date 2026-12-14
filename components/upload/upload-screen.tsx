@@ -112,14 +112,15 @@ export default function UploadScreen({kind}: {kind: "audio" | "video"}) {
                                 </span>
                             </span>
                         )}
+                        {/* accept only filters the file picker; real checks happen in validateAudio */}
+                        {/* sr-only hides the plain browser input but keeps it usable for keyboards and screen readers.
+                            It sits inside the label so the box's has-[:focus-visible] ring shows when it has keyboard focus */}
+                        <input id="audio" type="file" accept={kind === "video" ? VIDEO_TYPES.join(",") : "audio/*"}
+                            onChange={(e) => choose(e.target.files?.[0] ?? null)}
+                            // emptied on every click, so a removed file can be chosen again
+                            onClick={(e) => { e.currentTarget.value = ""; }}
+                            className="sr-only" />
                     </label>
-                    {/* accept only filters the file picker; real checks happen in validateAudio */}
-                    {/* sr-only hides the plain browser input but keeps it usable for keyboards and screen readers */}
-                    <input id="audio" type="file" accept={kind === "video" ? VIDEO_TYPES.join(",") : "audio/*"}
-                        onChange={(e) => choose(e.target.files?.[0] ?? null)}
-                        // emptied on every click, so a removed file can be chosen again
-                        onClick={(e) => { e.currentTarget.value = ""; }}
-                        className="sr-only" />
                     {file && (
                         <div className="space-y-2">
                             <p className="text-sm text-muted-foreground">{kind === "video" ? "Play it first to check it\u2019s the right one." : "Listen first to check it\u2019s the right one."}</p>

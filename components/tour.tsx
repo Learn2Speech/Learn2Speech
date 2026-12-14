@@ -3,9 +3,10 @@
 // page one part at a time. Next/Back scroll to that part and outline it in orange (the outline
 // is the [data-tour-active] rule in globals.css). The parts are found by the data-tour names set
 // in components/results/results-view.tsx. It only reads the page: no network, no account.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useBottomBar } from "@/components/use-bottom-bar";
 
 const STEPS = [
   { target: "headline", title: "The headline", text: "First you see the coach's short summary: the main thing to know about this run." },
@@ -19,6 +20,9 @@ export default function Tour() {
   const [step, setStep] = useState(0);
   const current = STEPS[step];
   const last = step === STEPS.length - 1;
+  const bar = useRef<HTMLElement>(null);
+
+  useBottomBar(bar, "--tour-h");
 
   useEffect(() => {
     const part = document.querySelector(`[data-tour="${STEPS[step].target}"]`);
@@ -34,6 +38,7 @@ export default function Tour() {
 
   return (
     <aside
+      ref={bar}
       aria-label="Tutorial"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-foreground bg-background pb-[env(safe-area-inset-bottom)] print:hidden"
     >

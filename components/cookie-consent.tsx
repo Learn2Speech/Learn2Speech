@@ -1,9 +1,10 @@
 "use client";
 // A small notice at the bottom of the screen. We only use the login cookie, which is strictly
 // necessary (without it nobody can sign in), so there is nothing to accept or refuse: we just tell people.
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useBottomBar } from "@/components/use-bottom-bar";
 
 // same key as the old full-screen banner, so people who already chose don't see this again
 const CONSENT_KEY = "l2s_cookie_choice";
@@ -24,6 +25,8 @@ function getChoice() {
 export default function CookieConsent() {
   // server snapshot "x" = hide during SSR so the notice never flashes for people who already closed it
   const choice = useSyncExternalStore(subscribe, getChoice, () => "x");
+  const box = useRef<HTMLDivElement>(null);
+  useBottomBar(box, "--notice-h", !choice);
   if (choice) return null;
 
   function close() {
@@ -31,10 +34,13 @@ export default function CookieConsent() {
       localStorage.setItem(CONSENT_KEY, "seen");
     } catch {}
     window.dispatchEvent(new Event("l2s-consent"));
+    // the OK button is about to vanish: keep keyboard users on the page instead of losing focus
+    document.getElementById("main")?.focus({ preventScroll: true });
   }
 
   return (
-    <div role="region" aria-label="Cookie notice" className="fixed inset-x-0 bottom-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden">
+    // bottom: sits on top of the tutorial bar on /demo instead of covering its buttons
+    <div ref={box} role="region" aria-label="Cookie notice" style={{ bottom: "var(--tour-h, 0px)" }} className="fixed inset-x-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden">
       <div className="mx-auto flex max-w-2xl flex-col gap-3 rounded-md border bg-background p-4 text-sm shadow-lg sm:flex-row sm:items-center">
         <p className="flex-1 leading-relaxed">
           We use one cookie to keep you signed in. No ads or tracking.{" "}
