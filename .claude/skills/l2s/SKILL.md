@@ -281,7 +281,7 @@ Newest first. One entry per big design change: date, what changed, why, where.
   progress section says "Not enough recordings yet" instead of disappearing; the same audio uploaded again
   (same file size and same length; not the name, which Rename and Record change; `lib/duplicates.ts`) gets
   a solid orange "Duplicate" tag on the newer copy and is left out of the charts. A "Hide duplicates" switch
-  (shown only when there are some) hides them from the list without deleting anything.
+  (always shown, so it doesn't vanish when the last duplicate is deleted) hides them from the list without deleting anything.
   A Type filter (All / Impromptu / Practice) sits next to the search. "Keep chart in view" (off by default,
   lg+ only, not remembered) pins the main progress chart under the top bar while the list scrolls; never
   on phones, where it would cover most of the screen. Switches share `components/ui/switch-toggle.tsx`.

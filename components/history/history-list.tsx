@@ -103,10 +103,8 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
             <Label htmlFor="history-to">To</Label>
             <Input id="history-to" type="date" value={to} min={from || undefined} onChange={filter(setTo)} className="h-11 w-auto text-base md:text-base" />
           </div>
-          {/* only when there are duplicates to hide */}
-          {duplicates.length > 0 && (
-            <SwitchToggle on={hideDuplicates} onChange={(on) => { setHideDuplicates(on); setPage(1); }} label="Hide duplicates" />
-          )}
+          {/* always shown, so the filter doesn't vanish when the last duplicate is deleted */}
+          <SwitchToggle on={hideDuplicates} onChange={(on) => { setHideDuplicates(on); setPage(1); }} label="Hide duplicates" />
           {/* only when some analyses failed: clears them all at once */}
           {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
           {filtering && (
