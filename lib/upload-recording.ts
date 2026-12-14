@@ -53,7 +53,7 @@ export async function analyzeRecording(id: string, extras: AnalyzeExtras = {}): 
 // The extras (typed topic, script, redo) aren't saved on the row; they go to the analyze route, which checks them.
 // A video (lib/video) is sent as its sound (the WAV in `file`, through the same steps as audio) plus the shrunk
 // video and its body tracking, through the server's video routes. See sendVideo below.
-export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, video?: PreparedVideo): Promise<string> {
+export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, video?: PreparedVideo, name?: string): Promise<string> {
     const problem = validateAudio(file);
     if (problem) throw new Error(problem);
     const {data} = await supabase.auth.getUser();
@@ -68,7 +68,7 @@ export default async function uploadRecording(supabase: SupabaseClient, file: Fi
     const {data: newRecording, error: insertError} = await supabase.from("recordings").insert({
         user_id: data.user.id,
         file_path: address,
-        original_name: (video ? video.name : file.name).slice(0, 200), // the database allows 200 characters
+        original_name: (name?.trim() || (video ? video.name : file.name)).slice(0, 200), // the database allows 200 characters
         size_bytes: file.size,
         // only sent for impromptu runs, so normal uploads don't depend on the new columns
         ...(impromptu ? {topic: impromptu.topic, target_seconds: impromptu.targetSeconds} : {}),

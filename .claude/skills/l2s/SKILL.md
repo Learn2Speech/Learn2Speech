@@ -259,6 +259,10 @@ Newest first. One entry per big design change: date, what changed, why, where.
   screen's tips are "said" by the logo mark: it nods (`.talk`) and the words rise in one by one
   (`.word-in`, 35 ms apart), in bold ink. The practice switch is a 4-column grid on phones (no icons) so
   Record / Impromptu / Upload / Video fit at 320px; Video got its tab title.
+  Every recording needs a name before Get feedback ("Name this recording", above the button, saved as its
+  History name). An audio upload with the same file size as a finished recording first asks "Already
+  uploaded?" (Cancel / Upload anyway), so the same audio isn't analyzed twice by mistake.
+  `components/practice/use-get-feedback.tsx`.
 
 - **2026-12-09: Video practice and the outline player.** Light teal outline with white joints over a dark
   video ground (one set for both themes: `--video-ground`, `--pose-line`, `--pose-joint`, `--pose-flag`); a

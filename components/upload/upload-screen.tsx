@@ -131,6 +131,7 @@ export default function UploadScreen({kind}: {kind: "audio" | "video"}) {
                             </Button>
                         </div>
                     )}
+                    {file && topicFlow.nameField}
                     {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
                     <Button type="submit" disabled={!file} size="lg" className="h-12 w-full text-base">
                         {kind === "video" ? "Analyze my video" : "Upload and analyze"}
