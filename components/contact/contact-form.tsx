@@ -2,7 +2,7 @@
 // The /contact form. Logged in: the message goes to app/api/contact, which filters junk, saves it and emails the
 // team, then a thank-you replaces the form. Logged out: a "Log in to send" link instead (keeps bots out and
 // tells us who to reply to). The email address with a Copy button is there for everyone.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, CircleCheck, Copy } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,6 +27,10 @@ export default function ContactForm() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  const thanksRef = useRef<HTMLDivElement>(null);
+
+  // the form (and the Send button that had focus) is gone: move keyboard focus to the thank-you
+  useEffect(() => { if (sent) thanksRef.current?.focus(); }, [sent]);
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
@@ -68,8 +72,8 @@ export default function ContactForm() {
   return (
     <div className="grid gap-8">
       {sent ? (
-        // role="status": screen readers announce the thank-you
-        <div role="status" className="rounded-lg border border-green-600/30 bg-green-600/10 p-6">
+        // role="status": screen readers announce the thank-you. rise-in: it slides up as the form goes (off with reduced motion)
+        <div ref={thanksRef} tabIndex={-1} role="status" className="rise-in rounded-lg border border-green-600/30 bg-green-600/10 p-6 outline-none" style={{ animationDelay: "0ms" }}>
           <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-700 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">Thanks for the feedback!</p>
           <p className="mt-2 text-lg text-muted-foreground">It&apos;s been sent to our team. If it needs an answer, we&apos;ll reply to the email on your account.</p>

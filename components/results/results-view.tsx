@@ -46,7 +46,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
       {/* the lead: the coach's one-line verdict, big. The counts come right after in the metrics. */}
       <section data-tour="headline" aria-labelledby="summary" className="border-t border-foreground pt-6">
         <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">The short version</p>
-        <h2 id="summary" className="rise-in mt-3 max-w-[38ch] text-2xl leading-[1.2] font-semibold text-pretty [animation-delay:0ms] sm:text-4xl sm:leading-[1.15]">
+        <h2 id="summary" className="rise-in mt-3 max-w-[38ch] text-2xl leading-[1.2] font-semibold text-pretty sm:text-4xl sm:leading-[1.15]" style={{ animationDelay: "0ms" }}>
           {feedback.summary}
         </h2>
       </section>
