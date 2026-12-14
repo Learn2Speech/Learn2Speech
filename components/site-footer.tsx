@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { title: "About", href: "/about" },
   { title: "Support us", href: "/support" },
+  { title: "Contact us", href: "/contact" },
   { title: "Terms and Conditions", href: "/terms" },
   { title: "Privacy Policy", href: "/privacy" },
   { title: "Accessibility", href: "/accessibility" },

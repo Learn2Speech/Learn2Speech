@@ -246,6 +246,11 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-13: Contact page.** `/contact` (footer link "Contact us"): pick Feedback / Report a problem /
+  Question / Sponsoring (same segmented look as the mode switch), write a message, and it opens the person's
+  email app filled in, with the address and a Copy button as a fallback. Nothing is stored, so /privacy is
+  unchanged. `app/(app)/contact/page.tsx`, `components/contact/contact-form.tsx`.
+
 - **2026-12-13: Menus, impromptu intro and off-topic runs.** Dropdowns (Practice, account) now grow and fade
   from their trigger (200 ms house ease, 150 ms out, CSS transitions so a quick re-click reverses smoothly;
   opacity only with reduced motion) and the Practice chevron turns while open. "How impromptu works" opens
