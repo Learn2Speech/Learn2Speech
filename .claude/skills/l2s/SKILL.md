@@ -246,10 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
-- **2026-12-13: Contact page.** `/contact` (footer link "Contact us"): pick Feedback / Report a problem /
-  Question / Sponsoring (same segmented look as the mode switch), write a message, and it opens the person's
-  email app filled in, with the address and a Copy button as a fallback. Nothing is stored, so /privacy is
-  unchanged. `app/(app)/contact/page.tsx`, `components/contact/contact-form.tsx`.
+- **2026-12-13: Contact page.** `/contact` (footer link "Contact us", giant teal "Hi." on lg+): pick Feedback /
+  Report a problem / Question / Sponsoring (same segmented look as the mode switch), write a message, press Send.
+  Logged out, the button is "Log in to send". A quick in-browser check catches keysmash and too-short text;
+  the server (`app/api/contact`) allows 5 a day, asks Claude Haiku whether it's junk, saves it to the
+  `feedback` table (migration 0015, service role only) and emails the team inbox once Resend is set up.
+  Sent: the form is replaced by a green "Thanks for the feedback!" box that rises in (`rise-in`, no delay)
+  and takes focus, with "Send another". Email address and Copy button stay below as a fallback. Listed in
+  /privacy. `app/(app)/contact/page.tsx`, `components/contact/contact-form.tsx`, `lib/contact/*`.
+  Also: an arbitrary `[animation-delay:...]` class loses to the `.rise-in` shorthand; set the delay inline.
 
 - **2026-12-13: Menus, impromptu intro and off-topic runs.** Dropdowns (Practice, account) now grow and fade
   from their trigger (200 ms house ease, 150 ms out, CSS transitions so a quick re-click reverses smoothly;
