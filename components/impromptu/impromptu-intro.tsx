@@ -4,7 +4,7 @@
 // "How impromptu works" button.
 // Closing it draws the first topic.
 // Styled like the other popups (DIALOG_CLASS): flat frame, 8px radius, 48px button, house ease.
-import {useState, useSyncExternalStore} from "react";
+import {useRef, useState, useSyncExternalStore} from "react";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
@@ -37,6 +37,7 @@ export function useImpromptuIntro(onClose?: () => void) {
     // null on the server (we can't know yet), so nothing pops up until the browser has checked
     const wasSeen = useSyncExternalStore(subscribe, seen, () => null);
     const [reopened, setReopened] = useState(false);
+    const gotIt = useRef<HTMLButtonElement>(null);
     const open = wasSeen === false || reopened;
 
     function close(forever = false) {
@@ -53,7 +54,10 @@ export function useImpromptuIntro(onClose?: () => void) {
 
     const dialog = (
         <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
-            <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
+            {/* keyboard focus starts on "Got it" (Enter by habit must not switch the intro off for good) and,
+                since it can open on page load, ends on the "How impromptu works" button rather than the page top */}
+            <DialogContent showCloseButton={false} className={DIALOG_CLASS} initialFocus={gotIt}
+                finalFocus={() => document.querySelector<HTMLElement>("[data-impromptu-help]") ?? true}>
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">How impromptu works</DialogTitle>
                     <DialogDescription className="text-base">
@@ -75,7 +79,7 @@ export function useImpromptuIntro(onClose?: () => void) {
                 {/* way out on the left, main action on the right, like the other popups */}
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
                     <Button variant="ghost" onClick={() => close(true)} className="h-12 px-6 text-base">Don&apos;t show again</Button>
-                    <Button onClick={() => close()} className="h-12 px-6 text-base">Got it</Button>
+                    <Button ref={gotIt} onClick={() => close()} className="h-12 px-6 text-base">Got it</Button>
                 </div>
             </DialogContent>
         </Dialog>

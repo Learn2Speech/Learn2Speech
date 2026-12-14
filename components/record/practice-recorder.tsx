@@ -319,7 +319,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         : "Record yourself speaking, listen back, then get feedback."}
                 />
                 {impromptuMode && (
-                    <Button variant="ghost" onClick={intro.show} disabled={active} className="-mt-6 -ml-3 h-10">
+                    <Button variant="ghost" onClick={intro.show} disabled={active} data-impromptu-help className="-mt-6 -ml-3 h-10">
                         <CircleHelp /> How impromptu works
                     </Button>
                 )}

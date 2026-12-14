@@ -254,6 +254,10 @@ Newest first. One entry per big design change: date, what changed, why, where.
   above the tutorial bar instead of hiding its Next button, and OK sends focus to the page content. The
   Upload box had no focus ring because the file input sat beside its label, not inside it. **Rule: any new
   fixed bottom bar calls `useBottomBar`; a `has-[:focus-visible]` ring only works on a real ancestor.**
+  Logged-in pass: popups that open by themselves on page load (topic question, "How impromptu works")
+  now hand focus back to the row or button that reopens them instead of dropping it at the top of the page,
+  and the impromptu intro starts focus on "Got it", not "Don't show again". **Rule: a popup with no button
+  behind it sets `finalFocus`; never put first focus on a one-way action.**
 
 - **2026-12-13: Contact page.** `/contact` (footer link "Contact us", giant teal "Hi." on lg+): pick Feedback /
   Report a problem / Question / Sponsoring (same segmented look as the mode switch), write a message, press Send.

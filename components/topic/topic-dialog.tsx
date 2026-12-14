@@ -21,7 +21,10 @@ export default function TopicDialog({open, initial, retrying, onChoose, onDismis
 }) {
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) onDismiss(); }}>
-            <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
+            {/* it can open on page load with no button behind it: on close, put keyboard focus on the topic row
+                (where the topic can be changed later) instead of dropping it at the top of the page */}
+            <DialogContent showCloseButton={false} className={DIALOG_CLASS}
+                finalFocus={() => document.querySelector<HTMLElement>("[data-topic-button]") ?? true}>
                 {/* its own component, so the typed text starts fresh each time the popup opens */}
                 <TopicForm initial={initial} retrying={retrying} onChoose={onChoose} />
             </DialogContent>
