@@ -3,7 +3,7 @@
 // Delete on every row so people don't have to open a recording to tidy up. Filtering and paging happen in the
 // browser: the page already loaded every row (newest first), so there's nothing to fetch. 6 per page.
 // Duplicates (the same audio uploaded again, lib/duplicates.ts) get an orange "Duplicate" tag.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,15 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   const [pickedPage, setPage] = useState(1);
   const [hideDuplicates, setHideDuplicates] = useState(false); // only hides them here; nothing is deleted
   const [type, setType] = useState<Type>("all");
-  const listRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  // a deleted row takes the focused button with it: keep keyboard users at the list, not the page top
+  const rowCount = useRef(rows.length);
+  useEffect(() => {
+    if (rows.length < rowCount.current) listRef.current?.focus();
+    rowCount.current = rows.length;
+  }, [rows.length]);
   const q = query.trim().toLowerCase();
   const shown = rows.filter((row) => {
     if (hideDuplicates && duplicates.includes(row.id)) return false;
@@ -68,18 +76,19 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   const filter = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => { set(e.target.value); setPage(1); };
   function goTo(n: number) {
     setPage(n);
-    listRef.current?.scrollIntoView({ block: "start" });
+    listRef.current?.focus({ preventScroll: true }); // the next Tab is the new page's first row
+    topRef.current?.scrollIntoView({ block: "start" });
   }
 
   return (
     <>
-      <div ref={listRef} className="scroll-mt-20">
+      <div ref={topRef}>
         <div role="search" className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-3">
           <div className="grid min-w-56 flex-1 gap-1.5">
             <Label htmlFor="history-search">Search</Label>
             <div className="relative">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="history-search" type="search" value={query} onChange={filter(setQuery)}
+              <Input ref={searchRef} id="history-search" type="search" value={query} onChange={filter(setQuery)}
                 placeholder="Name or topic" className="h-11 pl-9 text-base md:text-base" />
             </div>
           </div>
@@ -108,7 +117,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           {/* only when some analyses failed: clears them all at once */}
           {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
           {filtering && (
-            <Button variant="ghost" onClick={() => { setQuery(""); setFrom(""); setTo(""); setType("all"); setPage(1); }} className="h-11">
+            <Button variant="ghost" onClick={() => { setQuery(""); setFrom(""); setTo(""); setType("all"); setPage(1); searchRef.current?.focus(); }} className="h-11">
               <X /> Clear
             </Button>
           )}
@@ -122,7 +131,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
       {shown.length === 0 ? (
         <p className="border-y border-foreground py-10 text-lg text-muted-foreground">No recordings match. Try a different word or dates.</p>
       ) : (
-        <ul className="divide-y border-y border-foreground">
+        <ul ref={listRef} tabIndex={-1} aria-label="Recordings" className="divide-y border-y border-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           {onPage.map((row) => {
             const impromptu = impromptuFromRow(row);
             return (

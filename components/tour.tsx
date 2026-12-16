@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useBottomBar } from "@/components/use-bottom-bar";
+import { useBarHeight } from "@/components/use-bar-height";
 
 const STEPS = [
   { target: "headline", title: "The headline", text: "First you see the coach's short summary: the main thing to know about this run." },
@@ -22,7 +22,7 @@ export default function Tour() {
   const last = step === STEPS.length - 1;
   const bar = useRef<HTMLElement>(null);
 
-  useBottomBar(bar, "--tour-h");
+  useBarHeight(bar, "--tour-h");
 
   useEffect(() => {
     const part = document.querySelector(`[data-tour="${STEPS[step].target}"]`);

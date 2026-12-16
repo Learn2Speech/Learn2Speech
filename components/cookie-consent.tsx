@@ -4,7 +4,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useBottomBar } from "@/components/use-bottom-bar";
+import { useBarHeight } from "@/components/use-bar-height";
 
 // same key as the old full-screen banner, so people who already chose don't see this again
 const CONSENT_KEY = "l2s_cookie_choice";
@@ -26,7 +26,7 @@ export default function CookieConsent() {
   // server snapshot "x" = hide during SSR so the notice never flashes for people who already closed it
   const choice = useSyncExternalStore(subscribe, getChoice, () => "x");
   const box = useRef<HTMLDivElement>(null);
-  useBottomBar(box, "--notice-h", !choice);
+  useBarHeight(box, "--notice-h", !choice);
   if (choice) return null;
 
   function close() {

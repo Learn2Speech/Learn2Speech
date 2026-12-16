@@ -101,7 +101,7 @@ export default function PrivacyPage() {
       <PageHeader title="Privacy Policy" description="Last updated December 13, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
-          <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-2">
+          <section key={section.heading} id={section.id} className="space-y-2">
             <h2 className="text-lg font-semibold">{section.heading}</h2>
             {section.body && <p className="leading-relaxed text-muted-foreground">{section.body}</p>}
             {section.points && (
