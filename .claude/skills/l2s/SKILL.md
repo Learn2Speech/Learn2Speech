@@ -246,6 +246,10 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Video shelved.** The video feature came out of the app (kept in git, see
+  `docs/VIDEO_ARCHIVE.md`). The Practice menu ends with a plain, unclickable "Video feature incoming!" in
+  muted text (full strength, not the dimmed disabled look, so it stays readable). The orange "New" tag and dot
+  are back on Impromptu. `components/site-nav.tsx`. The 2026-12-09 video entry below is kept as history.
 - **2026-12-14: Keyboard-only pass.** Tabbed through every logged-out page forward and back, plus the
   Practice menu, skip link, pace slider, theme switch and cookie notice. Fixed: the tutorial bar and cookie
   notice covered footer links when focused (WCAG 2.4.11). Bars fixed to the bottom now report their height

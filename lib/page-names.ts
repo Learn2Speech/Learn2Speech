@@ -1,11 +1,10 @@
 // Pages a login may send someone back to (?from=upload, Google's return cookie...). Only these names count, so
 // a made-up value shows nothing and can't redirect anywhere else. A plain module so the server can read it too.
 export const PAGE_NAMES: Record<string, string> = {
-  // all four are "Practice" in the top bar
+  // all three are "Practice" in the top bar
   upload: "Practice",
   record: "Practice",
   impromptu: "Practice",
-  video: "Practice",
   history: "History",
   contact: "Contact us",
 };

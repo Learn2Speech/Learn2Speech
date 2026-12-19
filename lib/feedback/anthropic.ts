@@ -11,9 +11,7 @@ import type { ScriptReview } from "@/lib/script/types";
 // one-line topic check (lib/topic/classify-topic.ts).
 // maxTokens: room for the reply (thinking included). effort: how hard Claude thinks, which is billed, so it is
 // always set (Sonnet's own default is "high").
-// images: optional base64 JPEG still frames (video practice only, lib/body/body-feedback.ts). They go before the
-// text, as Anthropic recommends, and are never stored.
-export async function requestFeedback(prompt: string, options: { model?: "claude-sonnet-5-5" | "claude-haiku-5-5"; maxTokens?: number; effort?: "low" | "medium" | "high"; signal?: AbortSignal; images?: string[] } = {}): Promise<string> {
+export async function requestFeedback(prompt: string, options: { model?: "claude-sonnet-5-5" | "claude-haiku-5-5"; maxTokens?: number; effort?: "low" | "medium" | "high"; signal?: AbortSignal } = {}): Promise<string> {
   // The key only exists on the server (.env.local locally, Vercel settings online), never in the browser
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   if (!anthropicKey){
@@ -39,12 +37,7 @@ export async function requestFeedback(prompt: string, options: { model?: "claude
       max_tokens: options.maxTokens ?? 5000, // a ceiling, not a cost: only what is written is billed
       output_config: { effort: options.effort ?? "medium" },
       ...(fallback ? { fallbacks: "default" } : {}),
-      messages: [{ role: "user", content: options.images?.length
-        ? [
-            ...options.images.map((data) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data } })),
-            { type: "text", text: prompt },
-          ]
-        : prompt }],
+      messages: [{ role: "user", content: prompt }],
     }),
   });
   } catch (err) {

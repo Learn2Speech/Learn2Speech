@@ -23,12 +23,10 @@ import {createClient} from "@/lib/supabase";
 import uploadRecording, {AnalyzeFailedError, analyzeRecording, TopicRejectedError} from "@/lib/upload-recording";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
 import {quickTopicProblem} from "@/lib/topic/check-topic";
-import {isVideoFile, STOPPED, type VideoPrep} from "@/components/video/use-video-prep";
-import type {PreparedVideo} from "@/lib/video/prepare-video";
 
 export const ANALYZING_MESSAGE = "Analyzing...this can take a few minutes.";
 
-export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage, video}: {
+export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage}: {
     file: File | null;
     impromptu?: ImpromptuInfo | null; // impromptu runs already have a topic, so a typed topic and script are ignored
     script?: string | null; // the pasted script, if any
@@ -38,7 +36,6 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     holdTopicPopup?: boolean; // keep the topic popup shut (a redo is loading its own topic)
     setBusy: (busy: boolean) => void;
     setMessage: (message: string) => void;
-    video?: VideoPrep; // video practice (components/video): a video file is prepared on the device first
 }) {
     const supabase = createClient();
     const router = useRouter();
@@ -50,8 +47,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     const [retrying, setRetrying] = useState(false); // topic popup opened from the "can't evaluate" popup
     const [rejection, setRejection] = useState<string | null>(null);
     // a recording that was uploaded but held back because of its topic; only reused for the same file
-    // (a video keeps its still frames too, so the retry can send them again)
-    const [held, setHeld] = useState<{file: File; id: string; frames?: PreparedVideo["frames"]} | null>(null);
+    const [held, setHeld] = useState<{file: File; id: string} | null>(null);
     const heldId = held && held.file === file ? held.id : null;
     const [name, setName] = useState("");
     // an earlier recording with the same file size, waiting for "Upload anyway" or "Cancel"
@@ -75,20 +71,13 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
         }
         const extras = {topic: sendTopic, script: impromptu ? null : script, redoOf};
         setBusy(true);
-        let prepared: PreparedVideo | null = null;
         try {
             let id = heldId;
             if (id) {
                 setMessage(ANALYZING_MESSAGE);
-                await analyzeRecording(id, {...extras, frames: held?.frames});
-            } else if (video && isVideoFile(file)) {
-                // prepared on the device first (shrink, sound, body tracking); null = the consent popup was cancelled
-                prepared = await video.prepare(file);
-                if (!prepared) { setBusy(false); return; }
-                id = await uploadRecording(supabase, prepared.audio, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, prepared, name);
+                await analyzeRecording(id, extras);
             } else {
-                // shortcut: matched on file size only (the length isn't known before analysis), and skipped for video,
-                // whose sound is a WAV whose size only depends on its length. "Upload anyway" covers a false match.
+                // shortcut: matched on file size only (the length isn't known before analysis). "Upload anyway" covers a false match.
                 if (!uploadAnyway) {
                     const {data: same} = await supabase.from("recordings").select("original_name, created_at")
                         .eq("size_bytes", file.size).eq("status", "done").order("created_at").limit(1);
@@ -98,17 +87,16 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
                         return;
                     }
                 }
-                id = await uploadRecording(supabase, file, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, undefined, name);
+                id = await uploadRecording(supabase, file, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, name);
             }
             // stays "busy" (the waiting screen) while the results page opens
             router.push(`/history/${id}`);
         } catch (err) {
             setBusy(false);
-            if (err instanceof Error && err.message === STOPPED) { setMessage(""); return; }
             // saved but not analyzed: keep it, so the next press analyzes this one instead of uploading again
-            if (err instanceof AnalyzeFailedError) setHeld({file, id: err.recordingId, frames: prepared?.frames ?? held?.frames});
+            if (err instanceof AnalyzeFailedError) setHeld({file, id: err.recordingId});
             if (err instanceof TopicRejectedError) {
-                setHeld({file, id: err.recordingId, frames: prepared?.frames ?? held?.frames});
+                setHeld({file, id: err.recordingId});
                 setMessage("");
                 setRejection(err.message);
                 return;
