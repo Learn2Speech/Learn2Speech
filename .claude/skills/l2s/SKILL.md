@@ -246,6 +246,16 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Streak and weekly goal on History.** A "Your practice" section above the progress chart, in
+  two ruled columns like the charts: STREAK (a 7xl teal number, "days in a row", one plain line, "Your best"
+  when it's higher) and THIS WEEK (a teal ring with "2/3" inside, "2 of 3 practices", what's left, the week's
+  dates, and a − / + "Weekly goal" stepper in the impromptu-length style). Copy never guilts: "Practice today
+  to make it 4 days", from 6 pm "Still time today...", after a break "Practice today to start a new streak".
+  Nothing animates. The server render shows an empty block of the same height, because only the browser
+  knows the time zone. **Rule: anything that depends on the user's day or time is worked out in the browser
+  (`useSyncExternalStore` with a `null` server snapshot), never from the server's UTC clock.**
+  `components/streak/practice-streak.tsx`, `lib/streak/streak.ts`.
+
 - **2026-12-19: Consistency pass (/l2s on every page).** The Log out, Delete account and Delete recording
   popups now use `DIALOG_CLASS` and 48px buttons like every other popup (they had the small default look).
   Login, Sign up and Forgot password got a real h1 (the card title was a div) and 48px main buttons (were

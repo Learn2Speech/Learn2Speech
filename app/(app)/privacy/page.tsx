@@ -26,6 +26,7 @@ const SECTIONS: Section[] = [
       "Account: your email address and password. Your password is stored scrambled (hashed) by our login provider, Supabase; we never see it. If you sign in with Google, we receive your email address and name from Google, and use them only to create your account and log you in.",
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
       "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
+      "Practice settings saved with your account: your weekly practice goal on the History page and, if you use it, the date you started your progress chart fresh. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
       "Feedback (only if you send it from the Contact page): what it's about, your message, and your account, so we can reply. Only our team can read it, and deleting your account deletes it.",
       "Small browser settings: one login cookie and a few settings saved in your browser. They're listed under Cookies and browser storage below.",
     ],

@@ -9,9 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ProgressChart from "@/components/history/progress-chart"
 import PinnableChart from "@/components/history/pinnable-chart"
 import ChartReset from "@/components/history/chart-reset"
+import PracticeStreak from "@/components/streak/practice-streak"
 import HistoryList, {type HistoryRow} from "@/components/history/history-list"
 import { duplicateIds } from "@/lib/duplicates"
 import { impromptuFromRow } from "@/lib/impromptu/topics"
+import { practiceTimes, readGoal } from "@/lib/streak/streak"
 import type { Recording } from "@/lib/recording-types"
 
 export const metadata: Metadata = { title: "History" };
@@ -60,6 +62,8 @@ async function RecordingsList() {
     const showImpromptu = impromptuPoints.length >= 1
     return (
         <>
+        {/* streak and weekly goal: counted from every finished take, not only those after "Start chart fresh" */}
+        <PracticeStreak times={practiceTimes(data)} savedGoal={readGoal(user?.user_metadata?.weekly_goal)} />
         <PinnableChart canPin={points.length >= 2}
             toolbar={(chartStart || allFinished.length >= 2) && <ChartReset chartStart={chartStart} hiddenCount={allFinished.length - finished.length} />}>
             <ProgressChart points={points} className="mb-0" />
