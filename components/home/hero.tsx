@@ -13,10 +13,11 @@ export default function Hero() {
     // overflow-x-clip: the rings around "um" spill past the edge on phones; don't let them add a sideways scroll
     <section className="mx-auto w-full max-w-7xl overflow-x-clip px-6 pt-10 pb-16 sm:pt-14">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-center lg:gap-12">
-        {/* decoration: the headline next to it says the same thing in words */}
+        {/* decoration: the headline next to it says the same thing in words. pointer-events-none: on wide screens
+            its tall line box reaches down over the pace slider and swallowed the mouse */}
         <p
           aria-hidden="true"
-          className="um-in relative isolate -ml-[0.04em] text-[55vw] leading-[0.62] font-black tracking-[-0.04em] text-(--brand) select-none lg:text-[clamp(11rem,36vw,31rem)]"
+          className="um-in pointer-events-none relative isolate -ml-[0.04em] text-[55vw] leading-[0.62] font-black tracking-[-0.04em] text-(--brand) select-none lg:text-[clamp(11rem,36vw,31rem)]"
         >
           um
           {/* the sound rings (the um-wave rule in globals.css) */}
