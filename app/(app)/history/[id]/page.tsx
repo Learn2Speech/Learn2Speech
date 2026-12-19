@@ -43,16 +43,16 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   const impromptu = impromptuFromRow(recording);
 
   const header = (
-    <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-foreground pb-6">
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 space-y-1">
-        <h1 className="text-3xl leading-[1.05] font-semibold break-all sm:text-4xl">{recording.original_name}</h1>
+        <h1 className="text-3xl leading-[1.05] font-semibold wrap-break-word sm:text-4xl">{recording.original_name}</h1>
         <p className="text-muted-foreground">
           {new Date(recording.created_at).toLocaleDateString(undefined, { dateStyle: "long" })}
           {recording.duration_ms !== null && ` · ${Math.round(recording.duration_ms / 1000)} seconds`}
           {impromptu && ` · Impromptu, ${formatClock(impromptu.targetSeconds)} target`}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {/* the next step after reading feedback is usually to try again */}
         {/* "Redo this speech": record it again with the same topic / script, then see both takes side by side (components/redo) */}
         {recording.status === "done" && (
@@ -70,8 +70,8 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
           </Link>
         ))}
         {/* available in every state, so users can always erase their own data */}
-        <RenameRecordingButton id={recording.id} name={recording.original_name} />
-        <DeleteRecordingButton id={recording.id} filePath={recording.file_path} videoPaths={[recording.video_path, recording.pose_path]} />
+        <RenameRecordingButton id={recording.id} name={recording.original_name} compact />
+        <DeleteRecordingButton compact name={recording.original_name} id={recording.id} filePath={recording.file_path} videoPaths={[recording.video_path, recording.pose_path]} />
       </div>
     </div>
   );

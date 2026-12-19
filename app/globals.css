@@ -288,6 +288,9 @@
 .pace-range:active::-moz-range-thumb { transform: scale(1.15); }
 .pace-range:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 
+/* Results headline typing (components/results/type-out.tsx): a thin ink caret that only exists while typing */
+.type-caret { display: inline-block; width: 0.08em; height: 0.9em; margin: 0 0.04em -0.08em; background: currentColor; }
+
 /* Tutorial (components/tour.tsx): the part of the results being explained gets an orange outline */
 /* bars fixed to the bottom (tutorial bar, cookie notice) must never cover the footer or a focused
    item: room below the page, and Tab scrolls focused items clear of them. Their heights come from
