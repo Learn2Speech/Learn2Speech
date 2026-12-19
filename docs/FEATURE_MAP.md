@@ -70,6 +70,21 @@ new results then start with both takes side by side.
 | "How impromptu works" popup (first visit) | `components/impromptu/impromptu-intro.tsx` |
 | Results section | `components/results/impromptu-review.tsx` |
 
+## Streak and weekly goal (History page)
+
+"Days in a row" and a weekly ring ("2 of 3 practices this week") at the top of History. A practice is a finished
+recording of 15 seconds or more that isn't a duplicate. Days are counted in the browser, in the user's own time
+zone, and the week starts on their locale's first day (Sunday in the US). With no practice yet today, the streak
+still shows yesterday's count. Deleting a recording takes it out of the streak (nothing is stored apart from
+History). The goal (1 to 14, default 3) is saved in the account's `user_metadata.weekly_goal`, so no migration.
+
+| Piece | File |
+|---|---|
+| Which recordings count, day keys, streak, best run, week count, goal check | `lib/streak/streak.ts` |
+| Streak, goal ring and goal stepper (reads the time zone, saves the goal) | `components/streak/practice-streak.tsx` |
+| Shown above the progress chart | `app/(app)/history/page.tsx` |
+| Tests (time zones, daylight saving, week start, what counts) | `tests/streak.test.ts` |
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
