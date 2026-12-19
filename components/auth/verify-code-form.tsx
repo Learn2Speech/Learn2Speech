@@ -74,10 +74,10 @@ export default function VerifyCodeForm({email, note}: VerifyCodeFormProps) {
                 <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                     id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
                     pattern="[0-9]{6}" title="The 6 digits from the email" required
-                    className="h-10 text-center font-mono text-lg tracking-[0.5em]" />
+                    className="h-10 text-center text-lg tabular-nums tracking-[0.5em]" />
             </div>
             {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
-            <Button type="submit" disabled={verifying || resending} className="h-10 w-full">
+            <Button type="submit" disabled={verifying || resending} className="h-12 w-full text-base">
                 {verifying ? "Checking..." : "Verify"}
             </Button>
             <Button type="button" variant="ghost" onClick={resendCode} disabled={verifying || resending} className="w-full">

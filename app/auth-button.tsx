@@ -4,7 +4,8 @@ import {createClient} from "@/lib/supabase";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
 import type {User} from "@supabase/supabase-js";
-import {Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import {Accessibility, LifeBuoy, LogOut, Trash2} from "lucide-react";
@@ -69,17 +70,17 @@ export default function AuthButton() {
                 {/* The popup lives here in the code but is drawn on top of the whole page.
                     It only appears while its "open" prop is true. */}
                 <Dialog open={showConfirm} onOpenChange={() => setShowConfirm(false)}>
-                    <DialogContent showCloseButton={false}>
+                    <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
                         <DialogHeader>
-                            <DialogTitle>Log out?</DialogTitle>
-                            <DialogDescription>
+                            <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Log out?</DialogTitle>
+                            <DialogDescription className="text-base">
                                 Are you sure you want to log out of Learn2Speech?
                             </DialogDescription>
                         </DialogHeader>
-                        <DialogFooter>
-                            <Button onClick={() => setShowConfirm(false)} variant="outline">Cancel</Button>
-                            <Button onClick={() => { setShowConfirm(false); Logout(); }} variant="destructive">Yes, log out</Button>
-                        </DialogFooter>
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                            <Button onClick={() => setShowConfirm(false)} variant="outline" className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+                            <Button onClick={() => { setShowConfirm(false); Logout(); }} variant="destructive" className="h-12 px-6 text-base">Yes, log out</Button>
+                        </div>
                     </DialogContent>
                 </Dialog>
             </>

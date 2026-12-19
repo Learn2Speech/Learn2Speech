@@ -141,17 +141,17 @@ function ResultsSkeleton() {
     <div className="space-y-6">
       <Skeleton className="h-9 w-2/3" />
       <div className="grid gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-xl" />)}
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-lg" />)}
       </div>
-      <Skeleton className="h-28 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
+      <Skeleton className="h-28 rounded-lg" />
+      <Skeleton className="h-64 rounded-lg" />
     </div>
   );
 }
 
 export default function RecordingPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-10">
+    <main className="mx-auto w-full max-w-7xl px-6 py-12">
       <Link href="/history" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> All recordings
       </Link>

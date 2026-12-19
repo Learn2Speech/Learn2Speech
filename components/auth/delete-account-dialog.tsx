@@ -6,7 +6,8 @@ import {createClient} from "@/lib/supabase";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
-import {Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 
 export default function DeleteAccountDialog({open, onClose}: {open: boolean; onClose: () => void}) {
     const [typed, setTyped] = useState("");
@@ -42,10 +43,10 @@ export default function DeleteAccountDialog({open, onClose}: {open: boolean; onC
 
     return (
         <Dialog open={open} onOpenChange={close}>
-            <DialogContent showCloseButton={false}>
+            <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
                 <DialogHeader>
-                    <DialogTitle>Delete your account?</DialogTitle>
-                    <DialogDescription>
+                    <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Delete your account?</DialogTitle>
+                    <DialogDescription className="text-base">
                         This permanently deletes your account and every recording, transcript and piece of feedback. You can&apos;t undo it.
                     </DialogDescription>
                 </DialogHeader>
@@ -55,12 +56,12 @@ export default function DeleteAccountDialog({open, onClose}: {open: boolean; onC
                         <Input id="confirm-delete" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
                     </div>
                     {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={close} disabled={deleting}>Cancel</Button>
-                        <Button type="submit" variant="destructive" disabled={!confirmed || deleting}>
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <Button type="button" variant="outline" className="h-12 border-foreground/30! px-6 text-base" onClick={close} disabled={deleting}>Cancel</Button>
+                        <Button type="submit" variant="destructive" className="h-12 px-6 text-base" disabled={!confirmed || deleting}>
                             {deleting ? "Deleting..." : "Delete my account"}
                         </Button>
-                    </DialogFooter>
+                    </div>
                 </form>
             </DialogContent>
         </Dialog>
