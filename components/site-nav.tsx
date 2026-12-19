@@ -1,6 +1,6 @@
 "use client"; // needs usePathname to mark the page you're on
 // Top bar on every main page: logo on the left, page links (a Practice menu with Upload / Record / Impromptu,
-// History, Tutorial, About), then sound, theme and account on the right.
+// History, Progress, Tutorial, About), then sound, theme and account on the right.
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,6 +25,8 @@ const PRACTICE = [
 // main: the app's own pages (Practice, History) are full ink so they stand out; Tutorial and About stay muted
 const PAGES = [
   { title: "History", href: "/history", needsLogin: true, main: true, className: "" },
+  // below 768px it's in the account menu and linked from History instead, so the top bar fits
+  { title: "Progress", href: "/progress", needsLogin: true, main: true, className: "max-md:hidden" },
   { title: "Tutorial", href: "/demo", needsLogin: false, main: false, className: "max-[359px]:hidden" }, // also linked on the home page
   // in the footer too; on phones only there, so the top bar fits
   { title: "About", href: "/about", needsLogin: false, main: false, className: "max-sm:hidden" },
