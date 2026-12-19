@@ -1,17 +1,16 @@
-// The "Record | Impromptu | Upload | Video" switch at the top of the practice pages. They stay real pages
+// The "Record | Impromptu | Upload" switch at the top of the practice pages. They stay real pages
 // (so links, the back button and the login guard all keep working); this just makes them feel like one.
 import Link from "next/link";
-import { Mic, Shuffle, Upload, Video } from "lucide-react";
+import { Mic, Shuffle, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = [
   { href: "/record", label: "Record", Icon: Mic },
   { href: "/impromptu", label: "Impromptu", Icon: Shuffle },
   { href: "/upload", label: "Upload", Icon: Upload },
-  { href: "/video", label: "Video", Icon: Video },
 ];
 
-export default function PracticeSwitch({ current }: { current: "/record" | "/impromptu" | "/upload" | "/video" }) {
+export default function PracticeSwitch({ current }: { current: "/record" | "/impromptu" | "/upload" }) {
   return (
     <nav aria-label="How to practice" className="mb-6 grid w-full grid-cols-4 rounded-lg border bg-secondary p-1 sm:mb-8 sm:inline-flex sm:w-auto">
       {OPTIONS.map(({ href, label, Icon }) => (

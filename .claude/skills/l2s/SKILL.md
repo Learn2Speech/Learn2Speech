@@ -246,6 +246,10 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Video shelved.** The video feature came out of the app (kept in git, see
+  `docs/VIDEO_ARCHIVE.md`). The Practice menu ends with a plain, unclickable "Video feature incoming!" in
+  muted text (full strength, not the dimmed disabled look, so it stays readable). The orange "New" tag and dot
+  are back on Impromptu. `components/site-nav.tsx`. The 2026-12-09 video entry below is kept as history.
 - **2026-12-19: Results page tidy-up and typed headline.** "The short version" types itself out once (about
   1.6 s, ink caret while typing; screen readers get the full sentence at once; reduced motion shows it
   straight away; the untyped rest is laid out invisibly so nothing jumps). The header lost its ink rule (the

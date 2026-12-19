@@ -23,10 +23,9 @@ type ResultsViewProps = {
   feedback: CoachingFeedback;
   transcript: Transcript;
   impromptu?: ImpromptuInfo | null; // set on impromptu runs: shows the topic and the topic/structure/time checks
-  bodySection?: React.ReactNode; // video recordings: body language with the interactive player (components/video)
 };
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu, bodySection }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
@@ -63,8 +62,6 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
         <h2 className="mb-8 text-2xl font-semibold sm:text-3xl">Where it happened</h2>
         <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} />
       </section>
-
-      {bodySection}
 
       {impromptu && (
         <section aria-label="Impromptu checks">

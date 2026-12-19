@@ -9,12 +9,6 @@ import {cleanTopic, quickTopicProblem} from "@/lib/topic/check-topic"
 import {classifyTopic} from "@/lib/topic/classify-topic"
 import type {TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
-import {gunzipSync} from "node:zlib"
-import {poseTrackSchema, type PoseTrack} from "@/lib/body/pose"
-import {analyzeBody} from "@/lib/body/analyze"
-import {getBodyFeedback} from "@/lib/body/body-feedback"
-import {parseFrames, posePathFor} from "@/lib/video/server-checks"
-import type {BodyFeedback} from "@/lib/body/types"
 import {limitMessage} from "@/lib/limits"
 import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
 export const maxDuration = 200;
@@ -34,8 +28,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     //   topic  - what the speech is about, typed by the speaker (lib/topic)
     //   script - the script they pasted (lib/script)
     //   redoOf - the earlier recording this take redoes, for the side-by-side compare (lib/redo)
-    //   frames - video only: up to 4 small JPEG stills for Claude (checked in lib/video/server-checks.ts, never stored)
-    let body: {topic?: unknown; script?: unknown; redoOf?: unknown; frames?: unknown} = {}
+    let body: {topic?: unknown; script?: unknown; redoOf?: unknown} = {}
     try {
         body = ((await request.json()) as typeof body | null) ?? {}
     } catch {
@@ -59,16 +52,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Server-side check that the file really is in this user's own folder (the browser could send any path)
     if (!new RegExp(`^${user.id}/[0-9a-f-]{36}\\.[a-zA-Z0-9]{1,5}$`).test(data.file_path)) {
         return Response.json({error: "Recording not found."}, {status: 404});
-    }
-    // Video recordings (migration 0014): the tracking file must be at the one path the server gave it,
-    // and still frames must pass their checks, before anything is counted or paid for.
-    const isVideo = data.media_kind === "video"
-    if (isVideo && data.pose_path !== posePathFor(user.id, id)) {
-        return Response.json({error: "Recording not found."}, {status: 404});
-    }
-    const frames = isVideo ? parseFrames(body.frames, 6 * 60 * 1000) : []
-    if (frames === null) {
-        return Response.json({error: "The still frames didn't look right. Please try again."}, {status: 400});
     }
     // Every server key the analysis needs, checked BEFORE anything starts. A missing one would otherwise
     // crash with no message, or fail halfway (after AssemblyAI was already paid for). The recording stays
@@ -150,24 +133,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // If there is an error in any of these, catch it, end it, and display the error. 
     // Safety system
     try{
-        // Video only: read the body-tracking file BEFORE any paid work starts, so a broken file fails the run
-        // without also paying for a transcription and feedback that would be thrown away.
-        let pose: PoseTrack | null = null
-        if (isVideo) {
-            const {data: file, error: poseError} = await admin.storage.from("videos").download(data.pose_path)
-            if (poseError || !file) throw new UserFacingError("Could not read your body tracking. Please try again.")
-            // checked again here: the file was checked when it was saved, but never trust storage blindly
-            let parsed: unknown
-            try { parsed = JSON.parse(gunzipSync(Buffer.from(await file.arrayBuffer())).toString("utf8")) } catch { parsed = null }
-            const checked = poseTrackSchema.safeParse(parsed)
-            if (!checked.success) throw new UserFacingError("Could not read your body tracking. Please try again.")
-            pose = checked.data
-        }
-        // Body language then runs at the same time as transcription, so it adds little wait. It never fails the
-        // whole analysis: getBodyFeedback falls back to our own text if Claude's part fails.
-        const bodyWork: Promise<BodyFeedback | null> = pose
-            ? getBodyFeedback(analyzeBody(pose), pose.durationMs, frames)
-            : Promise.resolve(null)
         // Takes the path of the file that has been chosen and converts it to link for Assembly AI
         const speechWork = (async () => {
             const link = await createAudioURL(data.file_path)
@@ -179,9 +144,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             const timeLeft = (maxDuration - 10) * 1000 - (Date.now() - started)
             return {transcript, ...(await getFeedback(transcript, {impromptu, topic, script, signal: AbortSignal.timeout(Math.max(timeLeft, 1000))}))}
         })()
-        const [{transcript, metrics, feedback}, bodyFeedback] = await Promise.all([speechWork, bodyWork])
+        const {transcript, metrics, feedback} = await speechWork
         if (redoOf) feedback.redoOf = redoOf
-        if (bodyFeedback) feedback.body = bodyFeedback
 
         //  Here we are now taking the values we got from Rian's code and taking them back and updating our table/database with them
         // They are extremely useful so we are giving the audio to Rian and his code doees his thing and then we take the outputs and reorganize them into the table below

@@ -15,12 +15,12 @@ import { cn } from "@/lib/utils";
 // needsLogin: the page guard sends logged-out visitors to /login, so we don't let Next.js
 // pre-load it. A pre-load made while logged out saves the "go to login" answer, and clicking
 // the link right after logging in would replay it (until a refresh).
-// The ways to practice, in the "Practice" menu.
+// The ways to practice, in the "Practice" menu. Video is shelved for now (see docs/VIDEO_ARCHIVE.md): its
+// menu item below is a plain, unclickable note.
 const PRACTICE = [
   { title: "Upload", href: "/upload" },
   { title: "Record", href: "/record" },
-  { title: "Impromptu", href: "/impromptu" },
-  { title: "Video", href: "/video", isNew: true }, // newest mode: a "New" tag invites people to try it
+  { title: "Impromptu", href: "/impromptu", isNew: true }, // a "New" tag invites people to try it
 ];
 // main: the app's own pages (Practice, History) are full ink so they stand out; Tutorial and About stay muted
 const PAGES = [
@@ -59,7 +59,7 @@ function NavLinks({ activePath }: { activePath: string | null }) {
           Practice
           {/* a small orange dot = something new inside (the tag itself is in the menu) */}
           <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-          <span className="sr-only">(new: Video)</span>
+          <span className="sr-only">(new: Impromptu)</span>
           <ChevronDown aria-hidden="true" className="size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180 max-sm:hidden" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
@@ -68,6 +68,10 @@ function NavLinks({ activePath }: { activePath: string | null }) {
               {p.title}{p.isNew && <NewTag />}
             </DropdownMenuItem>
           ))}
+          {/* not a link: the video feature is shelved. Kept at full strength (not the usual dimmed look) so it stays readable. */}
+          <DropdownMenuItem disabled className="text-muted-foreground data-disabled:opacity-100">
+            Video feature incoming!
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {PAGES.map((page) => (
