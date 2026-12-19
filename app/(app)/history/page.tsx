@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase-server"
 import PageHeader from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -65,7 +66,12 @@ async function RecordingsList() {
         {/* streak and weekly goal: counted from every finished take, not only those after "Start chart fresh" */}
         <PracticeStreak times={practiceTimes(data)} savedGoal={readGoal(user?.user_metadata?.weekly_goal)} />
         <PinnableChart canPin={points.length >= 2}
-            toolbar={(chartStart || allFinished.length >= 2) && <ChartReset chartStart={chartStart} hiddenCount={allFinished.length - finished.length} />}>
+            toolbar={<div className="flex flex-wrap items-center gap-x-2">
+                <Link href="/progress" className="inline-flex h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+                    See your progress <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                {(chartStart || allFinished.length >= 2) && <ChartReset chartStart={chartStart} hiddenCount={allFinished.length - finished.length} />}
+            </div>}>
             <ProgressChart points={points} className="mb-0" />
         </PinnableChart>
         {showImpromptu && <ProgressChart points={impromptuPoints} title="Impromptu progress" />}

@@ -1,0 +1,94 @@
+// /progress: am I getting better? One section per kind of practice (free practice, impromptu, script), each
+// leading with one to three plain sentences that compare recent takes with earlier ones, then the best take,
+// then small trend charts. All worked out in code from the same recordings History lists (lib/progress).
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import Link from "next/link";
+import { createServerSupabase } from "@/lib/supabase-server";
+import PageHeader from "@/components/page-header";
+import KindSection from "@/components/progress/kind-section";
+import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { duplicateIds } from "@/lib/duplicates";
+import { impromptuFromRow } from "@/lib/impromptu/topics";
+import { toTakes, type TakeKind } from "@/lib/progress/progress";
+import type { Recording } from "@/lib/recording-types";
+
+export const metadata: Metadata = { title: "Progress" };
+
+type Row = Pick<Recording, "id" | "original_name" | "size_bytes" | "duration_ms" | "created_at" | "status" | "metrics" | "feedback" | "topic" | "target_seconds">;
+const KINDS: TakeKind[] = ["practice", "impromptu", "script"];
+
+async function ProgressContent() {
+  await connection();
+  const supabase = await createServerSupabase();
+  // the same recordings History lists, without the heavy transcripts
+  const { data: rows, error } = await supabase
+    .from("recordings")
+    .select("id, original_name, size_bytes, duration_ms, created_at, status, metrics, feedback, topic, target_seconds")
+    .order("created_at", { ascending: true });
+  if (error) {
+    return <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">We couldn&apos;t load your recordings. Please try refreshing.</p>;
+  }
+  const all = (rows ?? []) as Row[];
+  // "Start chart fresh" on History (components/history/chart-reset.tsx) counts here too
+  const { data: { user } } = await supabase.auth.getUser();
+  const chartStart = typeof user?.user_metadata?.chart_start === "string" ? user.user_metadata.chart_start as string : null;
+  const counted = chartStart ? all.filter((row) => new Date(row.created_at) >= new Date(chartStart)) : all;
+  // duplicates are found among every recording, so a re-upload after a fresh start still counts as one
+  const takes = toTakes(counted, (row) => Boolean(impromptuFromRow(row as Row)), duplicateIds(all));
+
+  if (takes.length === 0) {
+    return (
+      <div className="border-y border-foreground py-14">
+        <p className="text-3xl font-semibold">Nothing to compare yet</p>
+        <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">
+          Finish a practice run of 15 seconds or more and it will count here. After 3, you&apos;ll see whether you&apos;re improving.
+        </p>
+        <Link href="/record" className={buttonVariants({ size: "lg", className: "mt-6 h-12 px-6" })}>Record a practice run</Link>
+      </div>
+    );
+  }
+
+  const day = chartStart && new Date(chartStart).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return (
+    <>
+      {chartStart && (
+        <p className="-mt-4 mb-10 text-sm text-muted-foreground">
+          Counting from {day}, when you started your chart fresh on <Link href="/history" className="font-medium text-foreground underline underline-offset-4">History</Link>.
+        </p>
+      )}
+      {KINDS.map((kind) => {
+        const ofKind = takes.filter((t) => t.kind === kind);
+        return ofKind.length > 0 && <KindSection key={kind} kind={kind} takes={ofKind} />;
+      })}
+      <p className="max-w-[70ch] text-sm text-muted-foreground">
+        Practice runs, impromptu and script runs are compared separately, because each has its own targets. Filler words
+        and long pauses are counted per minute, so longer speeches aren&apos;t punished. Only finished recordings of 15
+        seconds or more count, and the same audio uploaded twice counts once.
+      </p>
+    </>
+  );
+}
+
+function ProgressSkeleton() {
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <Skeleton className="h-8 w-48 rounded-md" />
+      <Skeleton className="h-40 w-full rounded-md" />
+      <Skeleton className="h-56 w-full rounded-md" />
+    </div>
+  );
+}
+
+export default function ProgressPage() {
+  return (
+    <main className="mx-auto w-full max-w-7xl px-6 py-12">
+      <PageHeader title="Your progress" description="How your recent takes compare with earlier ones." />
+      <Suspense fallback={<ProgressSkeleton />}>
+        <ProgressContent />
+      </Suspense>
+    </main>
+  );
+}

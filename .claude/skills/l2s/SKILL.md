@@ -246,6 +246,16 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Progress page.** `/progress`: one ruled section per kind of practice, 7/5 split: the answer
+  first in one to three sentences (the first bold: "Comparing your last 5 practice takes with the 5 before."),
+  a bordered "Best take" box (teal award icon, name links to the results) on the right, then three chart
+  columns like History's, but per minute and judged on recent vs earlier medians, so the sentences, verdicts
+  and charts always agree. Empty states say how many more takes are needed. Top bar: History, **Progress**,
+  Tutorial, About; Progress is hidden below 768px (the bar overflowed at 375 and 640) and is in the account
+  menu instead, plus "See your progress" on History. **Rule: a new top-bar link must be measured at 320, 375,
+  640 and 768 logged out (the widest case); hide it at a breakpoint and give it another way in.**
+  `app/(app)/progress/page.tsx`, `components/progress/kind-section.tsx`, `lib/progress/progress.ts`.
+
 - **2026-12-19: Streak and weekly goal on History.** A "Your practice" section above the progress chart, in
   two ruled columns like the charts: STREAK (a 7xl teal number, "days in a row", one plain line, "Your best"
   when it's higher) and THIS WEEK (a teal ring with "2/3" inside, "2 of 3 practices", what's left, the week's

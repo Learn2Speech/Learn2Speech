@@ -29,7 +29,7 @@ const VERDICT = {
 
 const W = 300, H = 80, PAD = 8;
 
-function Sparkline({ values, band }: { values: number[]; band?: { low: number; high: number } }) {
+export function Sparkline({ values, band }: { values: number[]; band?: { low: number; high: number } }) {
   // the band is part of the scale, so you can see how far outside it you were
   const min = Math.min(...values, ...(band ? [band.low - 10] : []));
   const max = Math.max(...values, ...(band ? [band.high + 10] : []));

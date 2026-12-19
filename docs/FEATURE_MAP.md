@@ -85,6 +85,22 @@ History). The goal (1 to 14, default 3) is saved in the account's `user_metadata
 | Shown above the progress chart | `app/(app)/history/page.tsx` |
 | Tests (time zones, daylight saving, week start, what counts) | `tests/streak.test.ts` |
 
+## Progress page (/progress)
+
+"Am I getting better?" One section per kind of practice (free practice, impromptu, script), never mixed. Each
+opens with one to three sentences comparing the last 5 takes with the 5 before (fewer while there are fewer;
+medians; fillers and pauses per minute; pace as distance outside each take's own target), then the best take
+(30 seconds or more; score = fillers/2 + pauses/4 + words a minute off target/20 per minute, so 1 is the edge of
+"good" for each), then three trend charts. Needs 3 takes for a trend. Respects "Start chart fresh". Linked in the
+top bar from 768px, from History ("See your progress") and from the account menu.
+
+| Piece | File |
+|---|---|
+| Takes, rates, trend, sentences, best take | `lib/progress/progress.ts` |
+| One kind's section: sentences, best take box, trend columns | `components/progress/kind-section.tsx` |
+| The page (query, fresh start, empty state) | `app/(app)/progress/page.tsx` |
+| Tests | `tests/progress.test.ts` |
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
