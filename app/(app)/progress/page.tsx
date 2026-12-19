@@ -8,11 +8,13 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase-server";
 import PageHeader from "@/components/page-header";
 import KindSection from "@/components/progress/kind-section";
+import GoalsRow from "@/components/goals/goals-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { duplicateIds } from "@/lib/duplicates";
 import { impromptuFromRow } from "@/lib/impromptu/topics";
 import { toTakes, type TakeKind } from "@/lib/progress/progress";
+import { readGoals } from "@/lib/goals/goals";
 import type { Recording } from "@/lib/recording-types";
 
 export const metadata: Metadata = { title: "Progress" };
@@ -38,9 +40,13 @@ async function ProgressContent() {
   const counted = chartStart ? all.filter((row) => new Date(row.created_at) >= new Date(chartStart)) : all;
   // duplicates are found among every recording, so a re-upload after a fresh start still counts as one
   const takes = toTakes(counted, (row) => Boolean(impromptuFromRow(row as Row)), duplicateIds(all));
+  // personal goals (lib/goals): set here, judged on every results page
+  const goalsRow = <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />;
 
   if (takes.length === 0) {
     return (
+      <>
+      {goalsRow}
       <div className="border-y border-foreground py-14">
         <p className="text-3xl font-semibold">Nothing to compare yet</p>
         <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">
@@ -48,14 +54,16 @@ async function ProgressContent() {
         </p>
         <Link href="/record" className={buttonVariants({ size: "lg", className: "mt-6 h-12 px-6" })}>Record a practice run</Link>
       </div>
+      </>
     );
   }
 
   const day = chartStart && new Date(chartStart).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   return (
     <>
+      {goalsRow}
       {chartStart && (
-        <p className="-mt-4 mb-10 text-sm text-muted-foreground">
+        <p className="-mt-6 mb-10 text-sm text-muted-foreground">
           Counting from {day}, when you started your chart fresh on <Link href="/history" className="font-medium text-foreground underline underline-offset-4">History</Link>.
         </p>
       )}

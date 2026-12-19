@@ -18,6 +18,7 @@ import { createServerSupabase } from "@/lib/supabase-server";
 import { isStuck, type Recording } from "@/lib/recording-types";
 import RetryAnalysisButton from "@/components/results/retry-analysis-button";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
+import { readGoals } from "@/lib/goals/goals";
 
 // Tab title = the recording's file name, or "Page not found" when the row doesn't exist or isn't yours
 // (Row Level Security hides other people's). One small extra query; the page below already loads at request time.
@@ -88,6 +89,9 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
       .neq("size_bytes", recording.size_bytes) // not the same audio uploaded twice (every number would read "same")
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     const previous = (prev as Pick<Recording, "metrics"> | null)?.metrics;
+    // personal goals, judged now (lib/goals): changing a goal re-judges old recordings without re-analyzing them
+    const { data: { user } } = await supabase.auth.getUser();
+    const goals = readGoals(user?.user_metadata?.goals);
     return (
       <>
         {header}
@@ -98,7 +102,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         ) : (
           previous && <SinceLastTime current={recording.metrics} previous={previous} />
         )}
-        <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} />
+        <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals} />
       </>
     );
   }

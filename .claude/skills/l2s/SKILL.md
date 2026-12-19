@@ -246,6 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Personal goals.** Progress opens with a "Your goals" option row (small muted label, the goals
+  in words or "None yet...", one outline button: Set goals / Edit goals) that opens a `DIALOG_CLASS` form: a
+  pace range (two boxes, "to" between), most fillers a minute, most long pauses a minute, each optional with a
+  muted hint; Clear goals (ghost, left), Cancel, Save goals. On results, each number gets one more line under a
+  hairline: green check + "Met", red X + "Missed, 8 too slow", or muted "Too short to judge" / "Not used: this
+  kind of speech has its own target". Words always carry the verdict; the icons are extra. Under the cards a
+  muted line links to set or change goals (not on the tutorial). `components/goals/goals-row.tsx`,
+  `components/results/metrics-cards.tsx`.
+
 - **2026-12-19: Progress page.** `/progress`: one ruled section per kind of practice, 7/5 split: the answer
   first in one to three sentences (the first bold: "Comparing your last 5 practice takes with the 5 before."),
   a bordered "Best take" box (teal award icon, name links to the results) on the right, then three chart
