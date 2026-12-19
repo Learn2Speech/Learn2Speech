@@ -77,7 +77,7 @@ export default function LoginPage() {
                     <p className="text-right text-sm"><Link href="/forgot-password" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot password?</Link></p>
                 </div>
                 {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
-                <Button type="submit" disabled={loading} className="h-10 w-full">
+                <Button type="submit" disabled={loading} className="h-12 w-full text-base">
                     {loading ? "Logging in..." : "Log in"}
                 </Button>
             </form>

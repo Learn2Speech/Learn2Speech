@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Logo from "@/components/brand/logo";
 import SiteFooter from "@/components/site-footer";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 type AuthCardProps = {
   title: string;
@@ -20,7 +20,7 @@ export default function AuthCard({ title, subtitle, children, footer }: AuthCard
       </Link>
       <Card className="relative w-full max-w-sm [--card-spacing:--spacing(6)]">
         <CardHeader>
-          <CardTitle className="font-heading text-3xl font-semibold">{title}</CardTitle>
+          <h1 className="text-3xl leading-snug font-semibold">{title}</h1>
           <CardDescription>{subtitle}</CardDescription>
         </CardHeader>
         <CardContent>{children}</CardContent>

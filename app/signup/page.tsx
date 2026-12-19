@@ -143,7 +143,7 @@ export default function SignUpPage() {
                     </Label>
                 </div>
                 {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
-                <Button type="submit" disabled={loading || !agreed} className="h-10 w-full">
+                <Button type="submit" disabled={loading || !agreed} className="h-12 w-full text-base">
                     {loading ? "Creating account..." : "Sign up"}
                 </Button>
             </form>

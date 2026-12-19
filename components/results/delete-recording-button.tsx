@@ -7,7 +7,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import { createClient } from "@/lib/supabase";
 
 // compact: the red trash-can icon used on each History row (name says which recording, for screen readers)
@@ -55,20 +56,20 @@ export default function DeleteRecordingButton({ id, filePath, videoPaths = [], c
         </Button>
       )}
       <Dialog open={open} onOpenChange={(value) => { if (!deleting) setOpen(value); }}>
-        <DialogContent showCloseButton={false}>
+        <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
           <DialogHeader>
-            <DialogTitle>Delete this recording?</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Delete this recording?</DialogTitle>
+            <DialogDescription className="text-base">
               This permanently deletes the {videoPaths.some(Boolean) ? "video, audio" : "audio"}, transcript and feedback. You can&apos;t undo it.
             </DialogDescription>
           </DialogHeader>
           {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={deleting}>Cancel</Button>
-            <Button variant="destructive" onClick={deleteRecording} disabled={deleting}>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" className="h-12 border-foreground/30! px-6 text-base" onClick={() => setOpen(false)} disabled={deleting}>Cancel</Button>
+            <Button variant="destructive" className="h-12 px-6 text-base" onClick={deleteRecording} disabled={deleting}>
               {deleting ? "Deleting..." : "Yes, delete it"}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </>

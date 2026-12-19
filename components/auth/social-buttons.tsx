@@ -57,7 +57,7 @@ export default function SocialButtons() {
                 <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
             </div>
             {providers.map((provider) => (
-                <Button key={provider} type="button" variant="outline" disabled={loading !== null} onClick={() => signIn(provider)} className="h-10 w-full gap-2">
+                <Button key={provider} type="button" variant="outline" disabled={loading !== null} onClick={() => signIn(provider)} className="h-12 w-full text-base gap-2">
                     {ICONS[provider]}{loading === provider ? "Redirecting..." : `Continue with ${LABELS[provider]}`}
                 </Button>
             ))}

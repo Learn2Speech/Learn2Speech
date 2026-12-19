@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                         <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                             id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
                             pattern="[0-9]{6}" title="The 6 digits from the email" required
-                            className="h-10 text-center font-mono text-lg tracking-[0.5em]" />
+                            className="h-10 text-center text-lg tabular-nums tracking-[0.5em]" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="password">New password</Label>
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
                         <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} id="confirm-password" autoComplete="new-password" required minLength={8} />
                     </div>
                     {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
-                    <Button type="submit" disabled={loading} className="h-10 w-full">
+                    <Button type="submit" disabled={loading} className="h-12 w-full text-base">
                         {loading ? "Saving..." : "Set new password"}
                     </Button>
                 </form>
@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
                     <Input value={email} onChange={(e) => setEmail(e.target.value)} id="email" type="email" autoComplete="email" required />
                 </div>
                 {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
-                <Button type="submit" disabled={loading} className="h-10 w-full">
+                <Button type="submit" disabled={loading} className="h-12 w-full text-base">
                     {loading ? "Sending..." : "Send code"}
                 </Button>
             </form>

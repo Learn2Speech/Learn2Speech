@@ -44,7 +44,7 @@ const SECTIONS: Section[] = [
 
 export default function AccessibilityPage() {
   return (
-    <main className="mx-auto w-full max-w-[70ch] px-6 py-10">
+    <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
       <PageHeader title="Accessibility" description="Last reviewed November 12, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (

@@ -256,6 +256,13 @@ Newest first. One entry per big design change: date, what changed, why, where.
   (`useSyncExternalStore` with a `null` server snapshot), never from the server's UTC clock.**
   `components/streak/practice-streak.tsx`, `lib/streak/streak.ts`.
 
+- **2026-12-19: Consistency pass (/l2s on every page).** The Log out, Delete account and Delete recording
+  popups now use `DIALOG_CLASS` and 48px buttons like every other popup (they had the small default look).
+  Login, Sign up and Forgot password got a real h1 (the card title was a div) and 48px main buttons (were
+  40px). Code fields use Archivo with `tabular-nums` instead of a monospace font. Legal pages and results use
+  `py-12` like the rest; no `rounded-xl` left (the base dialog and results loading placeholders are
+  `rounded-lg`). **Rule: every popup uses `DIALOG_CLASS`; every page's main button is `h-12`.**
+
 - **2026-12-19: Video shelved.** The video feature came out of the app (kept in git, see
   `docs/VIDEO_ARCHIVE.md`). The Practice menu ends with a plain, unclickable "Video feature incoming!" in
   muted text (full strength, not the dimmed disabled look, so it stays readable). The orange "New" tag and dot
