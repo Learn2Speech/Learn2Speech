@@ -250,6 +250,14 @@ Newest first. One entry per big design change: date, what changed, why, where.
   `docs/VIDEO_ARCHIVE.md`). The Practice menu ends with a plain, unclickable "Video feature incoming!" in
   muted text (full strength, not the dimmed disabled look, so it stays readable). The orange "New" tag and dot
   are back on Impromptu. `components/site-nav.tsx`. The 2026-12-09 video entry below is kept as history.
+- **2026-12-19: Results page tidy-up and typed headline.** "The short version" types itself out once (about
+  1.6 s, ink caret while typing; screen readers get the full sentence at once; reduced motion shows it
+  straight away; the untyped rest is laid out invisibly so nothing jumps). The header lost its ink rule (the
+  summary's rule is the one divider), Rename/Delete are the pencil and trash icons from History, long names
+  wrap at words instead of mid-word, "Since your last recording" is plain text instead of a box, and the
+  timeline's times use Archivo instead of a monospace font. `components/results/type-out.tsx`,
+  `app/(app)/history/[id]/page.tsx`, `components/results/*`.
+
 - **2026-12-14: Keyboard-only pass.** Tabbed through every logged-out page forward and back, plus the
   Practice menu, skip link, pace slider, theme switch and cookie notice. Fixed: the tutorial bar and cookie
   notice covered footer links when focused (WCAG 2.4.11). Bars fixed to the bottom now report their height

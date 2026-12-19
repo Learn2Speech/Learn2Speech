@@ -80,7 +80,7 @@ export default function SpeechTimeline({ metrics, durationMs, words = [] }: Prop
         {ticks.map((t) => (
           <span key={t} className="absolute top-0 -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: toPercent(t) }}>
             <span className="mx-auto block h-1.5 w-px bg-muted-foreground" />
-            <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-muted-foreground">{formatTime(t)}</span>
+            <span className="mt-0.5 block text-xs tabular-nums text-muted-foreground">{formatTime(t)}</span>
           </span>
         ))}
       </div>

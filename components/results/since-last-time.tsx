@@ -11,7 +11,7 @@ const ROWS = [
 
 export default function SinceLastTime({ current, previous }: { current: SpeechMetrics; previous: SpeechMetrics }) {
   return (
-    <section aria-label="Compared with your last recording" className="mb-8 rounded-lg border p-4">
+    <section aria-label="Compared with your last recording" className="mb-10">
       <p className="mb-2 text-sm font-medium">Since your last recording</p>
       <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm tabular-nums">
         {/* pace 0 = too short to measure, so there's nothing to compare */}
