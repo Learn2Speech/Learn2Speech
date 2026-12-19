@@ -17,15 +17,17 @@ import type { CoachingFeedback } from "@/lib/feedback/types";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { Transcript } from "@/lib/transcription/types";
 import type { ImpromptuInfo } from "@/lib/impromptu/topics";
+import type { Goals } from "@/lib/goals/goals";
 
 type ResultsViewProps = {
   metrics: SpeechMetrics;
   feedback: CoachingFeedback;
   transcript: Transcript;
   impromptu?: ImpromptuInfo | null; // set on impromptu runs: shows the topic and the topic/structure/time checks
+  goals?: Goals; // the user's own goals (lib/goals); the tutorial has none
 };
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu, goals }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
@@ -54,7 +56,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu }
       <section data-tour="metrics">
         {/* with a topic, the pace gauge uses the target for that kind of speech */}
         <MetricsCards metrics={metrics} durationMs={transcript.durationMs}
-          pace={topicType?.pace} paceLabel={topicType?.label} />
+          pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)} />
       </section>
 
       {/* the teal block (the 30): the recording from start to finish */}

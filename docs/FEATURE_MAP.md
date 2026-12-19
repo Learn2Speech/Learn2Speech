@@ -101,6 +101,24 @@ top bar from 768px, from History ("See your progress") and from the account menu
 | The page (query, fresh start, empty state) | `app/(app)/progress/page.tsx` |
 | Tests | `tests/progress.test.ts` |
 
+## Personal goals
+
+Set on the Progress page ("Your goals" row, a popup with optional boxes): a pace range, most filler words a minute,
+most long pauses a minute. Every results page then shows "Your goal, 130–150: Met" or "Missed, 8 too slow" under
+each number, judged when the page is shown (so old recordings are re-judged when a goal changes, with no
+re-analysis). The gauges and ratings keep the coaching targets, because Claude's feedback was written against them.
+A typed topic's pace target wins over a personal pace goal. Claude is never told the goals.
+Saved in the account's `user_metadata.goals` (no table, no migration; deleted with the account). The server never
+trusts the saved values: `readGoals` drops anything out of range before a page uses it.
+
+| Piece | File |
+|---|---|
+| Goal shape, limits, reading saved goals, form checks, hit or miss | `lib/goals/goals.ts` |
+| "Your goals" row and popup form | `components/goals/goals-row.tsx` |
+| Hit or miss line under each number | `components/results/metrics-cards.tsx` |
+| Reads the goals for a result | `app/(app)/history/[id]/page.tsx` |
+| Tests | `tests/goals.test.ts` |
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
