@@ -246,6 +246,13 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Filler breakdown by word.** Results get "Your filler words" right after the three numbers, a
+  ruled 5/7 split: heading, a one- or two-sentence answer, a muted note on which words count (and that "like"
+  isn't), then a list split by hairlines: the word in the transcript's soft orange highlight, a teal-mark bar
+  (not orange: it can't be pressed), and a fixed-width stats column "×6 · 67% · down 2, was 8" (green down,
+  red up, always in words). Shares only from 5 fillers up. Hidden when there's nothing to show.
+  `components/results/filler-breakdown.tsx`.
+
 - **2026-12-19: Personal goals.** Progress opens with a "Your goals" option row (small muted label, the goals
   in words or "None yet...", one outline button: Set goals / Edit goals) that opens a `DIALOG_CLASS` form: a
   pace range (two boxes, "to" between), most fillers a minute, most long pauses a minute, each optional with a
