@@ -29,9 +29,11 @@ type ResultsViewProps = {
   goals?: Goals; // the user's own goals (lib/goals); the tutorial has none
   createdAt?: string; // when this take was made, and the take it's compared with: for the filler breakdown
   previous?: Previous | null;
+  recordingId?: string; // turns on the transcript's player (real results only)
+  name?: string;        // the recording's name, for the downloaded transcript
 };
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
@@ -95,7 +97,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
       </section>
 
       <section data-tour="transcript">
-        <TranscriptView transcript={transcript} metrics={metrics} />
+        <TranscriptView transcript={transcript} metrics={metrics} recordingId={recordingId} name={name} createdAt={createdAt || undefined} />
       </section>
     </div>
   );

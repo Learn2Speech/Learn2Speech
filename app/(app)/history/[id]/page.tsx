@@ -109,7 +109,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
           previous && <SinceLastTime current={recording.metrics} previous={previous} />
         )}
         <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
-          createdAt={recording.created_at} previous={previousFillers} />
+          createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name} />
       </>
     );
   }

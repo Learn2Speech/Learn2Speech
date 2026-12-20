@@ -246,6 +246,16 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-19: Transcript tools.** The transcript header has Copy and "Download .txt" (outline). Under it on
+  real results: an orange Play/Pause (h-11, start/stop sounds), the time "0:12 / 1:05", and a native range
+  slider (orange handle; its own row on phones), then one muted line on how to click or use the keyboard.
+  Words are buttons that look like plain text: a faint hover wash, the focus ring, and the word being said gets
+  a teal-mark wash plus a teal underline (changed straight on the element, never announced). Search box with
+  an icon, "2 of 3 matches", up/down ghost icon buttons; matches get a faint teal-mark wash with a ring, the
+  current one stronger. Problems are plain muted lines (loading, missing file, format the browser can't play,
+  "Couldn't load" + Try again). **Rule: a long list of clickable items is ONE Tab stop with arrow keys inside
+  (roving tabindex), never 700 Tab stops.** `components/results/transcript-view.tsx`.
+
 - **2026-12-19: Filler breakdown by word.** Results get "Your filler words" right after the three numbers, a
   ruled 5/7 split: heading, a one- or two-sentence answer, a muted note on which words count (and that "like"
   isn't), then a list split by hairlines: the word in the transcript's soft orange highlight, a teal-mark bar

@@ -13,7 +13,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "media-src 'self' blob:", // blob: = playing back your own recording on the Record page
+  `media-src 'self' blob: ${supabase}`, // blob: = playing back your own recording on the Record page; Supabase = the results page player (short-lived signed links)
   `connect-src 'self' ${supabase} ${supabase.replace(/^https/, "wss")}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
