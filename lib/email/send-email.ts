@@ -6,13 +6,14 @@ export function emailConfigured() {
 }
 
 // replyTo: where Reply in the inbox goes (the Contact page sets it to the sender, so the team can just reply)
-export async function sendEmail(to: string, subject: string, text: string, replyTo?: string): Promise<boolean> {
+// headers: extra email headers (reminders add List-Unsubscribe, so mail apps show their own Unsubscribe button)
+export async function sendEmail(to: string, subject: string, text: string, replyTo?: string, headers?: Record<string, string>): Promise<boolean> {
   if (!emailConfigured()) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, text, ...(replyTo ? { reply_to: replyTo } : {}), ...(headers ? { headers } : {}) }),
     });
     if (!response.ok) {
       console.error(`Email send failed: ${response.status}`); // never log the address or the body

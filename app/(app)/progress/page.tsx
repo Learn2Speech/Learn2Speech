@@ -9,6 +9,9 @@ import { createServerSupabase } from "@/lib/supabase-server";
 import PageHeader from "@/components/page-header";
 import KindSection from "@/components/progress/kind-section";
 import GoalsRow from "@/components/goals/goals-row";
+import RemindersRow from "@/components/reminders/reminders-row";
+import { readReminders } from "@/lib/reminders/reminders";
+import { dayKey } from "@/lib/streak/streak";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { duplicateIds } from "@/lib/duplicates";
@@ -41,7 +44,14 @@ async function ProgressContent() {
   // duplicates are found among every recording, so a re-upload after a fresh start still counts as one
   const takes = toTakes(counted, (row) => Boolean(impromptuFromRow(row as Row)), duplicateIds(all));
   // personal goals (lib/goals): set here, judged on every results page
-  const goalsRow = <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />;
+  // practice reminder emails (lib/reminders), right under the goals
+  const reminders = readReminders(user?.user_metadata?.reminders);
+  const goalsRow = (
+    <>
+      <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />
+      <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user?.email ?? null} />
+    </>
+  );
 
   if (takes.length === 0) {
     return (
