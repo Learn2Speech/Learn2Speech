@@ -5,6 +5,8 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import FeedbackPanel from "@/components/results/feedback-panel";
+import PracticeDrills from "@/components/results/practice-drills";
+import { MIN_DRILL_MS, pickDrills } from "@/lib/drills/drills";
 import ImpromptuReview from "@/components/results/impromptu-review";
 import MetricsCards from "@/components/results/metrics-cards";
 import FillerBreakdown from "@/components/results/filler-breakdown";
@@ -35,6 +37,11 @@ type ResultsViewProps = {
 
 export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
+  // practice drills from this take's numbers (lib/drills); "Practice this" re-opens the script for script runs
+  const drillMode = impromptu ? "impromptu" : feedback.script ? "script" : "practice";
+  const drills = pickDrills({ metrics, words: transcript.words, durationMs: transcript.durationMs, mode: drillMode,
+    pace: topicType?.pace, speechType: feedback.topic?.speechType, sections: feedback.script?.sections });
+  const drillHref = drillMode === "impromptu" ? "/impromptu" : drillMode === "script" && recordingId ? `/record?redo=${recordingId}` : "/record";
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
     <div className="space-y-16">
@@ -95,6 +102,8 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
       <section data-tour="feedback">
         <FeedbackPanel feedback={feedback} />
       </section>
+
+      <PracticeDrills drills={drills} href={drillHref} tooShort={transcript.durationMs < MIN_DRILL_MS} />
 
       <section data-tour="transcript">
         <TranscriptView transcript={transcript} metrics={metrics} recordingId={recordingId} name={name} createdAt={createdAt || undefined} />

@@ -246,6 +246,14 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-20: Practice drills.** A ruled 5/7 section after "What to work on": "Practice drill(s)" and one
+  muted line saying it's picked from your numbers to go with the coach's tips (so it reads as an extra, not a
+  second opinion). Each drill: a semibold title ("Slow it down"), a muted line with this take's numbers and
+  the aim, the exercise in body text, then "Practice this" (orange for the first drill, outline for a second)
+  and a muted Timer "30 seconds". No drill: one plain line saying why. **Rule: code-written advice shown next
+  to Claude's must only fire on the same thresholds as the cards, and say where it came from.**
+  `components/results/practice-drills.tsx`.
+
 - **2026-12-19: Transcript tools.** The transcript header has Copy and "Download .txt" (outline). Under it on
   real results: an orange Play/Pause (h-11, start/stop sounds), the time "0:12 / 1:05", and a native range
   slider (orange handle; its own row on phones), then one muted line on how to click or use the keyboard.
