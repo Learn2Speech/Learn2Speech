@@ -136,6 +136,24 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Transcript tools (results page)
+
+Play the recording, click any word to hear it from there (the word being said lights up and stays in view),
+search the transcript (one word finds longer words; several words match in a row; Enter / Shift+Enter step
+through), and download it as a .txt file. The words are one Tab stop with arrow keys inside. The tutorial gets
+search and download but no player.
+The audio link comes from `GET /api/recordings/<id>/audio`: owner only (RLS plus a user_id check), signed for
+15 minutes, never public, never cached. The page swaps an old link while paused, fetches a new one once if
+playback fails, and resumes from the same spot. The CSP's `media-src` allows the Supabase URL for this.
+
+| Piece | File |
+|---|---|
+| Signed link for the owner | `app/api/recordings/[id]/audio/route.ts` |
+| Player: link refresh, WebM length fix, current word, seek check | `components/results/use-recording-audio.ts` |
+| Transcript with player, clickable words, search, download | `components/results/transcript-view.tsx` |
+| Word at a time, search, file type, .txt text and name | `lib/transcript-tools.ts` |
+| Tests | `tests/transcript-tools.test.ts` |
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
