@@ -136,6 +136,25 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Practice drills (results page)
+
+One or two short exercises after the coach's feedback, picked by code from the take's numbers (no AI, no
+cost, nothing saved). Four rules: pace off target, filler words, long pauses, uneven pace (pace per
+20-second stretch with long silences left out; spread = standard deviation / average, over 0.2). A rule
+only fires when the matching results card is not "good" (lib/metrics/describe.ts), so drills can't
+disagree with the numbers. Gaps share one scale (0 = just past good, 1 = worst label); biggest first, a
+second only at 0.5+ and never two pace drills. Free practice says a part of the take again (quoted from
+where the problem was thickest), script mode re-reads a part of the script, impromptu draws a new topic.
+Poems/dramatic readings skip the pause and uneven drills. Under 15 seconds: no drill.
+"Practice this" goes to /record, /record?redo=<id> for script runs (brings the script back), or /impromptu.
+
+| Piece | File |
+|---|---|
+| Rules, priorities, wording | `lib/drills/drills.ts` |
+| Section after the feedback | `components/results/practice-drills.tsx` |
+| Wired in | `components/results/results-view.tsx` |
+| Tests | `tests/drills.test.ts` |
+
 ## Transcript tools (results page)
 
 Play the recording, click any word to hear it from there (the word being said lights up and stays in view),
