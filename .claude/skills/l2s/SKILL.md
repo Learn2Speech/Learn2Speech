@@ -246,6 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-20: Practice reminders.** A "Reminders" option row right under "Your goals" on Progress (the two
+  share one hairline list): "Off. Get an email when..." or "Email on Mondays when you haven't practiced for
+  5 days. Speech on Thursday, December 24.", with an outline Bell button. The DIALOG_CLASS form opens with a
+  checkbox that has to be ticked (opt-in, showing the address); the day picker and speech date only appear
+  once it's ticked. New public page `/unsubscribe`: PageHeader and one orange "Stop reminder emails" button
+  (a button, not on load, so email link scanners can't unsubscribe people). **Rule: every email we send
+  says why it came and has a one-click unsubscribe; nothing is emailed without an explicit opt-in.**
+  `components/reminders/*`, `app/(app)/unsubscribe/page.tsx`.
+
 - **2026-12-20: Practice drills.** A ruled 5/7 section after "What to work on": "Practice drill(s)" and one
   muted line saying it's picked from your numbers to go with the coach's tips (so it reads as an extra, not a
   second opinion). Each drill: a semibold title ("Slow it down"), a muted line with this take's numbers and

@@ -136,6 +136,36 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Practice reminders (email)
+
+Opt-in emails, set in the "Reminders" row on the Progress page. Weekly: on the day picked, in the user's own
+time zone, only after 5 days with no finished practice. Speech date (optional, up to 90 days ahead): one email
+2 days before (1 if the job missed the 2-day mark); while a speech is under a week away the weekly email
+waits. Cap: nothing if an email went in the last 6 days. No AI. No table, so no migration: choices are in
+`user_metadata.reminders` (re-checked on the server), what was sent in `app_metadata.reminders_sent` (users
+can't edit it, so they can't get around the cap). Deleting the account deletes both.
+Every email has a signed one-click unsubscribe link (`/unsubscribe`, a button so link scanners can't
+unsubscribe people) plus `List-Unsubscribe` / `List-Unsubscribe-Post` headers for the mail app's own button.
+Browser push notifications are not built: they need a service worker and only work for installed web apps on
+iPhone; email first.
+
+**Needs on Vercel (main project):** `CRON_SECRET` (16+ characters; Vercel sends it to the job and it signs
+unsubscribe links, so changing it breaks links in emails already sent), `SUPABASE_SERVICE_ROLE_KEY`,
+`RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend, with its SPF/DKIM records, or
+emails land in spam). Without them the job does nothing. The job runs daily at 15:00 UTC (`vercel.json`;
+Vercel runs crons only on production deployments). At most 80 emails a run, 0.6 s apart (Resend free plan:
+100 a day).
+
+| Piece | File |
+|---|---|
+| Rules, saved shapes, email text | `lib/reminders/reminders.ts` |
+| Signed unsubscribe links (server only) | `lib/reminders/unsubscribe.ts` |
+| Daily job | `app/api/cron/reminders/route.ts`, `vercel.json` |
+| Unsubscribe (API + page) | `app/api/reminders/unsubscribe/route.ts`, `app/(app)/unsubscribe/page.tsx`, `components/reminders/unsubscribe-button.tsx` |
+| Progress page row and form | `components/reminders/reminders-row.tsx` |
+| Email headers | `lib/email/send-email.ts` |
+| Tests | `tests/reminders.test.ts` |
+
 ## Practice drills (results page)
 
 One or two short exercises after the coach's feedback, picked by code from the take's numbers (no AI, no

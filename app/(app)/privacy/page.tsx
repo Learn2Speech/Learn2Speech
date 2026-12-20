@@ -26,14 +26,14 @@ const SECTIONS: Section[] = [
       "Account: your email address and password. Your password is stored scrambled (hashed) by our login provider, Supabase; we never see it. If you sign in with Google, we receive your email address and name from Google, and use them only to create your account and log you in.",
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
       "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
-      "Practice settings saved with your account: your weekly practice goal on the History page, the personal goals you set on the Progress page (pace, filler words and long pauses), and, if you use it, the date you started your progress chart fresh. Deleting your account deletes them. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
+      "Practice settings saved with your account: your weekly practice goal on the History page, the personal goals you set on the Progress page (pace, filler words and long pauses), and, if you use it, the date you started your progress chart fresh. If you turn on practice reminders: the day you picked, your next speech date if you add one, your time zone (so emails arrive on the right day), when you turned them on, and when we last emailed you. Deleting your account deletes them. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
       "Feedback (only if you send it from the Contact page): what it's about, your message, and your account, so we can reply. Only our team can read it, and deleting your account deletes it.",
       "Small browser settings: one login cookie and a few settings saved in your browser. They're listed under Cookies and browser storage below.",
     ],
   },
   {
     heading: "How we use it",
-    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
+    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
   },
   {
     // the cookie notice links here (/privacy#cookies), so keep this list exactly in step with the code
@@ -55,7 +55,7 @@ const SECTIONS: Section[] = [
       "AssemblyAI turns your audio into text. We give it a temporary link to your recording that stops working after 10 minutes, and as soon as the transcript is done we ask AssemblyAI to delete its copy of the audio and text.",
       "Anthropic (Claude) writes your coaching feedback from your transcript and speaking stats, checks the speech topic you type (if you add one) before feedback starts, and checks messages sent from the Contact page to filter out junk. If you add a script, we compare it with your transcript on our own server and send Anthropic only the results of that comparison (short quotes of parts you skipped or added, and your pace per part), not the whole script. Anthropic handles this data under its commercial terms, which say it doesn't train its models on data sent through its API by default.",
       "Your browser's speech recognition, only while the live filler counter on the Record page is on. It starts on for Impromptu and off for free practice, and you can switch it either way. It only starts on by itself when your browser can recognize speech on your device, so nothing leaves it. If your browser would have to send your audio to its own speech service (for example Google in Chrome, Microsoft in Edge), the counter stays off until you turn it on, and the page tells you this first. Learn2Speech never receives or saves that live text.",
-      "Resend sends each message you send from the Contact page, to our team inbox with your email address so we can reply. It receives only the addresses and the email's text.",
+      "Resend sends each message you send from the Contact page, to our team inbox with your email address so we can reply, and sends practice reminder emails if you turn them on. It receives only the addresses and the email's text.",
       "Vercel hosts the website. Like any web host, it keeps short-term technical logs (for example, when a page was requested) so the site can run and errors can be fixed.",
     ],
   },
@@ -94,7 +94,7 @@ const SECTIONS: Section[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
-      <PageHeader title="Privacy Policy" description="Last updated December 19, 2026" />
+      <PageHeader title="Privacy Policy" description="Last updated December 20, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.heading} id={section.id} className="space-y-2">
