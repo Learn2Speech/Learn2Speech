@@ -119,6 +119,23 @@ trusts the saved values: `readGoals` drops anything out of range before a page u
 | Reads the goals for a result | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/goals.test.ts` |
 
+## Filler breakdown by word (results page)
+
+"Your filler words" under the three numbers: a sentence with the answer ("“Um” is 67% of your filler words. 2 fewer
+than your last take."), then a bar per word with its count, its share (only from 5 fillers up) and up/down since the
+last take (the redone take for a redo). Words you stopped saying are listed at 0. Only the words in
+`lib/metrics/fillers.ts` count; "like" and "you know" are left out on purpose, and the page says so.
+`FILLER_COUNTED_SINCE` records the day each word started counting, so a word added later is never compared with
+takes from before it ("not counted last time").
+
+| Piece | File |
+|---|---|
+| Counted words and the day each started counting | `lib/metrics/fillers.ts` |
+| Grouping, shares, change since last take, headline | `lib/metrics/filler-breakdown.ts` |
+| The section | `components/results/filler-breakdown.tsx` |
+| Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
+| Tests | `tests/filler-breakdown.test.ts` |
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable

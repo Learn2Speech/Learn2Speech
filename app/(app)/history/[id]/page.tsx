@@ -81,14 +81,20 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     // newest finished recording made before it. RLS keeps both lookups to this user's own rows.
     const redoOf = recording.feedback.redoOf;
     const { data: earlierRow } = redoOf
-      ? await supabase.from("recordings").select("id, original_name, metrics, feedback, duration_ms").eq("id", redoOf).eq("status", "done").maybeSingle()
+      ? await supabase.from("recordings").select("id, original_name, metrics, feedback, duration_ms, created_at").eq("id", redoOf).eq("status", "done").maybeSingle()
       : { data: null };
-    const earlier = earlierRow as Pick<Recording, "id" | "original_name" | "metrics" | "feedback" | "duration_ms"> | null;
-    const { data: prev } = earlier ? { data: null } : await supabase.from("recordings").select("metrics")
+    const earlier = earlierRow as Pick<Recording, "id" | "original_name" | "metrics" | "feedback" | "duration_ms" | "created_at"> | null;
+    const { data: prev } = earlier ? { data: null } : await supabase.from("recordings").select("metrics, created_at, duration_ms")
       .eq("status", "done").lt("created_at", recording.created_at)
       .neq("size_bytes", recording.size_bytes) // not the same audio uploaded twice (every number would read "same")
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const previous = (prev as Pick<Recording, "metrics"> | null)?.metrics;
+    const prevRow = prev as Pick<Recording, "metrics" | "created_at" | "duration_ms"> | null;
+    const previous = prevRow?.metrics;
+    // the take the filler breakdown compares with: the one this redoes, or else the last finished one
+    const compareWith = earlier?.metrics ? earlier : prevRow?.metrics ? prevRow : null;
+    const previousFillers = compareWith?.metrics
+      ? { fillers: compareWith.metrics.fillers, createdAt: compareWith.created_at, durationMs: compareWith.duration_ms ?? 0 }
+      : null;
     // personal goals, judged now (lib/goals): changing a goal re-judges old recordings without re-analyzing them
     const { data: { user } } = await supabase.auth.getUser();
     const goals = readGoals(user?.user_metadata?.goals);
@@ -102,7 +108,8 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         ) : (
           previous && <SinceLastTime current={recording.metrics} previous={previous} />
         )}
-        <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals} />
+        <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
+          createdAt={recording.created_at} previous={previousFillers} />
       </>
     );
   }

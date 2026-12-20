@@ -7,6 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import FeedbackPanel from "@/components/results/feedback-panel";
 import ImpromptuReview from "@/components/results/impromptu-review";
 import MetricsCards from "@/components/results/metrics-cards";
+import FillerBreakdown from "@/components/results/filler-breakdown";
+import type { Previous } from "@/lib/metrics/filler-breakdown";
 import SpeechTimeline from "@/components/results/speech-timeline";
 import TopicReview from "@/components/topic/topic-review";
 import ScriptReview from "@/components/script/script-review";
@@ -25,9 +27,11 @@ type ResultsViewProps = {
   transcript: Transcript;
   impromptu?: ImpromptuInfo | null; // set on impromptu runs: shows the topic and the topic/structure/time checks
   goals?: Goals; // the user's own goals (lib/goals); the tutorial has none
+  createdAt?: string; // when this take was made, and the take it's compared with: for the filler breakdown
+  previous?: Previous | null;
 };
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu, goals }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
@@ -58,6 +62,9 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
         <MetricsCards metrics={metrics} durationMs={transcript.durationMs}
           pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)} />
       </section>
+
+      {/* which filler words, and how that changed since the last take */}
+      <FillerBreakdown fillers={metrics.fillers} createdAt={createdAt} durationMs={transcript.durationMs} previous={previous} />
 
       {/* the teal block (the 30): the recording from start to finish */}
       <section data-tour="timeline" className="on-teal rounded-lg bg-teal p-6 sm:p-10">
