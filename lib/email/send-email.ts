@@ -5,6 +5,9 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+// Where Contact messages and the feedback recap go
+export const TEAM_INBOX = process.env.FEEDBACK_TO || "learn2speechteam@gmail.com";
+
 // replyTo: where Reply in the inbox goes (the Contact page sets it to the sender, so the team can just reply)
 // headers: extra email headers (reminders add List-Unsubscribe, so mail apps show their own Unsubscribe button)
 export async function sendEmail(to: string, subject: string, text: string, replyTo?: string, headers?: Record<string, string>): Promise<boolean> {
