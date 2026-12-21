@@ -8,6 +8,7 @@ import Hero from "@/components/home/hero";
 import LiveDemo from "@/components/home/live-demo";
 import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/home/sample-result";
 import Reveal from "@/components/reveal";
+import Welcome from "@/components/onboarding/welcome";
 import { buttonVariants } from "@/components/ui/button";
 
 // Each step comes with a small example of what it looks like, so nobody has to imagine it.
@@ -136,6 +137,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+      {/* first visit after signing up: the welcome (shows only for new accounts, once) */}
+      <Welcome />
     </main>
   );
 }

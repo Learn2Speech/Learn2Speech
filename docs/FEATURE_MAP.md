@@ -136,6 +136,24 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Onboarding (first-run welcome)
+
+A popup on the home page (where every sign-up path lands) the first time a new account arrives: three steps
+(record, get feedback, redo), then "Record your first run" (the shortest path: no file needed), "See a
+sample" (the /demo tutorial, labelled as a made-up example) or Skip. Shown once: any way of closing it counts.
+Only for accounts made from 2026-12-21 (`WELCOME_SINCE`) with no recordings, so existing users never get it.
+"Seen" is saved in `user_metadata.welcome` (follows the account) and in localStorage (`l2s-welcome-seen:<id>`,
+so later visits skip the check). History's empty state now leads with "Record your first run".
+The shared dialog (`components/ui/dialog.tsx`) now wraps Tab inside the popup: Base UI's trap let focus
+slip out of popups that open by themselves.
+
+| Piece | File |
+|---|---|
+| Who sees it | `lib/onboarding/onboarding.ts` |
+| The popup and the check | `components/onboarding/welcome.tsx` (mounted in `app/(app)/page.tsx`) |
+| First-recording prompt | `app/(app)/history/page.tsx` (empty state) |
+| Tests | `tests/onboarding.test.ts` |
+
 ## Practice reminders (email)
 
 Opt-in emails, set in the "Reminders" row on the Progress page. Weekly: on the day picked, in the user's own

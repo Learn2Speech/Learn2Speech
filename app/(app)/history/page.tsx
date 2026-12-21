@@ -42,8 +42,12 @@ async function RecordingsList() {
         return (
             <div className="border-y border-foreground py-14">
                 <p className="text-3xl font-semibold">No recordings yet</p>
-                <p className="mt-2 text-lg text-muted-foreground">Upload a practice run and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
-                <Link href="/upload" className={buttonVariants({ size: "lg", className: "mt-6 h-12 px-6" })}>Upload your first recording</Link>
+                <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">Record a practice run right here in your browser, about anything, and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
+                {/* recording in the browser is the shortest way to a first result (no file needed) */}
+                <div className="mt-6 flex flex-wrap gap-3">
+                    <Link href="/record" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}>Record your first run</Link>
+                    <Link href="/upload" className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 border-foreground/30! px-6" })}>Upload a file instead</Link>
+                </div>
             </div>
         );
     }
