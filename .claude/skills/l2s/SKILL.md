@@ -246,6 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-21: First-run welcome.** New accounts get one DIALOG_CLASS popup on the home page: "Welcome to
+  Learn2Speech", three numbered steps (teal black numbers, as in "What to work on"), a muted line saying the
+  sample is made up, then Skip (ghost, left), "See a sample" (outline) and "Record your first run" (orange,
+  first focus; on phones it's on top). It opened by itself, so closing sends focus to the page content.
+  History's empty state leads with "Record your first run" and offers Upload as the outline second.
+  Fixed for every popup: Base UI's focus trap let Tab escape popups that open by themselves, so
+  `DialogContent` now wraps Tab itself. **Rule: anything that opens a popup by itself shows once, and every
+  way of closing it counts as "seen".** `components/onboarding/welcome.tsx`, `components/ui/dialog.tsx`.
+
 - **2026-12-20: Practice reminders.** A "Reminders" option row right under "Your goals" on Progress (the two
   share one hairline list): "Off. Get an email when..." or "Email on Mondays when you haven't practiced for
   5 days. Speech on Thursday, December 24.", with an outline Bell button. The DIALOG_CLASS form opens with a

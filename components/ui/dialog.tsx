@@ -39,10 +39,24 @@ function DialogOverlay({
   )
 }
 
+// Keeps Tab inside the open popup. Base UI's own trap lets focus slip out when a popup opens by itself (not
+// from a click), e.g. the impromptu intro and the welcome, so Tab on the last control wraps to the first and
+// Shift+Tab on the first wraps to the last. Harmless where Base UI's trap already works.
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+function keepTabInside(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== "Tab") return
+  const items = [...event.currentTarget.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement)
+  if (items.length === 0) return
+  const first = items[0], last = items[items.length - 1]
+  if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+  else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+}
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onKeyDown,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
@@ -56,6 +70,7 @@ function DialogContent({
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
+        onKeyDown={(event) => { keepTabInside(event); onKeyDown?.(event) }}
         {...props}
       >
         {children}

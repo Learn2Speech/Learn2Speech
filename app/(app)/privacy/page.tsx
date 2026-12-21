@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
       "Account: your email address and password. Your password is stored scrambled (hashed) by our login provider, Supabase; we never see it. If you sign in with Google, we receive your email address and name from Google, and use them only to create your account and log you in.",
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
       "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
-      "Practice settings saved with your account: your weekly practice goal on the History page, the personal goals you set on the Progress page (pace, filler words and long pauses), and, if you use it, the date you started your progress chart fresh. If you turn on practice reminders: the day you picked, your next speech date if you add one, your time zone (so emails arrive on the right day), when you turned them on, and when we last emailed you. Deleting your account deletes them. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
+      "Practice settings saved with your account: your weekly practice goal on the History page, the personal goals you set on the Progress page (pace, filler words and long pauses), and, if you use it, the date you started your progress chart fresh. If you turn on practice reminders: the day you picked, your next speech date if you add one, your time zone (so emails arrive on the right day), when you turned them on, and when we last emailed you. Also that you've seen the welcome shown to new accounts. Deleting your account deletes them. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
       "Feedback (only if you send it from the Contact page): what it's about, your message, and your account, so we can reply. Only our team can read it, and deleting your account deletes it.",
       "Small browser settings: one login cookie and a few settings saved in your browser. They're listed under Cookies and browser storage below.",
     ],
@@ -41,7 +41,7 @@ const SECTIONS: Section[] = [
     heading: "Cookies and browser storage",
     points: [
       "Login cookie: set by our login provider, Supabase, so you stay signed in. The app can't work without it, so it can't be turned off; logging out removes it.",
-      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, and that you chose not to see the impromptu introduction again. Clearing your browser's site data removes them.",
+      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, that you chose not to see the impromptu introduction again, and that you've seen the welcome for new accounts. Clearing your browser's site data removes them.",
       "Sign-in return cookie: when you press Continue with Google, a cookie remembers for up to 10 minutes which Learn2Speech page to bring you back to, and is removed as soon as you're back.",
       "For one browser tab only: if the age check at sign-up doesn't pass, the tab remembers it until you close it.",
       "We don't use advertising, analytics or tracking cookies, and nothing follows you to other websites.",
@@ -94,7 +94,7 @@ const SECTIONS: Section[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
-      <PageHeader title="Privacy Policy" description="Last updated December 20, 2026" />
+      <PageHeader title="Privacy Policy" description="Last updated December 21, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.heading} id={section.id} className="space-y-2">
