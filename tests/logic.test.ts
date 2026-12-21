@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isOldEnough, parseBirth } from "@/lib/age-check";
 import { duplicateIds } from "@/lib/duplicates";
+import { isPlainFeedback } from "@/lib/same-audio";
 import { limitMessage } from "@/lib/limits";
 import { parseFeedback } from "@/lib/feedback/anthropic";
 import { compareScript } from "@/lib/script/compare-script";
@@ -44,6 +45,14 @@ test("duplicates: same size but a different length is a different speech", () =>
 });
 
 const reply = JSON.stringify({ summary: "Clear and calm.", strengths: ["Good pace"], improvements: [{ area: "Fillers", tip: "Pause instead of um." }] });
+
+test("same audio: only plain runs reuse results (no topic, script, impromptu or redo)", () => {
+  const plain = { summary: "s", strengths: [], improvements: [] };
+  assert.equal(isPlainFeedback(plain), true);
+  assert.equal(isPlainFeedback(null), false);
+  assert.equal(isPlainFeedback({ ...plain, redoOf: "x" }), false);
+  assert.equal(isPlainFeedback({ ...plain, topic: { topic: "t", speechType: "informative", tips: [] } } as never), false);
+});
 
 test("Claude reply: good JSON is read, extra fields are dropped", () => {
   const feedback = parseFeedback(reply.replace("}", ', "evil": "x"}'));

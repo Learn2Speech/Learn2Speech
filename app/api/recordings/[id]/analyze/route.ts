@@ -11,6 +11,7 @@ import type {TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
 import {limitMessage} from "@/lib/limits"
 import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
+import {sameAudioResults} from "@/lib/same-audio"
 export const maxDuration = 200;
 // A topic that can't be evaluated gets this status + code, so the page can show the "can't use that topic" popup.
 // The recording stays "uploaded", so the page can ask again (topic-free, or with a new topic) without re-uploading.
@@ -80,6 +81,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (typeof body.redoOf === "string" && UUID.test(body.redoOf) && body.redoOf !== id) {
         const {data: original} = await supabase.from("recordings").select("id").eq("id", body.redoOf).eq("status", "done").maybeSingle()
         if (original) redoOf = original.id
+    }
+    // The exact same audio uploaded again (a plain run, like the earlier one): give back the earlier results,
+    // free and identical, instead of a new paid analysis that would come out slightly different (lib/same-audio.ts).
+    // The status check makes it a claim, like the one below, so a parallel request can't also start an analysis.
+    if (!impromptu && !typedTopic && !script && !redoOf && (data.status === "uploaded" || data.status === "failed")) {
+        const copy = await sameAudioResults(supabase, data)
+        if (copy) {
+            const {data: saved, error: copyError} = await createAdminSupabase().from("recordings")
+                .update({...copy, status: "done", error_message: null})
+                .eq("id", id).eq("user_id", user.id).in("status", ["uploaded", "failed"]).select("id")
+            if (!copyError && saved?.length) return Response.json({ok: true, reused: true})
+        }
     }
     // From here on, changes go through the admin client: users can't edit status or results themselves
     // (the ownership checks above already ran).

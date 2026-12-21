@@ -144,7 +144,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
                         <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Already uploaded?</DialogTitle>
                         <DialogDescription className="text-base">
                             This looks like the same audio as &ldquo;{duplicate?.name}&rdquo;, uploaded {duplicate?.date}. Its feedback
-                            is already in History. Analyzing it again uses one of your daily analyses.
+                            is already in History. If it&apos;s the exact same file, uploading it again gives the same results and doesn&apos;t use one of your daily analyses.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
