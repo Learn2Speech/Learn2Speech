@@ -41,7 +41,7 @@ const SECTIONS: Section[] = [
     heading: "Cookies and browser storage",
     points: [
       "Login cookie: set by our login provider, Supabase, so you stay signed in. The app can't work without it, so it can't be turned off; logging out removes it.",
-      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, that you chose not to see the impromptu introduction again, and that you've seen the welcome for new accounts. Clearing your browser's site data removes them.",
+      "Settings saved in your browser (not cookies, and never sent to us): light or dark mode, whether button sounds are on, that you closed the cookie notice, that you chose not to see the impromptu introduction again, that you've seen the welcome for new accounts, and whether the Space shortcut on the Record page is on. While a recording is uploading, the address of the unfinished upload is also kept, so a dropped connection can carry on where it stopped; it's removed when the upload finishes. Clearing your browser's site data removes them.",
       "Sign-in return cookie: when you press Continue with Google, a cookie remembers for up to 10 minutes which Learn2Speech page to bring you back to, and is removed as soon as you're back.",
       "For one browser tab only: if the age check at sign-up doesn't pass, the tab remembers it until you close it.",
       "We don't use advertising, analytics or tracking cookies, and nothing follows you to other websites.",

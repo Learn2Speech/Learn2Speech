@@ -60,8 +60,8 @@ function shuffled<T>(items: T[]) {
 // bar heights in % of the box; fixed (not random) so the server and browser draw the same thing
 const BARS = [30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 75, 40, 90, 55, 30, 65, 85, 45, 70, 35, 60, 95, 50, 25];
 
-// stage: 0 = saving the file, 1 = analyzing it
-export default function Waiting({ stage, fileName }: { stage: 0 | 1; fileName: string }) {
+// stage: 0 = saving the file, 1 = analyzing it. progress: 0-100 while the file uploads (lib/resumable-upload.ts)
+export default function Waiting({ stage, fileName, progress = null }: { stage: 0 | 1; fileName: string; progress?: number | null }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -101,6 +101,15 @@ export default function Waiting({ stage, fileName }: { stage: 0 | 1; fileName: s
                 {i < stage && <span className="sr-only"> (done)</span>}
               </p>
               {i === stage && <p className="mt-2 text-muted-foreground">{item.text}</p>}
+              {/* how much of the file is up; silent for screen readers (they hear the stage, not every percent) */}
+              {i === 0 && stage === 0 && progress !== null && (
+                <div aria-hidden="true" className="mt-3 flex items-center gap-3">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+                    <div className="h-full rounded-full bg-(--brand) transition-[width] duration-300" style={{ width: `${progress}%` }} />
+                  </div>
+                  <span className="w-10 text-right text-sm text-muted-foreground tabular-nums">{progress}%</span>
+                </div>
+              )}
             </div>
           </li>
         ))}

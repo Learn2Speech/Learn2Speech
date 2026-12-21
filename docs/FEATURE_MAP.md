@@ -136,6 +136,30 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Quality of life (Record and uploads)
+
+- **Space to start and stop** on Record and Impromptu (also "Start speaking now" while thinking). Only when
+  focus isn't on something Space already uses (buttons, links, fields, the player, sliders, switches...), no
+  popup is open and the key isn't held. Never "Record again" (that would throw away a take). A hint under the
+  Start button says it exists, with Turn off / Turn on (saved in this browser, `l2s-space-shortcut`).
+- **Mic level**: the bars already showed the level in the mic check and while recording; now they also say
+  when nothing has been heard for 5 seconds ("We can't hear anything..."), counting only while the audio
+  engine really runs (iPhone Safari can start it paused), with the prefixed Safari AudioContext as fallback.
+  The mic is still switched off by the recorder/mic check on stop, close and leaving the page.
+- **Resumable uploads**: Supabase's TUS endpoint in 6 MB pieces with automatic retries; a failed upload says
+  how far it got, and pressing Get feedback again with the same file carries on (unfinished upload address
+  kept in localStorage by tus-js-client, only for your own folder and under 23 hours old). If the resumable
+  route refuses before any byte is sent, it falls back to the ordinary upload. The row is only made after
+  the file is stored, so nothing half-made is left. The waiting screen shows the percent.
+
+| Piece | File |
+|---|---|
+| Space rules / hook | `lib/space-shortcut.ts`, `components/record/use-space-shortcut.ts`, `components/record/practice-recorder.tsx` |
+| Quiet-mic warning | `components/record/volume-bars.tsx`, `components/record/mic-check.tsx` |
+| Resumable upload | `lib/resumable-upload.ts` (tus-js-client), used by `lib/upload-recording.ts` |
+| Upload percent | `components/upload/waiting.tsx`, `components/practice/use-get-feedback.tsx` |
+| Tests | `tests/quality-of-life.test.ts` |
+
 ## Onboarding (first-run welcome)
 
 A popup on the home page (where every sign-up path lands) the first time a new account arrives: three steps

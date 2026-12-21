@@ -64,7 +64,7 @@ export default function UploadPage() {
 
             {/* While it's saving and analyzing, the form is swapped for the waiting screen */}
             {busy && file ? (
-                <Waiting stage={working ? 1 : 0} fileName={file.name} />
+                <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
                 <form onSubmit={handleUpload} className="space-y-5">
                     <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} className="border-b pb-4" />
