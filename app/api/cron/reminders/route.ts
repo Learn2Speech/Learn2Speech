@@ -1,10 +1,9 @@
 // The daily practice-reminder job, run by Vercel Cron once a day (vercel.json). For everyone who turned
 // reminders on (lib/reminders/reminders.ts decides who gets what): at most one email a week, only to
 // confirmed addresses, with a one-click unsubscribe link and List-Unsubscribe headers.
-// Only Vercel can run it: it must send "Authorization: Bearer <CRON_SECRET>", and CRON_SECRET must be set
-// (16+ characters). Without the service key or email set up it does nothing.
-import { timingSafeEqual } from "node:crypto";
+// Only Vercel can run it (lib/cron-auth.ts). Without the service key or email set up it does nothing.
 import { createAdminSupabase } from "@/lib/supabase-admin";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { emailConfigured, sendEmail, siteUrl } from "@/lib/email/send-email";
 import { MIN_PRACTICE_MS } from "@/lib/streak/streak";
 import { decide, readReminders, readSent, reminderEmail } from "@/lib/reminders/reminders";
@@ -17,16 +16,8 @@ const MAX_PER_RUN = 80;
 const GAP_MS = 600;
 const LOOKBACK_DAYS = 8; // recent practice only matters up to the quiet period
 
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || secret.length < 16) return false;
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 export async function GET(request: Request) {
-  if (!authorized(request)) return Response.json({ error: "Not allowed." }, { status: 401 });
+  if (!cronAuthorized(request)) return Response.json({ error: "Not allowed." }, { status: 401 });
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !emailConfigured()) return Response.json({ error: "Not set up." }, { status: 503 });
   const admin = createAdminSupabase();
   const now = new Date();
