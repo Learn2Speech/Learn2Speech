@@ -50,6 +50,8 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     const [held, setHeld] = useState<{file: File; id: string} | null>(null);
     const heldId = held && held.file === file ? held.id : null;
     const [name, setName] = useState("");
+    // how much of the file is uploaded, 0-100 (shown on the waiting screen); null when not uploading
+    const [progress, setProgress] = useState<number | null>(null);
     // an earlier recording with the same file size, waiting for "Upload anyway" or "Cancel"
     const [duplicate, setDuplicate] = useState<{name: string; date: string; topic: string | null} | null>(null);
 
@@ -87,12 +89,15 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
                         return;
                     }
                 }
-                id = await uploadRecording(supabase, file, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, name);
+                setProgress(0);
+                id = await uploadRecording(supabase, file, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, name,
+                    (fraction) => setProgress(Math.floor(fraction * 100)));
             }
             // stays "busy" (the waiting screen) while the results page opens
             router.push(`/history/${id}`);
         } catch (err) {
             setBusy(false);
+            setProgress(null);
             // saved but not analyzed: keep it, so the next press analyzes this one instead of uploading again
             if (err instanceof AnalyzeFailedError) setHeld({file, id: err.recordingId});
             if (err instanceof TopicRejectedError) {
@@ -160,5 +165,5 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
         </div>
     );
 
-    return {topic, decided, ask, removeTopic, getFeedback, dialogs, nameField};
+    return {topic, decided, ask, removeTopic, getFeedback, dialogs, nameField, progress};
 }

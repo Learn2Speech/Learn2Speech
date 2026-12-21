@@ -15,6 +15,7 @@ import {playSound} from "@/components/ui-sounds";
 export default function MicCheck({open, onClose}: {open: boolean; onClose: () => void}) {
     const [stream, setStream] = useState<MediaStream | null>(null);
     const [heard, setHeard] = useState(false);
+    const [quiet, setQuiet] = useState(false); // nothing heard for a few seconds
     const [error, setError] = useState("");
     // true once the popup is closed, so a mic allowed after closing gets switched straight off
     const closedRef = useRef(false);
@@ -45,6 +46,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
         if (!open) return;
         setStream(null);
         setHeard(false);
+        setQuiet(false);
         setError("");
         onClose();
     }
@@ -61,7 +63,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
                 </DialogHeader>
                 {stream && (
                     <div className="flex items-center gap-4">
-                        <VolumeBars stream={stream} onHeard={onHeard} />
+                        <VolumeBars stream={stream} onHeard={onHeard} onQuiet={setQuiet} />
                         <p aria-live="polite">
                             {heard ? (
                                 // same success green as AuthMessage
@@ -69,7 +71,9 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
                                     <CircleCheck className="pop-in size-6" /> You&apos;re good to go!
                                 </span>
                             ) : (
-                                <span className="text-muted-foreground">Listening...</span>
+                                <span className="text-muted-foreground">
+                                    {quiet ? "Still nothing. Check that your microphone is on and not muted, and that the right one is picked in your device's sound settings." : "Listening..."}
+                                </span>
                             )}
                         </p>
                     </div>

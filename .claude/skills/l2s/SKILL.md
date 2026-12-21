@@ -246,6 +246,14 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-21: Space shortcut, quiet-mic warning, upload percent.** Under Start on Record/Impromptu a muted
+  line "Tip: press [Space] to start and stop recording. Turn off" (a small bordered `kbd`, the toggle an
+  underlined ink text button); next to Stop, "or press [Space]". A red alert line under the bars when the mic
+  has been silent for 5 seconds; the mic check says "Still nothing..." in its status line. The waiting
+  screen's first stage shows a thin teal progress bar and the percent (silent for screen readers).
+  **Rule: a keyboard shortcut only acts when focus isn't on a control that already uses that key, says it
+  exists where it's used, and can be turned off.** `components/record/*`, `components/upload/waiting.tsx`.
+
 - **2026-12-21: First-run welcome.** New accounts get one DIALOG_CLASS popup on the home page: "Welcome to
   Learn2Speech", three numbered steps (teal black numbers, as in "What to work on"), a muted line saying the
   sample is made up, then Skip (ghost, left), "See a sample" (outline) and "Record your first run" (orange,

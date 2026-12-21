@@ -35,6 +35,8 @@ import RedoBanner from "@/components/redo/redo-banner";
 import {useRedo} from "@/components/redo/use-redo";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
 import VolumeBars from "@/components/record/volume-bars";
+import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
+import {playSound} from "@/components/ui-sounds";
 import MicCheck from "@/components/record/mic-check";
 import {MIC_BLOCKED, MicPermissionNote, useMicPermission} from "@/components/record/mic-permission";
 import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
@@ -241,6 +243,20 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         clearTake();
     }
 
+    // Space starts and stops recording (components/record/use-space-shortcut.ts). Never "Record again": that
+    // would throw away a finished take, so it does nothing once there is one.
+    const space = useSpaceShortcut(() => {
+        if (busy) return false;
+        if (phase === "recording") { stopRecording(); playSound("stop"); return true; }
+        if (phase === "thinking") { beginRecording(take?.targetSeconds ?? null); playSound("start"); return true; }
+        if (file || (mode === "impromptu" && !topic)) return false;
+        void start();
+        playSound("start");
+        return true;
+    });
+    // the mic seems silent while recording (components/record/volume-bars.tsx)
+    const [quiet, setQuiet] = useState(false);
+
     const working = message.startsWith("Analyzing");
     const elapsed = Math.max(0, Math.floor((now - phaseStart) / 1000));
     const thinking = phase === "thinking";
@@ -300,7 +316,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             </div>
             {/* While it's saving and analyzing, the recorder is swapped for the same waiting screen as Upload */}
             {busy && file ? (
-                <Waiting stage={working ? 1 : 0} fileName={file.name} />
+                <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
                 <div className="flex flex-col items-start gap-5 border-t border-foreground pt-6">
                     {redoFlow.redo && <RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} />}
@@ -351,14 +367,23 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                         )}
                                     </div>
                                     <MicPermissionNote state={micPermission} />
+                                    {!file && <SpaceHint enabled={space.enabled} onChange={space.setEnabled} />}
                                 </div>
                             ) : (
-                                <Button variant="destructive" onClick={stopRecording} data-sound="stop" className="h-12 px-6 text-base">
-                                    <Square /> Stop recording
-                                </Button>
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                    <Button variant="destructive" onClick={stopRecording} data-sound="stop" className="h-12 px-6 text-base">
+                                        <Square /> Stop recording
+                                    </Button>
+                                    {space.enabled && <p className="text-sm text-muted-foreground">or press <Kbd>Space</Kbd></p>}
+                                </div>
                             )}
                             {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}
-                            {recording && stream && <VolumeBars stream={stream} />}
+                            {recording && stream && <VolumeBars stream={stream} onQuiet={setQuiet} />}
+                            {recording && quiet && (
+                                <p role="alert" className="max-w-[50ch] font-medium text-destructive">
+                                    We can&apos;t hear anything. Check that your microphone is on and not muted, then record again.
+                                </p>
+                            )}
                             {(recording || (file && !active)) && <LiveFillerCounter live={live} recording={recording} />}
                             {previewUrl && <audio controls src={previewUrl} className="w-full" />}
                             {file && !active && <div className="w-full">{topicFlow.nameField}</div>}
@@ -379,6 +404,23 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                 </div>
             )}
         </main>
+    );
+}
+
+function Kbd({children}: {children: React.ReactNode}) {
+    return <kbd className="rounded border border-foreground/30 bg-secondary px-1.5 py-0.5 font-sans text-xs font-medium text-foreground">{children}</kbd>;
+}
+
+// Says the Space shortcut exists, right where people start recording, with a way to turn it off (or on).
+function SpaceHint({enabled, onChange}: {enabled: boolean; onChange: (on: boolean) => void}) {
+    return (
+        <p className="text-sm text-muted-foreground">
+            {enabled ? <>Tip: press <Kbd>Space</Kbd> to start and stop recording. </> : <>The Space shortcut is off. </>}
+            <button type="button" onClick={() => onChange(!enabled)}
+                className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                {enabled ? "Turn off" : "Turn on"}
+            </button>
+        </p>
     );
 }
 

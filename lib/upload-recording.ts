@@ -1,6 +1,7 @@
 import type {SupabaseClient} from "@supabase/supabase-js";
 import validateAudio from "@/lib/validate-audio";
 import buildAudioPath from "@/lib/build-audio-path";
+import {uploadResumable} from "@/lib/resumable-upload";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
 
 // Thrown when the server can't evaluate the typed topic (keysmash, gibberish...). The recording is already
@@ -52,22 +53,19 @@ export async function analyzeRecording(id: string, extras: AnalyzeExtras = {}): 
     }
 }
 
-// Shared by the Upload page and the Record page: checks the file, saves it to private storage,
+// Shared by the Upload page and the Record page: checks the file, saves it to private storage (resumably:
+// lib/resumable-upload.ts, which reports progress through onProgress),
 // adds its row, then asks the server to analyze it. Returns the new recording's id, or throws
 // an Error whose message is safe to show to the user.
 // An impromptu run (Record page) also saves its topic and target length (columns from migration 0008).
 // The extras (typed topic, script, redo) aren't saved on the row; they go to the analyze route, which checks them.
-export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, name?: string): Promise<string> {
+export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, name?: string, onProgress?: (fraction: number) => void): Promise<string> {
     const problem = validateAudio(file);
     if (problem) throw new Error(problem);
     const {data} = await supabase.auth.getUser();
     if (!data.user) throw new Error("Please log in before attempting an upload!");
-    const address = buildAudioPath(data.user.id, file.name);
-    const {error: uploadError} = await supabase.storage.from("recordings").upload(address, file);
-    if (uploadError) {
-        console.error("Upload failed", uploadError.message);
-        throw new Error("Upload failed. Please try again.");
-    }
+    // may come back with an earlier attempt's address, when it continued that unfinished upload
+    const address = await uploadResumable(supabase, file, buildAudioPath(data.user.id, file.name), data.user.id, onProgress);
     // .select("id").single() sends back the row we just made, because the analyze route's address needs its id
     const {data: newRecording, error: insertError} = await supabase.from("recordings").insert({
         user_id: data.user.id,
