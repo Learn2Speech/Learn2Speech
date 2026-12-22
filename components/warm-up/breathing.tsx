@@ -11,6 +11,8 @@ import { BREATH, BREATH_TOTAL_MS, breathAt } from "@/lib/warm-up/warm-up";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 const subscribe = (cb: () => void) => { const m = window.matchMedia(reducedQuery); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
+// where the circle sits: under the words on small screens, filling the right half of the panel on wide ones
+export const CIRCLE = "relative flex size-48 shrink-0 items-center justify-center sm:size-64 lg:absolute lg:top-1/2 lg:right-0 lg:-translate-y-1/2 xl:size-92";
 const SMALL = 0.7; // still wide enough for the words inside it
 
 export default function Breathing({ onDone }: { onDone: () => void }) {
@@ -53,13 +55,13 @@ export default function Breathing({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
-      <div className="relative flex size-48 shrink-0 items-center justify-center sm:size-64" aria-hidden="true">
+      <div className={CIRCLE} aria-hidden="true">
         <div className="absolute inset-0 rounded-full bg-background" />
         <div className="absolute inset-0 rounded-full bg-teal"
           style={reduced ? { transform: "scale(0.9)" } : { transform: `scale(${scale})`, transition: running ? "transform 50ms linear" : undefined }} />
         <div className="on-teal relative text-center text-teal-foreground">
-          <p className="text-lg font-semibold sm:text-xl">{word}</p>
-          {started && !finished && <p className="mt-1 text-5xl font-bold tabular-nums">{state.secondsLeft}</p>}
+          <p className="text-lg font-semibold sm:text-xl xl:text-3xl">{word}</p>
+          {started && !finished && <p className="mt-1 text-5xl font-bold tabular-nums xl:text-7xl">{state.secondsLeft}</p>}
         </div>
       </div>
       <div className="space-y-4">

@@ -92,10 +92,14 @@ export default function Home() {
         <h2 className="text-4xl font-bold sm:text-5xl">How it works</h2>
         {/* a real sequence, so numbered. The last step, the one you came for, gets the most room. */}
         <Reveal className="mt-10">
-          <ol className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-10">
+          <ol className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-x-10 lg:gap-y-0">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="flex flex-col">
-                <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-teal text-xl font-bold text-teal-foreground">{i + 1}</span>
+              <li key={step.title} className="lg:row-span-4 lg:grid lg:grid-rows-subgrid">
+                {/* the line runs on to the next number; subgrid keeps the three examples level */}
+                <div aria-hidden="true" className="flex items-center gap-4">
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-teal text-2xl font-bold text-teal-foreground">{i + 1}</span>
+                  {i < STEPS.length - 1 && <span className="h-1 flex-1 rounded-full bg-teal-mark/40 max-lg:hidden lg:-mr-6" />}
+                </div>
                 <h3 className="mt-5 text-2xl font-semibold">{step.title}</h3>
                 <p className="mt-2 text-muted-foreground">{step.text}</p>
                 <figure className="pt-6">
@@ -108,24 +112,27 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* questions as a chat: you ask (teal), the answer comes back when you press it (pale).
-          <details> is the browser's built-in open/close, so it needs no script */}
-      <section className="mx-auto max-w-3xl px-6 pb-20 sm:pb-28">
-        <h2 className="text-4xl font-bold sm:text-5xl">Questions</h2>
-        <div className="mt-8 space-y-3">
-          {FAQ.map((item) => (
-            <details key={item.q} className="group">
-              <summary data-sound="pop" className="bubble from-you ml-auto flex w-fit max-w-[92%] cursor-pointer list-none items-center gap-4 bg-teal px-6 py-4 text-lg font-medium text-teal-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-3 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
+      {/* questions as a chat. The open one is the one you asked: it turns teal and gets its tail, with the answer under it.
+          <details name> is the browser's own "one open at a time", so it needs no script */}
+      <section className="mx-auto grid max-w-7xl gap-8 px-6 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <h2 className="text-4xl font-bold sm:text-5xl">Questions</h2>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Something else? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Ask us</Link>.
+          </p>
+        </div>
+        <div className="space-y-3">
+          {FAQ.map((item, i) => (
+            <details key={item.q} name="questions" open={i === 0} className="group">
+              <summary data-sound="pop" className="bubble from-you mb-0! flex cursor-pointer list-none items-center justify-between gap-4 bg-accent px-6 py-5 text-lg font-medium outline-none transition-colors duration-200 group-open:mb-5! group-open:bg-teal group-open:text-teal-foreground after:hidden! group-open:after:block! hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-3 focus-visible:ring-offset-background sm:text-xl [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <Plus aria-hidden="true" className="size-5 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45" />
               </summary>
-              <p className="bubble from-coach say w-fit max-w-[92%] bg-accent px-6 py-5 text-lg">{item.a}</p>
+              {/* flow-root keeps the bubble's bottom margin inside, so the opening animation doesn't cut off its tail */}
+              <div className="flow-root"><p className="bubble from-coach say w-fit max-w-[92%] bg-accent px-6 py-5 text-lg">{item.a}</p></div>
             </details>
           ))}
         </div>
-        <p className="mt-8 text-lg text-muted-foreground">
-          Something else? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Ask us</Link>.
-        </p>
       </section>
 
       <section className="mx-auto max-w-7xl px-6 pb-16 sm:pb-24">

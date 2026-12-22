@@ -5,13 +5,14 @@ import { AudioWaveform, GraduationCap, Heart, History, Info, MessageCircle, Mic,
 
 export type NavItem = { title: string; href: string; Icon: LucideIcon; hint: string; isNew?: boolean };
 
+// what you do first, so it is always listed first
+export const WARM_UP: NavItem = { title: "Warm up", href: "/warm-up", Icon: AudioWaveform, hint: "Three minutes before you speak" };
 export const OWN_SPEECH: NavItem[] = [
   { title: "Record", href: "/record", Icon: Mic, hint: "Say it here, in your browser" },
   { title: "Upload", href: "/upload", Icon: Upload, hint: "Already recorded? Send the file" },
 ];
 export const OTHER_WAYS: NavItem[] = [
   { title: "Impromptu", href: "/impromptu", Icon: Shuffle, hint: "Speak on a surprise topic", isNew: true },
-  { title: "Warm up", href: "/warm-up", Icon: AudioWaveform, hint: "Three minutes before you speak" },
 ];
 export const YOURS: NavItem[] = [
   { title: "History", href: "/history", Icon: History, hint: "Every recording and its feedback" },

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/app/auth-button";
 import Logo, { LogoMark } from "@/components/brand/logo";
-import { HELP, OTHER_WAYS, OWN_SPEECH, YOURS, type NavItem } from "@/components/nav-links";
+import { HELP, OTHER_WAYS, OWN_SPEECH, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
 import ThemeToggle from "@/components/theme-toggle";
 import { SoundToggle } from "@/components/ui-sounds";
 import { ChevronDown } from "lucide-react";
@@ -55,8 +55,9 @@ function NavLinks({ activePath }: { activePath: string | null }) {
   const row = (item: NavItem) => <MenuRow key={item.href} item={item} active={isActive(item.href)} />;
   return (
     <nav aria-label="Main" className="flex items-center sm:mr-auto sm:gap-1">
-      <Menu label="Practice" active={[...OWN_SPEECH, ...OTHER_WAYS].some((p) => isActive(p.href))}>
-        <div className="mb-1 rounded-[1.25rem] bg-pair p-1">
+      <Menu label="Practice" active={[WARM_UP, ...OWN_SPEECH, ...OTHER_WAYS].some((p) => isActive(p.href))}>
+        {row(WARM_UP)}
+        <div className="my-1 rounded-[1.25rem] bg-pair p-1">
           <p className="px-3 pt-1.5 text-sm font-medium">Your own speech</p>
           {OWN_SPEECH.map((item) => <MenuRow key={item.href} item={item} active={isActive(item.href)} className="focus:bg-background [&_.text-muted-foreground]:text-foreground/80" />)}
         </div>

@@ -1,9 +1,9 @@
 "use client"; // needs usePathname to mark the page you're on
-// The side menu on the practice pages, History and Progress (wide screens only). Record and Upload share one orange bubble: they are two
+// The side menu on the practice pages, History and Progress (wide screens only). Warm up comes first. Record and Upload share one orange bubble: they are two
 // ways to do the same thing. Help sits at the bottom, in the same order as the top bar's Help menu.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HELP, OTHER_WAYS, OWN_SPEECH, YOURS, type NavItem } from "@/components/nav-links";
+import { HELP, OTHER_WAYS, OWN_SPEECH, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
 import { useSlidingPill } from "@/components/motion";
 import { NewTag } from "@/components/site-nav";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ export default function WorkspaceMenu() {
   };
   return (
     <nav ref={ref} aria-label="Workspace" className="sticky top-16 py-6">
+      <ul className="mb-3 px-2">{row(WARM_UP)}</ul>
       <div className="bubble from-coach bg-pair p-2">
         <p className="px-4 pt-1.5 pb-1 text-sm font-medium">Your own speech</p>
         <ul className="space-y-0.5">{OWN_SPEECH.map(row)}</ul>
