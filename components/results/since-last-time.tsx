@@ -20,7 +20,7 @@ export default function SinceLastTime({ current, previous }: { current: SpeechMe
           const arrow = now > before ? "↑" : now < before ? "↓" : "=";
           // green when it moved the good way, red when it moved the bad way, gray otherwise
           const better = row.lowerIsBetter === null || now === before ? null : (now < before) === row.lowerIsBetter;
-          const color = better === null ? "text-muted-foreground" : better ? "text-green-700 dark:text-green-500" : "text-destructive";
+          const color = better === null ? "text-muted-foreground" : better ? "text-green-800 dark:text-green-500" : "text-destructive";
           return (
             <li key={row.label}>
               <span className="text-muted-foreground">{row.label}: </span>

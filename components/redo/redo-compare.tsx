@@ -82,7 +82,7 @@ function direction(row: Row, pace: PaceRange): number {
 }
 
 const CHANGE = {
-  1: { text: "Better", className: "text-green-700 dark:text-green-400" },
+  1: { text: "Better", className: "text-green-800 dark:text-green-400" },
   [-1]: { text: "Worse", className: "text-destructive" },
   0: { text: "Same", className: "text-muted-foreground" },
 } as const;

@@ -11,7 +11,7 @@ import {
 } from "@/lib/progress/progress";
 
 const VERDICT: Record<Direction, { text: string; className: string }> = {
-  better: { text: "Better", className: "text-green-700 dark:text-green-400" },
+  better: { text: "Better", className: "text-green-800 dark:text-green-400" },
   worse: { text: "Worse", className: "text-destructive" },
   same: { text: "About the same", className: "text-muted-foreground" },
 };
@@ -33,7 +33,7 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
   const first = takes[0], last = takes[takes.length - 1];
 
   return (
-    <section aria-labelledby={id} className="mb-16 border-t border-foreground pt-6">
+    <section aria-labelledby={id} className="mb-8 rounded-[1.75rem] bg-accent p-6 sm:p-9">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id={id} className="text-2xl font-semibold">{KIND_TITLES[kind]}</h2>
         <p className="text-sm text-muted-foreground tabular-nums">
@@ -41,7 +41,7 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
         </p>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-12">
         <div className="max-w-[60ch] space-y-2">
           {t ? (
             summarySentences(t, kind).map((line, i) => (
@@ -66,8 +66,8 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
 
 function BestTake({ take, kind }: { take: Take | null; kind: TakeKind }) {
   return (
-    <div className="rounded-lg border p-5 sm:p-6">
-      <p className="flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground uppercase">
+    <div className="self-start rounded-[1.25rem] bg-background p-5 sm:p-6">
+      <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
         <Award className="size-4 text-(--brand)" aria-hidden="true" /> Best take
       </p>
       {take ? (
@@ -117,20 +117,20 @@ function Trends({ takes, changes, recent }: { takes: Take[]; changes: MetricChan
   ];
   const firstDate = shortDate(takes[0].createdAt), lastDate = shortDate(takes[takes.length - 1].createdAt);
   return (
-    <div className="mt-8 grid divide-y border-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <div className="mt-10 grid gap-8 sm:grid-cols-3">
       {columns.map((c) => {
         const verdict = VERDICT[c.change.direction];
         return (
-          <div key={c.label} className="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+          <div key={c.label} className="flex flex-col">
             <p className="text-sm font-medium text-muted-foreground">{c.label}, recent takes</p>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
-              <span className="text-5xl leading-none font-black tracking-[-0.04em] text-(--brand) tabular-nums">{c.latest}</span>
+              <span className="text-5xl leading-none font-bold tracking-[-0.04em] text-(--brand) tabular-nums">{c.latest}</span>
               <span className="text-sm tabular-nums">
                 <span className={cn("font-semibold", verdict.className)}>{verdict.text}</span>
                 <span className="text-muted-foreground">, {c.detail}</span>
               </span>
             </p>
-            <div className="mt-4"><Bars values={c.values} band={c.band} /></div>
+            <div className="mt-auto pt-4"><Bars values={c.values} band={c.band} /></div>
             <p className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{firstDate}</span><span>{lastDate}</span></p>
             <p className="mt-2 text-sm text-muted-foreground">{c.hint}</p>
           </div>

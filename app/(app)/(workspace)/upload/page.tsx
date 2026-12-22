@@ -15,6 +15,7 @@ import TopicBar from "@/components/topic/topic-bar";
 import ScriptBar from "@/components/script/script-bar";
 import {useScript} from "@/components/script/use-script";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
+import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {playSound} from "@/components/ui-sounds";
 import {Button} from "@/components/ui/button";
 
@@ -29,6 +30,7 @@ export default function UploadPage() {
         setPreviewUrl(next ? URL.createObjectURL(next) : "");
     }
     const [busy, setBusy] = useState(false)
+    const usage = useUsage(); // runs left today (components/usage)
     // the topic, its popups, and the upload + analyze step (opens the results page when it's done)
     const scriptFlow = useScript();
     const topicFlow = useGetFeedback({file, script: scriptFlow.script, askOnStart: true, setBusy, setMessage});
@@ -62,6 +64,7 @@ export default function UploadPage() {
                 // the file picker fills the middle; settings and help sit in a column beside it
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
                 <form onSubmit={handleUpload} className="min-w-0 space-y-5">
+                    {usage?.blocked && <LimitReached usage={usage} />}
                     {/* the whole dashed box is the label, so clicking anywhere in it opens the file picker */}
                     <label htmlFor="audio"
                         className={`${file ? "min-h-48" : "min-h-64 sm:min-h-96"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
@@ -106,6 +109,7 @@ export default function UploadPage() {
                     </Button>
                 </form>
                 <section aria-label="Settings" className="flex flex-col divide-y [&>*]:py-4 [&>*:first-child]:pt-0">
+                    {usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
                     <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} />
                     <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} />
                     <div className="space-y-2 text-sm text-muted-foreground">

@@ -42,6 +42,7 @@ import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
 import TopicReel from "@/components/impromptu/topic-reel";
 import {formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, randomTopic, type ImpromptuInfo, type SpeechLength} from "@/lib/impromptu/topics";
 import {holdSounds, playSound} from "@/components/ui-sounds";
+import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {cn} from "@/lib/utils";
 import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
 
@@ -83,6 +84,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [previewUrl, setPreviewUrl] = useState("");
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
+    const usage = useUsage(); // runs left today (components/usage)
     const recorderRef = useRef<MediaRecorder | null>(null);
     // the live microphone, kept while recording so the volume bars can listen to it
     const [stream, setStream] = useState<MediaStream | null>(null);
@@ -333,6 +335,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                 // the stage in the middle (topic, clock, one button), and the settings in a column beside it
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
                     <div className="flex min-w-0 flex-col items-center justify-center gap-5 text-center sm:gap-6">
+                        {usage?.blocked && !active && <LimitReached usage={usage} />}
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
                         {impromptuMode && (
                             <ImpromptuSetup topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} length={length} thinkFirst={thinkFirst} locked={active}
@@ -420,6 +423,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                     </div>
                     {(!impromptuMode || topic) && (
                         <section aria-label="Settings" className="flex flex-col divide-y [&>*]:py-4 [&>*:first-child]:pt-0">
+                            {phase === "idle" && usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
                             {!impromptuMode && <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} locked={active} />}
                             {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} />}
                             {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}

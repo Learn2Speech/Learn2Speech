@@ -78,7 +78,7 @@ export default function ContactForm() {
       {sent ? (
         // role="status": screen readers announce the thank-you. rise-in: it slides up as the form goes (off with reduced motion)
         <div ref={thanksRef} tabIndex={-1} role="status" className="rise-in rounded-[1.75rem] border border-green-600/30 bg-green-600/10 p-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" style={{ animationDelay: "0ms" }}>
-          <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-700 dark:text-green-400" />
+          <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-800 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">Thanks for the feedback!</p>
           <p className="mt-2 text-lg text-muted-foreground">It&apos;s been sent to our team. If it needs an answer, we&apos;ll reply to the email on your account.</p>
           <Button variant="outline" onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>

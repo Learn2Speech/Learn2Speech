@@ -45,7 +45,7 @@ export function AuthMessage({ kind, children }: { kind: "error" | "success"; chi
   const colors =
     kind === "error"
       ? "border-destructive/30 bg-destructive/10 text-destructive"
-      : "border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400";
+      : "border-green-600/30 bg-green-600/10 text-green-800 dark:text-green-400";
   // role="alert" makes screen readers announce the message as soon as it appears
   return (
     // errors shake once as they appear (the "shake" rule in globals.css) so a wrong password can't be missed

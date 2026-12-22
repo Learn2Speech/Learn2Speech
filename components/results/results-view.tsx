@@ -49,7 +49,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
     <div className="space-y-12">
       {/* say the answer first: an impromptu run that didn't answer its topic is told so before any numbers */}
       {offTopic && impromptu && (
-        <section aria-labelledby="off-topic" className="-mb-6 rounded-lg bg-destructive/10 p-6 sm:p-8">
+        <section aria-labelledby="off-topic" className="-mb-6 rounded-[1.75rem] bg-destructive/10 p-6 sm:p-8">
           <h2 id="off-topic" className="text-xl font-semibold">You didn&apos;t answer the topic.</h2>
           <p className="mt-2 max-w-[65ch]">
             Your topic was <span className="font-semibold">&ldquo;{impromptu.topic}&rdquo;</span>. {offTopic.comment}

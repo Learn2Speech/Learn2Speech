@@ -28,17 +28,17 @@ export default function TopicReview({ review }: { review: Review }) {
         )}
         <h3 className="text-2xl font-semibold">Tips for your topic</h3>
         {review.tips.length > 0 ? (
-          <ol className="mt-2 divide-y">
+          <ol className="mt-2 space-y-5">
             {review.tips.map((tip, i) => (
               <li key={i} className="grid grid-cols-[auto_1fr] gap-x-5 py-4">
-                <span aria-hidden="true" className="text-3xl leading-[0.9] font-black text-(--brand) tabular-nums">{i + 1}</span>
+                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground tabular-nums dark:bg-teal-mark dark:text-background">{i + 1}</span>
                 <p className="text-lg">{tip}</p>
               </li>
             ))}
           </ol>
         ) : (
           // the feedback came back without the topic section (rare): the pace target above still applies
-          <p className="mt-4 border-y py-5 text-muted-foreground">Topic tips weren&apos;t available for this run.</p>
+          <p className="mt-4 rounded-[1.75rem] bg-accent p-5 text-muted-foreground">Topic tips weren&apos;t available for this run.</p>
         )}
       </div>
     </div>

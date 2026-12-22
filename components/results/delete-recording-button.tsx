@@ -69,7 +69,7 @@ export default function DeleteRecordingButton({ id, filePath, videoPaths = [], c
           </DialogHeader>
           {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" className="h-12 border-foreground/30! px-6 text-base" onClick={() => setOpen(false)} disabled={deleting}>Cancel</Button>
+            <Button variant="outline" className="h-12 px-6 text-base" onClick={() => setOpen(false)} disabled={deleting}>Cancel</Button>
             <Button variant="destructive" className="h-12 px-6 text-base" onClick={deleteRecording} disabled={deleting}>
               {deleting ? "Deleting..." : "Yes, delete it"}
             </Button>

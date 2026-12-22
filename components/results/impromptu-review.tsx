@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const RATING_LABEL: Record<ImpromptuRating, string> = { strong: "Strong", okay: "Okay", weak: "Needs work" };
 const RATING_COLOR: Record<ImpromptuRating, string> = {
-  strong: "border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400",
+  strong: "border-green-600/30 bg-green-600/10 text-green-800 dark:text-green-400",
   okay: "border-brand/30 bg-accent text-accent-foreground",
   weak: "border-destructive/30 bg-destructive/10 text-destructive",
 };
@@ -25,7 +25,7 @@ export function Rating({ rating }: { rating: ImpromptuRating }) {
 function Part({ label, ok }: { label: string; ok: boolean }) {
   return (
     <li className="flex items-center gap-1.5 text-sm">
-      {ok ? <Check className="size-4 text-green-700 dark:text-green-400" aria-hidden="true" /> : <X className="size-4 text-destructive" aria-hidden="true" />}
+      {ok ? <Check className="size-4 text-green-800 dark:text-green-400" aria-hidden="true" /> : <X className="size-4 text-destructive" aria-hidden="true" />}
       <span>{label}</span>
       <span className="sr-only">{ok ? "(present)" : "(missing)"}</span>
     </li>
@@ -61,7 +61,7 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
         <h2 className="mt-1 text-2xl leading-[1.25] font-semibold sm:text-3xl">{topic}</h2>
       </div>
       {review ? (
-        <ul className="divide-y">
+        <ul className="space-y-5">
           <Row title="Stayed on topic" check={review.onTopic} />
           <Row title="Structure" check={review.structure}>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
@@ -74,7 +74,7 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
         </ul>
       ) : (
         // the feedback came back without the impromptu section (rare): still show the timing we know
-        <p className="border-y py-5 text-muted-foreground">
+        <p className="rounded-[1.75rem] bg-accent p-5 text-muted-foreground">
           You spoke for {formatClock(durationMs / 1000)} of {formatClock(targetSeconds)}. The topic and structure check wasn&apos;t available for this run.
         </p>
       )}

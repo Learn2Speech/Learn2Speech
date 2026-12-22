@@ -1,13 +1,14 @@
 "use client"; // draws the card on a canvas in the browser
 // "Share card": a picture of this take's headline numbers (lib/share-card/card.ts decides what's on it) to
 // download or share. Made entirely in the browser: nothing is uploaded and there's no public link to the
-// card or the recording. Square for feeds, Story for stories; light or dark; the app's Archivo font and
+// card or the recording. Square for feeds, Story for stories; light or dark; the app's font (Lexend) and
 // colours are drawn into the picture itself. The name and topic are only added if their boxes are ticked.
 // Share uses the phone's or browser's share sheet (Web Share API) where it can send files; otherwise only
 // Download is offered.
 import { useEffect, useMemo, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Segments from "@/components/ui/segments";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DIALOG_CLASS } from "@/components/topic/topic-dialog";
 import type { SpeechMetrics } from "@/lib/metrics/types";
@@ -29,7 +30,7 @@ export default function ShareCardButton(props: Props) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)} className="border-foreground/30!">
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <Share2 /> Share card
       </Button>
       {open && <ShareCardDialog {...props} onClose={() => setOpen(false)} />}
@@ -55,7 +56,7 @@ function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, top
     (async () => {
       const canvas = canvasEl;
       if (!canvas) return;
-      const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "sans-serif";
+      const family = getComputedStyle(document.documentElement).getPropertyValue("--font-lexend").trim() || "sans-serif";
       await Promise.all([document.fonts.load(`900 100px ${family}`), document.fonts.load(`600 40px ${family}`)]).catch(() => {});
       if (cancelled) return;
       drawCard(canvas, content, {
@@ -117,9 +118,9 @@ function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, top
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_14rem]">
-          <div className="flex justify-center rounded-lg border bg-secondary p-3">
+          <div className="flex justify-center rounded-[1.25rem] bg-accent p-3">
             <canvas ref={setCanvasEl} role="img" aria-label={`Preview of the card: ${alt}`}
-              className={cn("h-auto rounded-md shadow-sm", size === "story" ? "max-h-[50vh] w-auto max-w-full" : "w-full max-w-64 sm:max-w-sm")} />
+              className={cn("h-auto rounded-xl", size === "story" ? "max-h-[50vh] w-auto max-w-full" : "w-full max-w-64 sm:max-w-sm")} />
           </div>
           <div className="flex flex-wrap content-start gap-x-6 gap-y-5">
             <Choice label="Size" value={size} onChange={setSize} options={[["square", CARD_SIZES.square.label], ["story", CARD_SIZES.story.label]]} />
@@ -135,7 +136,7 @@ function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, top
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
           <Button type="button" variant="ghost" onClick={onClose} className="h-12 px-4 text-base sm:mr-auto">Close</Button>
           {canShareFiles && (
-            <Button type="button" variant="outline" onClick={download} className="h-12 border-foreground/30! px-5 text-base"><Download /> Download</Button>
+            <Button type="button" variant="outline" onClick={download} className="h-12 px-5 text-base"><Download /> Download</Button>
           )}
           {canShareFiles ? (
             <Button type="button" onClick={share} className="h-12 px-6 text-base"><Share2 /> Share</Button>
@@ -148,20 +149,11 @@ function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, top
   );
 }
 
-// a two-way segmented choice in the app's switch style
 function Choice<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return (
     <div>
       <p className="text-sm font-medium" id={`card-${label}`}>{label}</p>
-      <div role="group" aria-labelledby={`card-${label}`} className="mt-2 inline-flex rounded-lg border bg-secondary p-1">
-        {options.map(([key, text]) => (
-          <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}
-            className={cn("h-9 rounded-md px-3 text-sm font-medium sm:px-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              value === key ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-            {text}
-          </button>
-        ))}
-      </div>
+      <Segments labelledBy={`card-${label}`} options={options} value={value} onChange={onChange} className="mt-2 inline-flex h-11 rounded-full bg-accent p-1" />
     </div>
   );
 }
@@ -261,7 +253,7 @@ function drawCard(canvas: HTMLCanvasElement, content: CardContent, o: DrawOption
   for (const line of wrap(ctx, content.headline, inner, 3)) { ctx.fillText(line, pad, y + headPx); y += headPx * 1.12; }
   y += story ? 90 : 48;
 
-  // an ink rule (as each section in the app opens with), then the three numbers:
+  // an ink rule, then the three numbers:
   // columns on the square card, stacked on the story
   const drawStat = (stat: (typeof content.stats)[number], x: number, top: number, numberPx: number) => {
     ctx.font = font(900, numberPx);

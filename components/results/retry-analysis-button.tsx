@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ANALYZING_MESSAGE } from "@/components/practice/use-get-feedback";
+import { usageChanged } from "@/components/usage/runs-left";
 import { analyzeRecording } from "@/lib/upload-recording";
 
 export default function RetryAnalysisButton({ id }: { id: string }) {
@@ -23,6 +24,7 @@ export default function RetryAnalysisButton({ id }: { id: string }) {
       setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
     setBusy(false);
+    usageChanged();
     router.refresh(); // shows the results, or the new error
   }
 

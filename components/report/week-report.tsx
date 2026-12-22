@@ -46,15 +46,15 @@ export default function WeekReport({ takes, goals }: { takes: Take[]; goals: Goa
   return (
     <ReportFrame back={back} note={note}>
       <div className="mb-6 flex items-center gap-2 print:hidden">
-        <Button ref={prevRef} type="button" variant="outline" onClick={() => go(weeksBack + 1, addDays(from, -7) <= oldest, nextRef)} disabled={from <= oldest} className="border-foreground/30!">
+        <Button ref={prevRef} type="button" variant="outline" onClick={() => go(weeksBack + 1, addDays(from, -7) <= oldest, nextRef)} disabled={from <= oldest}>
           <ChevronLeft /> Previous week
         </Button>
-        <Button ref={nextRef} type="button" variant="outline" onClick={() => go(weeksBack - 1, weeksBack === 1, prevRef)} disabled={weeksBack === 0} className="border-foreground/30!">
+        <Button ref={nextRef} type="button" variant="outline" onClick={() => go(weeksBack - 1, weeksBack === 1, prevRef)} disabled={weeksBack === 0}>
           Next week <ChevronRight />
         </Button>
       </div>
       <header className="mb-6 print:mb-3">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Weekly speaking practice report</p>
+        <p className="text-sm font-medium text-muted-foreground">Weekly speaking practice report</p>
         <h1 aria-live="polite" className="mt-1 text-3xl leading-tight font-semibold">{day(from)} – {day(to, true)}</h1>
       </header>
 

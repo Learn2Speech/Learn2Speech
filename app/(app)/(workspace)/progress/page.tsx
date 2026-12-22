@@ -35,7 +35,7 @@ async function ProgressContent() {
     .select("id, original_name, size_bytes, duration_ms, created_at, status, metrics, feedback, topic, target_seconds")
     .order("created_at", { ascending: true });
   if (error) {
-    return <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">We couldn&apos;t load your recordings. Please try refreshing.</p>;
+    return <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">We couldn&apos;t load your recordings. Please try refreshing.</p>;
   }
   const all = (rows ?? []) as Row[];
   // "Start chart fresh" on History (components/history/chart-reset.tsx) counts here too
@@ -47,30 +47,24 @@ async function ProgressContent() {
   // personal goals (lib/goals): set here, judged on every results page
   // practice reminder emails (lib/reminders), right under the goals
   const reminders = readReminders(user?.user_metadata?.reminders);
-  const goalsRow = (
-    <>
+  const settings = (
+    <div className="mt-8 grid gap-4 md:grid-cols-2">
       <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />
       <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user?.email ?? null} />
-      {/* a printable week for a teacher or coach (app/(app)/progress/report) */}
-      <div className="-mt-4 mb-12">
-        <Link href="/progress/report" className={buttonVariants({ variant: "outline", className: "border-foreground/30!" })}>
-          <Printer /> Print a weekly report
-        </Link>
-      </div>
-    </>
+    </div>
   );
 
   if (takes.length === 0) {
     return (
       <>
-      {goalsRow}
-      <div className="border-y border-foreground py-14">
+      <div className="bubble from-coach flex flex-col items-center bg-accent px-6 py-14 text-center">
         <p className="text-3xl font-semibold">Nothing to compare yet</p>
         <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">
           Finish a practice run of 15 seconds or more and it will count here. After 3, you&apos;ll see whether you&apos;re improving.
         </p>
         <Link href="/record" className={buttonVariants({ size: "lg", className: "mt-6 h-12 px-6" })}>Record a practice run</Link>
       </div>
+      {settings}
       </>
     );
   }
@@ -78,9 +72,8 @@ async function ProgressContent() {
   const day = chartStart && new Date(chartStart).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   return (
     <>
-      {goalsRow}
       {chartStart && (
-        <p className="-mt-6 mb-10 text-sm text-muted-foreground">
+        <p className="mb-6 text-sm text-muted-foreground">
           Counting from {day}, when you started your chart fresh on <Link href="/history" className="font-medium text-foreground underline underline-offset-4">History</Link>.
         </p>
       )}
@@ -88,11 +81,18 @@ async function ProgressContent() {
         const ofKind = takes.filter((t) => t.kind === kind);
         return ofKind.length > 0 && <KindSection key={kind} kind={kind} takes={ofKind} />;
       })}
+      {settings}
+      <div className="mt-8 flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
       <p className="max-w-[70ch] text-sm text-muted-foreground">
         Practice runs, impromptu and script runs are compared separately, because each has its own targets. Filler words
         and long pauses are counted per minute, so longer speeches aren&apos;t punished. Only finished recordings of 15
         seconds or more count, and the same audio uploaded twice counts once.
       </p>
+      {/* a printable week for a teacher or coach (app/(app)/progress/report) */}
+      <Link href="/progress/report" className={buttonVariants({ variant: "outline", size: "lg" })}>
+        <Printer /> Print a weekly report
+      </Link>
+      </div>
     </>
   );
 }
@@ -100,16 +100,16 @@ async function ProgressContent() {
 function ProgressSkeleton() {
   return (
     <div className="space-y-6" aria-hidden="true">
-      <Skeleton className="h-8 w-48 rounded-md" />
-      <Skeleton className="h-40 w-full rounded-md" />
-      <Skeleton className="h-56 w-full rounded-md" />
+      <Skeleton className="h-8 w-48 rounded-[1.75rem]" />
+      <Skeleton className="h-40 w-full rounded-[1.75rem]" />
+      <Skeleton className="h-56 w-full rounded-[1.75rem]" />
     </div>
   );
 }
 
 export default function ProgressPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12">
+    <main className="w-full py-8 sm:py-10">
       <PageHeader title="Your progress" description="How your recent takes compare with earlier ones." />
       <Suspense fallback={<ProgressSkeleton />}>
         <ProgressContent />

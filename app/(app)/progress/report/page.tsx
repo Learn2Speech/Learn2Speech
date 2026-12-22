@@ -24,7 +24,7 @@ async function Content() {
     .select("id, original_name, size_bytes, duration_ms, created_at, status, metrics, feedback, topic, target_seconds")
     .order("created_at", { ascending: true });
   if (error) {
-    return <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">We couldn&apos;t load your recordings. Please try refreshing.</p>;
+    return <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">We couldn&apos;t load your recordings. Please try refreshing.</p>;
   }
   const all = (rows ?? []) as Row[];
   // the real week, so "Start chart fresh" doesn't apply; duplicates count once
@@ -38,7 +38,7 @@ async function Content() {
 export default function WeekReportPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-6 py-12 print:p-0">
-      <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-3xl rounded-lg" />}>
+      <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-3xl rounded-[1.75rem]" />}>
         <Content />
       </Suspense>
     </main>

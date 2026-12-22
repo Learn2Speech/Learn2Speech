@@ -4,12 +4,12 @@
 // scripts, so the "no ads or tracking" promise in /privacy stays true.
 import type { Metadata } from "next";
 import { buttonVariants } from "@/components/ui/button";
+import { DONATE_URL } from "@/lib/donate";
 
 export const metadata: Metadata = { title: "Support us" };
 
 const SPONSORS: { name: string; url: string }[] = [];
 const EMAIL = "learn2speechteam@gmail.com";
-const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL?.startsWith("https://") ? process.env.NEXT_PUBLIC_DONATE_URL : null;
 
 const BODY = "mt-3 space-y-4 leading-relaxed text-muted-foreground";
 

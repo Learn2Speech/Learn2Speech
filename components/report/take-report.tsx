@@ -50,7 +50,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
     <ReportFrame back={back} transcript={transcriptSection}
       note="This report includes your recording's name, its topic, the coach's comments and, unless you untick it, everything you said (the transcript). Only print or share it with people you'd show those to.">
       <header className="mb-6 print:mb-3">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Speaking practice report · Learn2Speech</p>
+        <p className="text-sm font-medium text-muted-foreground">Speaking practice report · Learn2Speech</p>
         <h1 className="mt-1 text-3xl leading-tight font-semibold wrap-break-word">{recording.original_name}</h1>
         <p className="mt-1 text-muted-foreground">
           {new Date(recording.created_at).toLocaleDateString(undefined, { dateStyle: "long" })} · {clock(durationMs)} long · {kind}

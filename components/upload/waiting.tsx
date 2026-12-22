@@ -92,15 +92,15 @@ export default function Waiting({ stage, fileName, progress = null }: { stage: 0
       <ol className="mt-6 space-y-5">
         {STAGES.map((item, i) => (
           <li key={item.title} className={`grid grid-cols-[2rem_1fr] gap-x-3 ${i > stage ? "text-muted-foreground" : ""}`}>
-            <span aria-hidden="true" className="text-2xl leading-none font-black text-(--brand) tabular-nums">
-              {i < stage ? <Check className="size-6" strokeWidth={3} /> : i + 1}
+            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground tabular-nums dark:bg-teal-mark dark:text-background">
+              {i < stage ? <Check className="size-4" strokeWidth={3} /> : i + 1}
             </span>
             <div>
-              <p className="text-xl leading-none font-semibold">
+              <p className="text-xl leading-8 font-semibold">
                 {item.title}
                 {i < stage && <span className="sr-only"> (done)</span>}
               </p>
-              {i === stage && <p className="mt-2 text-muted-foreground">{item.text}</p>}
+              {i === stage && <p className="mt-1 text-muted-foreground">{item.text}</p>}
               {/* how much of the file is up; silent for screen readers (they hear the stage, not every percent) */}
               {i === 0 && stage === 0 && progress !== null && (
                 <div aria-hidden="true" className="mt-3 flex items-center gap-3">

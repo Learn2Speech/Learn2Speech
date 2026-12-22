@@ -38,7 +38,7 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
             </div>
             {script && (
                 // readable while recording; collapsed by default so the clock stays in view
-                <details className="mt-3 w-full rounded-lg border px-4 py-3">
+                <details className="mt-3 w-full rounded-2xl bg-accent px-4 py-3">
                     <summary className="cursor-pointer font-medium">Show my script</summary>
                     <div className="mt-3 max-h-72 overflow-y-auto pr-2 text-lg leading-relaxed whitespace-pre-line">{script}</div>
                 </details>

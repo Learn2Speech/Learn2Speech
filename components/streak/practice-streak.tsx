@@ -25,7 +25,7 @@ function subscribe(onChange: () => void) {
   return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onChange); };
 }
 
-const STEP_CLASS = "flex size-10 items-center justify-center rounded-md text-foreground outline-none transition-colors hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
+const STEP_CLASS = "flex size-10 items-center justify-center rounded-full text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
 const shortDay = (key: string) => new Date(`${key}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 const practices = (n: number) => `${n} ${n === 1 ? "practice" : "practices"}`;
@@ -56,10 +56,10 @@ export default function PracticeStreak({ times, savedGoal }: { times: string[]; 
   }, []);
 
   return (
-    <section aria-labelledby="streak-heading" className="mb-16 border-t border-foreground pt-6">
-      <h2 id="streak-heading" className="text-2xl font-semibold">Your practice</h2>
+    <section aria-labelledby="streak-heading" className="mb-10">
+      <h2 id="streak-heading" className="sr-only">Your practice</h2>
       {calendar === null ? (
-        <div className="mt-6 h-64 border-y sm:h-48" aria-hidden="true" />
+        <div className="grid h-[30rem] gap-4 sm:h-64 sm:grid-cols-2" aria-hidden="true"><div className="rounded-[1.75rem] bg-teal" /><div className="rounded-[1.75rem] bg-accent" /></div>
       ) : (
         <Calendar calendar={calendar} times={times} goal={goal} onGoal={changeGoal} errorMessage={errorMessage} />
       )}
@@ -90,19 +90,19 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
     : `${goal - thisWeek} more to reach your goal.`;
 
   return (
-    <div className="mt-6 grid divide-y border-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-      <div className="py-6 sm:pr-6">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Streak</p>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="on-teal rounded-[1.75rem] bg-teal p-6 sm:p-8">
+        <p className="font-medium">Streak</p>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
-          <span className="text-7xl leading-[0.8] font-black tracking-[-0.04em] text-(--brand) tabular-nums">{streak}</span>
+          <span className="text-7xl leading-none font-bold tracking-[-0.04em] tabular-nums">{streak}</span>
           <span className="text-xl font-semibold">{streak === 1 ? "day" : "days"} in a row</span>
         </p>
         <p className="mt-4 max-w-[45ch] text-lg">{streakLine}</p>
         {best > streak && <p className="mt-1 text-sm text-muted-foreground tabular-nums">Your best: {days(best)} in a row</p>}
       </div>
 
-      <div className="py-6 sm:pl-6">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">This week</p>
+      <div className="rounded-[1.75rem] bg-accent p-6 sm:p-8">
+        <p className="font-medium">This week</p>
         <div className="mt-2 flex items-center gap-5">
           <GoalRing done={thisWeek} goal={goal} />
           <div>
@@ -116,12 +116,12 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <span id="goal-label" className="text-sm font-medium text-muted-foreground">Weekly goal</span>
-          <div role="group" aria-labelledby="goal-label" className="inline-flex items-center rounded-lg border bg-secondary p-1">
+          <div role="group" aria-labelledby="goal-label" className="inline-flex items-center rounded-full bg-background p-1">
             <button type="button" onClick={() => onGoal(goal - 1)} disabled={goal <= MIN_WEEKLY_GOAL}
-              aria-label="Lower weekly goal" className={STEP_CLASS}><Minus className="size-4" /></button>
+              data-sound="tick" aria-label="Lower weekly goal" className={STEP_CLASS}><Minus className="size-4" /></button>
             <span className="min-w-20 text-center text-sm font-medium tabular-nums" aria-live="polite">{goal} a week</span>
             <button type="button" onClick={() => onGoal(goal + 1)} disabled={goal >= MAX_WEEKLY_GOAL}
-              aria-label="Raise weekly goal" className={STEP_CLASS}><Plus className="size-4" /></button>
+              data-sound="tick" aria-label="Raise weekly goal" className={STEP_CLASS}><Plus className="size-4" /></button>
           </div>
         </div>
         {errorMessage && <p role="alert" className="mt-2 text-sm text-destructive">{errorMessage}</p>}
@@ -136,7 +136,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
   const r = 42, around = 2 * Math.PI * r;
   const share = Math.min(1, done / goal);
   return (
-    <div className="relative size-24 shrink-0" aria-hidden="true">
+    <div className="relative size-20 shrink-0" aria-hidden="true">
       <svg viewBox="0 0 100 100" className="size-full -rotate-90">
         <circle cx={50} cy={50} r={r} fill="none" strokeWidth={10} className="stroke-foreground/12" />
         {share > 0 && (
@@ -144,7 +144,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
             strokeDasharray={`${share * around} ${around}`} className="stroke-(--brand)" />
         )}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-2xl font-black tracking-[-0.04em] tabular-nums">
+      <span className="absolute inset-0 flex items-center justify-center text-xl font-bold tracking-[-0.04em] tabular-nums">
         {done > goal ? done : `${done}/${goal}`}
       </span>
     </div>

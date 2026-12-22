@@ -20,7 +20,7 @@ export default function ScriptReview({ review, pace }: { review: Review; pace?: 
         {review.sections.length > 1 && (
           <div>
             <h3 className="text-2xl font-semibold">Part by part</h3>
-            <ul className="mt-4 divide-y border-y">
+            <ul className="mt-4 space-y-5">
               {review.sections.map((section, i) => (
                 <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
                   <p className="min-w-0 font-medium break-words">{section.label}</p>
@@ -61,10 +61,10 @@ export default function ScriptReview({ review, pace }: { review: Review; pace?: 
         {review.tips.length > 0 && (
           <div>
             <h3 className="text-2xl font-semibold">Tips for your script</h3>
-            <ol className="mt-4 divide-y border-y">
+            <ol className="mt-4 space-y-5">
               {review.tips.map((tip, i) => (
                 <li key={i} className="grid grid-cols-[auto_1fr] gap-x-5 py-4">
-                  <span aria-hidden="true" className="text-3xl leading-[0.9] font-black text-(--brand) tabular-nums">{i + 1}</span>
+                  <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground tabular-nums dark:bg-teal-mark dark:text-background">{i + 1}</span>
                   <p className="text-lg">{tip}</p>
                 </li>
               ))}

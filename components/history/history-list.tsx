@@ -202,7 +202,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           </Button>
           {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
             <Button key={n} variant="ghost" onClick={() => goTo(n)} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined}
-              className={cn("size-11 tabular-nums", n === page && "bg-secondary font-semibold")}>
+              className={cn("size-11 tabular-nums", n === page && "bg-accent font-semibold")}>
               {n}
             </Button>
           ))}
@@ -221,7 +221,7 @@ function StatusBadge({ status }: { status: Recording["status"] }) {
   const colors: Record<Recording["status"], string> = {
     uploaded: "",
     analyzing: "border-brand/30 bg-accent text-accent-foreground",
-    done: "border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400",
+    done: "border-green-600/30 bg-green-600/10 text-green-800 dark:text-green-400",
     failed: "border-destructive/30 bg-destructive/10 text-destructive",
   };
   return <Badge variant="outline" className={`shrink-0 ${colors[status]}`}>{labels[status]}</Badge>;

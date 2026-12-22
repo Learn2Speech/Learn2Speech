@@ -17,7 +17,7 @@ export default function ScriptDialog({open, initial, onSave, onDismiss}: {
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) onDismiss(); }}>
             <DialogContent showCloseButton={false}
-                className="gap-6 rounded-lg p-6 ring-border duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none sm:max-w-2xl">
+                className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none sm:max-w-2xl">
                 {/* its own component, so the text starts fresh each time the popup opens */}
                 <ScriptForm initial={initial} onSave={onSave} onCancel={onDismiss} />
             </DialogContent>
@@ -42,7 +42,7 @@ function ScriptForm({initial, onSave, onCancel}: {initial: string; onSave: (scri
                 <textarea id="speech-script" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={MAX_SCRIPT_LENGTH}
                     rows={12} aria-describedby="speech-script-count"
                     placeholder="Good morning everyone. Today I want to talk about..."
-                    className="max-h-[50vh] min-h-48 w-full resize-y rounded-lg border border-input bg-transparent px-3 py-2 text-base leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" />
+                    className="max-h-[50vh] min-h-48 w-full resize-y rounded-lg border-2 border-input bg-card px-4 py-3 text-base leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" />
                 <p id="speech-script-count" className="text-sm text-muted-foreground tabular-nums">
                     {words} {words === 1 ? "word" : "words"} · {draft.length} of {MAX_SCRIPT_LENGTH} characters
                 </p>

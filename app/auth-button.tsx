@@ -79,7 +79,7 @@ export default function AuthButton() {
                             </DialogDescription>
                         </DialogHeader>
                         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                            <Button onClick={() => setShowConfirm(false)} variant="outline" className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+                            <Button onClick={() => setShowConfirm(false)} variant="outline" className="h-12 px-6 text-base">Cancel</Button>
                             <Button onClick={() => { setShowConfirm(false); Logout(); }} variant="destructive" className="h-12 px-6 text-base">Yes, log out</Button>
                         </div>
                     </DialogContent>

@@ -36,7 +36,7 @@ async function RecordingsList() {
     // The Supabase client doesn't know our table's shape, so we tell TypeScript what came back
     const data = (rows ?? []) as Row[]
     if (error) {
-        return <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">We encountered an error with the display. Please try refreshing.</p>
+        return <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">We encountered an error with the display. Please try refreshing.</p>
     }
     if (data.length === 0) {
         return (
@@ -70,7 +70,7 @@ async function RecordingsList() {
         <PracticeStreak times={practiceTimes(data)} savedGoal={readGoal(user?.user_metadata?.weekly_goal)} />
         <PinnableChart canPin={points.length >= 2}
             toolbar={<div className="flex flex-wrap items-center gap-x-2">
-                <Link href="/progress" className="inline-flex h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+                <Link href="/progress" className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50">
                     See your progress <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 {(chartStart || allFinished.length >= 2) && <ChartReset chartStart={chartStart} hiddenCount={allFinished.length - finished.length} />}
@@ -99,7 +99,7 @@ function listRow({ metrics, feedback, ...row }: Row): HistoryRow {
 function ListSkeleton() {
     return (
         <div className="space-y-3">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-md" />)}
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-[1.75rem]" />)}
         </div>
     );
 }

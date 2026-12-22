@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { isOldEnough, parseBirth } from "@/lib/age-check";
 import { duplicateIds } from "@/lib/duplicates";
 import { isPlainFeedback } from "@/lib/same-audio";
-import { limitMessage } from "@/lib/limits";
+import { limitMessage, usageLeft } from "@/lib/limits";
 import { parseFeedback } from "@/lib/feedback/anthropic";
 import { compareScript } from "@/lib/script/compare-script";
 import { wordsPerMin } from "@/lib/metrics/wpm";
@@ -92,6 +92,20 @@ test("spending limits: per person, then the whole app, with env overrides", () =
   assert.match(limitMessage({ user: 1, today: 1, month: 1501 }, env)!, /this month/);
   assert.match(limitMessage({ user: 1, today: 1, month: 1 }, { APP_DAILY_LIMIT: "0" } as unknown as NodeJS.ProcessEnv)!, /today/);
   assert.equal(limitMessage({ user: 1, today: 250, month: 250 }, { APP_DAILY_LIMIT: "300" } as unknown as NodeJS.ProcessEnv), null);
+});
+
+test("runs left: agrees with the server's limit, and says which limit stops the next run", () => {
+  const env = {} as unknown as NodeJS.ProcessEnv;
+  const oldest = "2026-12-20T10:00:00.000Z";
+  assert.deepEqual(usageLeft({ user: 19, today: 19, month: 19 }, oldest, env), { limit: 20, left: 1, blocked: null, nextAt: null });
+  assert.deepEqual(usageLeft({ user: 20, today: 20, month: 20 }, oldest, env), { limit: 20, left: 0, blocked: "you", nextAt: "2026-12-21T10:00:00.000Z" });
+  assert.equal(usageLeft({ user: 0, today: 200, month: 200 }, null, env).blocked, "app-day");
+  assert.equal(usageLeft({ user: 0, today: 0, month: 1500 }, null, env).blocked, "app-month");
+  // the same answer as the check that really refuses a run
+  for (const used of [{ user: 19, today: 199, month: 1499 }, { user: 20, today: 5, month: 5 }, { user: 3, today: 200, month: 300 }, { user: 3, today: 9, month: 1500 }]) {
+    const next = { user: used.user + 1, today: used.today + 1, month: used.month + 1 };
+    assert.equal(usageLeft(used, null, env).blocked !== null, limitMessage(next, env) !== null);
+  }
 });
 
 test("contact: the free junk check stops keysmash, one-word and repeated messages, lets real ones through", async () => {

@@ -29,7 +29,7 @@ export default function LoginNotice() {
   if (!pageName && !expired) return null;
 
   return (
-    <p role="status" className="flex items-center gap-2 rounded-md border border-brand/20 bg-accent px-3 py-2 text-sm text-accent-foreground">
+    <p role="status" className="flex items-center gap-2 rounded-2xl bg-accent px-4 py-3 text-sm text-accent-foreground">
       <LockKeyhole className="size-4 shrink-0" />
       {expired ? `You were logged out after ${AWAY_MINUTES} minutes away. Log in again to keep going.` : `Log in to use ${pageName}.`}
     </p>

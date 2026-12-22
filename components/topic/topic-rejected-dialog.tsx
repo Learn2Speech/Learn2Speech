@@ -23,7 +23,7 @@ export default function TopicRejectedDialog({open, topic, reason, onTopicFree, o
                 </DialogHeader>
                 {topic && (
                     // shakes once (the same error shake as form errors; off with reduced motion)
-                    <p className="shake rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3">
+                    <p className="shake rounded-2xl bg-destructive/10 px-4 py-3">
                         <span className="block text-sm text-muted-foreground">Your topic</span>
                         <span className="block font-medium break-words">{topic}</span>
                     </p>

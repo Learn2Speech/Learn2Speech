@@ -154,7 +154,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
               {status === "error" && (
                 <>
                   <span>Couldn&apos;t load the recording.</span>
-                  <Button variant="outline" onClick={retry} className="h-9 border-foreground/30!">Try again</Button>
+                  <Button variant="outline" onClick={retry} className="h-9">Try again</Button>
                 </>
               )}
             </p>

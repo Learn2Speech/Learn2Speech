@@ -12,6 +12,7 @@
 // the exact same file size; a match opens "Already uploaded?" so the same audio isn't analyzed twice by mistake.
 import {useState} from "react";
 import {playSound} from "@/components/ui-sounds";
+import {usageChanged} from "@/components/usage/runs-left";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
@@ -100,6 +101,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
         } catch (err) {
             setBusy(false);
             setProgress(null);
+            usageChanged(); // a refused run may mean the limit was just reached
             // saved but not analyzed: keep it, so the next press analyzes this one instead of uploading again
             if (err instanceof AnalyzeFailedError) setHeld({file, id: err.recordingId});
             if (err instanceof TopicRejectedError) {

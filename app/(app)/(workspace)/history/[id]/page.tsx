@@ -14,7 +14,7 @@ import { speechTypeInfo } from "@/lib/topic/speech-types";
 import RedoCompare from "@/components/redo/redo-compare";
 import SinceLastTime from "@/components/results/since-last-time";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { LimitNotice } from "@/components/usage/runs-left";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { isStuck, type Recording } from "@/lib/recording-types";
@@ -112,7 +112,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     );
     // a one-page printable summary for a teacher or coach (app/(app)/history/[id]/report)
     const report = (
-      <Link href={`/history/${recording.id}/report`} className={buttonVariants({ variant: "outline", className: "border-foreground/30!" })}>
+      <Link href={`/history/${recording.id}/report`} className={buttonVariants({ variant: "outline"})}>
         <Printer /> Print report
       </Link>
     );
@@ -143,8 +143,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   return (
     <>
       {renderHeader()}
-      <Card className="items-center py-10 text-center">
-        <CardContent className="flex flex-col items-center gap-3">
+      <div className="bubble from-coach flex flex-col items-center gap-4 bg-accent px-6 py-14 text-center text-lg">
           {recording.status === "failed" ? (
             <p className="text-destructive">Analysis failed: {recording.error_message ?? "unknown reason"}</p>
           ) : stuck ? (
@@ -159,12 +158,14 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
           )}
           {/* "uploaded" = saved, but the analysis never started (daily limit, lost connection): it can start now */}
           {recording.status === "failed" || recording.status === "uploaded" || stuck ? (
-            <RetryAnalysisButton id={recording.id} />
+            <>
+              <RetryAnalysisButton id={recording.id} />
+              <LimitNotice />
+            </>
           ) : (
             <Link href="/upload" className={buttonVariants({ variant: "outline" })}>Upload another speech</Link>
           )}
-        </CardContent>
-      </Card>
+      </div>
     </>
   );
 }
@@ -175,10 +176,10 @@ function ResultsSkeleton() {
     <div className="space-y-6">
       <Skeleton className="h-9 w-2/3" />
       <div className="grid gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-lg" />)}
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-[1.75rem]" />)}
       </div>
-      <Skeleton className="h-28 rounded-lg" />
-      <Skeleton className="h-64 rounded-lg" />
+      <Skeleton className="h-28 rounded-[1.75rem]" />
+      <Skeleton className="h-64 rounded-[1.75rem]" />
     </div>
   );
 }
