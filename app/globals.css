@@ -153,6 +153,24 @@
    and keep the teal blocks' background so their light text stays readable on paper. */
 @media print {
   .on-teal { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* printable reports (components/report): A4 and Letter both fit 15 mm margins; slightly smaller type */
+  @page { margin: 14mm; }
+  /* white paper even when the screen is in dark mode (the dark tokens are screen-only, but the browser's own
+     page colour follows color-scheme) */
+  html, body { color-scheme: light; background: #fff !important; }
+  .report { font-size: 9.5pt; line-height: 1.35; max-width: none; }
+  .report h1 { font-size: 18pt; }
+  .report h2 { font-size: 11.5pt; margin-bottom: 0.35rem; }
+  .report section { padding-top: 0.4rem; }
+  .report .report-stack > * + * { margin-top: 0.6rem; }
+  .report .report-lead { font-size: 11pt; }
+  .report .text-sm, .report .text-base { font-size: 9.5pt; }
+  .report .text-xs { font-size: 8pt; }
+  .report li + li { margin-top: 0.1rem; }
+  .report figure svg { max-height: 24mm; }
+  .report td, .report th { padding-top: 1.5px; padding-bottom: 1.5px; }
+  .report table { page-break-inside: auto; }
+  .report tr { break-inside: avoid; }
 }
 
 /* On an orange block: the text color flips to whatever passes contrast on the action color. */

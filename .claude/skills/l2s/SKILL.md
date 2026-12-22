@@ -246,6 +246,14 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-21: Printable reports.** A take report and a week report laid out as a plain document: small
+  caps eyebrow, a title, then ruled sections (ink rule, small bold heading) with tables and short lists;
+  the timeline is an SVG in fixed print colours (teal bars, orange filler bars with a dot so they read in black
+  and white, a bracket for each long pause). On screen a bar above it says what's in it and has "Print or save
+  as PDF". In print: white paper even in dark mode, 9.5pt type, nothing but the report.
+  **Rule: anything meant for paper is SVG or text (no canvas), never splits a section or table row across
+  pages, and says what its numbers are measured against.** `components/report/*`, `app/globals.css`.
+
 - **2026-12-21: Share card.** A picture made in the browser in the specimen style: logo and wordmark, an
   ink headline (always a true, positive line), an ink rule, then the three numbers as giant teal 900-weight
   figures with an ink unit and a teal label only when the rating is good; hairline footer with length, date

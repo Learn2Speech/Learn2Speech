@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
+import { Printer } from "lucide-react";
 import { createServerSupabase } from "@/lib/supabase-server";
 import PageHeader from "@/components/page-header";
 import KindSection from "@/components/progress/kind-section";
@@ -50,6 +51,12 @@ async function ProgressContent() {
     <>
       <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />
       <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user?.email ?? null} />
+      {/* a printable week for a teacher or coach (app/(app)/progress/report) */}
+      <div className="-mt-4 mb-12">
+        <Link href="/progress/report" className={buttonVariants({ variant: "outline", className: "border-foreground/30!" })}>
+          <Printer /> Print a weekly report
+        </Link>
+      </div>
     </>
   );
 
