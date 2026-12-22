@@ -136,6 +136,31 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Printable reports (take and week)
+
+- **Take report**: "Print report" on a results page opens `/history/<id>/report`: date, length, kind and
+  topic, the coach's summary, the three numbers with their rating and what they're judged against (and how
+  they're measured), personal goals, filler words by word, the timeline (SVG in fixed print colours), what went
+  well and what to work on, and the transcript on its own page (untick "Include the full transcript" to leave
+  it out). Fits one Letter/A4 page with long feedback.
+- **Week report**: "Print a weekly report" on Progress opens `/progress/report`: the last 7 days in the
+  reader's time zone (Previous week / Next week), runs and time spoken, typical pace / fillers / pauses
+  (median) against the week before, goals met, and every run in a table. Names and numbers only.
+- "Print or save as PDF" calls `window.print()`; the browser's dialog saves the PDF. No library, no server
+  work. Print CSS (globals.css): white paper even in dark mode, 14 mm margins, smaller type, no splitting of
+  sections or table rows; the top bar, footer, cookie notice and the report's own controls are `print:hidden`.
+- Privacy: the take report says before printing that it contains the name, topic, comments and transcript.
+- Tone: plain statements for a teacher; ratings say what they're judged against; AI-written parts say so.
+
+| Piece | File |
+|---|---|
+| What goes on them (pure) | `lib/report/report.ts` |
+| Take report | `app/(app)/history/[id]/report/page.tsx`, `components/report/take-report.tsx` |
+| Week report | `app/(app)/progress/report/page.tsx`, `components/report/week-report.tsx` |
+| Frame (print button, privacy note, transcript choice) | `components/report/report-frame.tsx` |
+| Printed timeline | `components/report/print-timeline.tsx` |
+| Tests | `tests/report.test.ts` |
+
 ## Share card (results page)
 
 - "Share card" in the results header opens a popup with a picture of the take's numbers: words a minute,

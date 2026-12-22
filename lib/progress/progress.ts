@@ -31,6 +31,7 @@ export type Take = {
   metrics: SpeechMetrics;
   kind: TakeKind;
   pace: PaceRange; // this take's own target
+  typedTopic?: boolean; // a typed topic sets the pace target, so a personal pace goal doesn't apply (lib/goals)
 };
 
 // The row fields this needs (History's query has them all)
@@ -49,7 +50,8 @@ export function toTakes(rows: Row[], isImpromptu: (row: Row) => boolean, skip: S
     if (durationMs < MIN_TREND_MS || !row.metrics.wordsPerMinute) continue;
     const kind: TakeKind = isImpromptu(row) ? "impromptu" : row.feedback?.script ? "script" : "practice";
     const pace = row.feedback?.topic ? speechTypeInfo(row.feedback.topic.speechType).pace : DEFAULT_PACE;
-    takes.push({ id: row.id, name: row.original_name, createdAt: row.created_at, durationMs, metrics: row.metrics, kind, pace });
+    takes.push({ id: row.id, name: row.original_name, createdAt: row.created_at, durationMs, metrics: row.metrics, kind, pace,
+      typedTopic: kind !== "impromptu" && Boolean(row.feedback?.topic) });
   }
   return takes.sort((a, b) => a.createdAt.localeCompare(b.createdAt)); // oldest first
 }

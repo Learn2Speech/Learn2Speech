@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Loader2, Repeat, Shuffle, Upload } from "lucide-react";
+import { ArrowLeft, Loader2, Printer, Repeat, Shuffle, Upload } from "lucide-react";
 import DeleteRecordingButton from "@/components/results/delete-recording-button";
 import RenameRecordingButton from "@/components/history/rename-recording-button";
 import ResultsView from "@/components/results/results-view";
@@ -110,9 +110,15 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         previous={compareWith?.metrics ? { metrics: compareWith.metrics, durationMs: compareWith.duration_ms ?? 0 } : null}
         name={recording.original_name} topic={impromptu?.topic ?? typedTopic?.topic ?? null} createdAt={recording.created_at} />
     );
+    // a one-page printable summary for a teacher or coach (app/(app)/history/[id]/report)
+    const report = (
+      <Link href={`/history/${recording.id}/report`} className={buttonVariants({ variant: "outline", className: "border-foreground/30!" })}>
+        <Printer /> Print report
+      </Link>
+    );
     return (
       <>
-        {renderHeader(share)}
+        {renderHeader(<>{share}{report}</>)}
         {earlier?.metrics && earlier.feedback ? (
           <RedoCompare earlierId={earlier.id} earlierName={earlier.original_name}
             earlier={{ metrics: earlier.metrics, feedback: earlier.feedback, durationMs: earlier.duration_ms ?? 0 }}
