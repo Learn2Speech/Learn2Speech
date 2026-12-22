@@ -158,14 +158,13 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
           )}
           {/* "uploaded" = saved, but the analysis never started (daily limit, lost connection): it can start now */}
           {recording.status === "failed" || recording.status === "uploaded" || stuck ? (
-            <>
-              <RetryAnalysisButton id={recording.id} />
-              <LimitNotice />
-            </>
+            <RetryAnalysisButton id={recording.id} />
           ) : (
             <Link href="/upload" className={buttonVariants({ variant: "outline" })}>Upload another speech</Link>
           )}
       </div>
+      {/* at the limit "Try again" can't work yet: say when it will */}
+      {recording.status !== "analyzing" || stuck ? <LimitNotice /> : null}
     </>
   );
 }

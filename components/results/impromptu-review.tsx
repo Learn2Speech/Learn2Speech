@@ -61,7 +61,7 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
         <h2 className="mt-1 text-2xl leading-[1.25] font-semibold sm:text-3xl">{topic}</h2>
       </div>
       {review ? (
-        <ul className="space-y-5">
+        <ul className="space-y-1">
           <Row title="Stayed on topic" check={review.onTopic} />
           <Row title="Structure" check={review.structure}>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">

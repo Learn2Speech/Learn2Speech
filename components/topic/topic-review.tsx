@@ -28,7 +28,7 @@ export default function TopicReview({ review }: { review: Review }) {
         )}
         <h3 className="text-2xl font-semibold">Tips for your topic</h3>
         {review.tips.length > 0 ? (
-          <ol className="mt-2 space-y-5">
+          <ol className="mt-2 space-y-1">
             {review.tips.map((tip, i) => (
               <li key={i} className="grid grid-cols-[auto_1fr] gap-x-5 py-4">
                 <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground tabular-nums dark:bg-teal-mark dark:text-background">{i + 1}</span>

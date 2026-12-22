@@ -1,7 +1,7 @@
 "use client"; // asks the server how many runs are left, again after every run
 // "17 of 20 runs left today" with a bar, on Record, Impromptu and Upload. At the limit it becomes a message: why,
-// when the next run opens, and how a donation helps. Recording still works then, because a saved recording can be
-// analyzed later from History. If the count can't be loaded nothing shows: this never blocks anyone.
+// when the next run opens, and how a donation helps. Recording still works then: a take sent for feedback is saved first,
+// so it can be analyzed later from History. If the count can't be loaded nothing shows: this never blocks anyone.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
@@ -37,7 +37,7 @@ export function useUsage(): UsageLeft | null | undefined {
 // only the message, for places without room for the bar (a recording waiting for its feedback)
 export function LimitNotice() {
   const usage = useUsage();
-  return usage?.blocked ? <LimitReached usage={usage} /> : null;
+  return usage?.blocked ? <LimitReached usage={usage} saved /> : null;
 }
 
 export function RunsBar({ usage }: { usage: UsageLeft | undefined }) {
@@ -66,7 +66,8 @@ const clockTime = (iso: string) => {
   return at.toDateString() === new Date().toDateString() ? `today at ${time}` : `tomorrow at ${time}`;
 };
 
-export function LimitReached({ usage: { blocked, limit, nextAt } }: { usage: UsageLeft }) {
+// saved: this message is about a recording that's already in History
+export function LimitReached({ usage: { blocked, limit, nextAt }, saved }: { usage: UsageLeft; saved?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   // it can appear above where they just pressed Get feedback, so bring it on screen
   useEffect(() => { box.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); }, []);
@@ -79,7 +80,8 @@ export function LimitReached({ usage: { blocked, limit, nextAt } }: { usage: Usa
         <p className="mt-2 max-w-[60ch]">
           {blocked === "you" ? (nextAt ? `Your next one opens ${clockTime(nextAt)}.` : "Your next one opens within 24 hours.")
             : blocked === "app-day" ? "Everyone shares one daily limit. Please try again tomorrow." : "Everyone shares one monthly limit. Please try again in a few days."}
-          {" "}You can still record or upload now: it&apos;s saved in History, and you can get its feedback later.
+          {" "}{saved ? "This recording is saved. Come back and press Try again to get its feedback."
+            : "You can still record or upload now. Press the feedback button and it\u2019s saved in History, so you can get its feedback later."}
         </p>
         <p className="mt-2 max-w-[60ch]">Every run costs us a little money. {DONATE_URL ? "Donations let us raise the limit for everyone." : "With support, we can raise the limit for everyone."}</p>
         <Link href="/support" className={buttonVariants({ size: "lg", className: "mt-5 h-12 px-6" })}>

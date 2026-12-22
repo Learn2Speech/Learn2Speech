@@ -100,7 +100,7 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - On teal, add `on-teal`: it re-tints text, lines and quiet buttons inside so contrast holds.
 - `text-teal-mark` on paper is only 3.98:1: fine for shapes, not for small text. Muted text on `bg-pair` fails: use
   ink or `text-foreground/80`.
-- The chosen item in a menu, tab or pager is teal (`.pill-item` with `data-on`), never orange.
+- The chosen item in a menu or tab is teal (`.pill-item` with `data-on`), never orange.
 
 ## 4. Type and shape
 
