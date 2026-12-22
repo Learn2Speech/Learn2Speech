@@ -1,6 +1,7 @@
 // The "Where it happened" timeline for printed reports: plain SVG (prints sharp, needs no script or animation),
-// drawn in fixed print colours so it reads the same on any printer, including black and white: speaking is a
-// solid bar, a filler word is a taller dark-orange bar with a dot over it, a long pause is a bracket under the line.
+// so it reads on any printer, including black and white (the ink parts use the theme's tokens, which are light in
+// print and stay visible on a dark screen): speaking is a solid bar,
+// a filler word is a taller dark-orange bar with a dot over it, a long pause is a bracket under the line.
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { TranscriptWord } from "@/lib/transcription/types";
 import { BINS, voicedBins } from "@/components/results/speech-timeline";
@@ -14,7 +15,8 @@ export default function PrintTimeline({ metrics, durationMs, words }: { metrics:
   const binW = W / BINS;
   const x = (ms: number) => Math.min(W, (ms / durationMs) * W);
   const fillerBins = new Set(metrics.fillers.map((f) => Math.min(BINS - 1, Math.floor((f.startMs / durationMs) * BINS))));
-  const stepMs = durationMs <= 60_000 ? 10_000 : durationMs <= 300_000 ? 30_000 : 60_000;
+  // about 10 labels at most, however long the upload
+  const stepMs = durationMs <= 60_000 ? 10_000 : durationMs <= 300_000 ? 30_000 : 60_000 * Math.ceil(durationMs / 600_000);
   const ticks: number[] = [];
   for (let t = 0; t <= durationMs; t += stepMs) ticks.push(t);
   return (
@@ -34,18 +36,18 @@ export default function PrintTimeline({ metrics, durationMs, words }: { metrics:
         })}
         {metrics.pauses.map((p, i) => (
           <path key={i} d={`M${x(p.startMs)} ${BASE + 6} v6 H${Math.max(x(p.startMs) + 2, x(p.startMs + p.durationMs))} v-6`}
-            fill="none" stroke="#0E1314" strokeWidth={1.2} />
+            fill="none" className="stroke-foreground" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
         ))}
-        <line x1={0} x2={W} y1={BASE + 20} y2={BASE + 20} stroke="#556062" strokeWidth={0.75} />
+        <line x1={0} x2={W} y1={BASE + 20} y2={BASE + 20} className="stroke-muted-foreground" strokeWidth={0.75} />
         {ticks.map((t, i) => (
-          <text key={t} x={x(t)} y={BASE + 34} fontSize={10} fill="#556062"
-            textAnchor={i === 0 ? "start" : t + stepMs > durationMs && x(t) > W - 20 ? "end" : "middle"}>{clock(t)}</text>
+          <text key={t} x={x(t)} y={BASE + 34} fontSize={10} className={`fill-muted-foreground max-sm:text-[20px] ${ticks.length > 7 && i % 2 ? "max-sm:hidden" : ""}`}
+            textAnchor={i === 0 ? "start" : t + stepMs > durationMs && x(t) > W - 30 ? "end" : "middle"}>{clock(t)}</text>
         ))}
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1.5"><svg width="6" height="12" aria-hidden="true"><rect width="6" height="12" fill="#1B8591" /></svg> speaking</span>
         <span className="inline-flex items-center gap-1.5"><svg width="10" height="14" aria-hidden="true"><circle cx="5" cy="2.5" r="2.5" fill="#C4521C" /><rect x="2" y="6" width="6" height="8" fill="#C4521C" /></svg> filler word</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="16" height="8" aria-hidden="true"><path d="M1 1 v6 H15 v-6" fill="none" stroke="#0E1314" strokeWidth="1.2" /></svg> long pause</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="16" height="8" aria-hidden="true"><path d="M1 1 v6 H15 v-6" fill="none" className="stroke-foreground" strokeWidth="1.2" /></svg> long pause</span>
       </figcaption>
     </figure>
   );

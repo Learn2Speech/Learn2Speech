@@ -33,7 +33,7 @@ export function metricLines(metrics: SpeechMetrics, durationMs: number, pace: Pa
       : steady.direction === "slowed-down" ? `Slowed down, about ${steady.early} to ${steady.late}`
         : `${steady.slowest.wpm}\u2013${steady.fastest.wpm} words a minute`,
     rating: steady.rating.label,
-    target: dramatic ? "Not judged for dramatic readings" : `Fastest and slowest part within ${Math.round(STEADY_MAX * 100)}% of the average`,
+    target: dramatic ? "Not judged for dramatic readings" : `Gap between fastest and slowest part: ${Math.round(STEADY_MAX * 100)}% of the average or less`,
   }] : [];
   return [
     { label: "Pace", value: metrics.wordsPerMinute ? `${metrics.wordsPerMinute} words a minute` : "Too short to measure",

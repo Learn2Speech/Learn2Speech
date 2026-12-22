@@ -26,7 +26,7 @@ test("metric lines say the result, the rating and what it's judged against", () 
   const across = metricLines(take("c", "2026-12-21", 160, 0, 0).metrics, MIN, DEFAULT_PACE, paceConsistency(words, MIN))[3];
   assert.equal(across.label, "Pace across the take");
   assert.match(across.value, /^Sped up, about 1\d5|^Sped up, about 1\d0/);
-  assert.equal(across.target, "Fastest and slowest part within 25% of the average");
+  assert.equal(across.target, "Gap between fastest and slowest part: 25% of the average or less");
 });
 
 test("a week counts only its own 7 days and compares with the 7 before", () => {

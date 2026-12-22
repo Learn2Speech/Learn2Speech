@@ -1,13 +1,14 @@
 // Feedback from the Contact page: checks who's sending, runs the free junk check and the Claude check (junk and
 // topic), saves it (server-only table), then emails the real ones to the team inbox with Reply going back to the
 // sender. Junk is saved with junk = true and not emailed, so a wrong guess can still be found later.
-// The subject decides what happens in Gmail: AUTO-ANSWER gets a fixed template from docs/gmail-auto-reply.gs,
-// ACTION NEEDED alerts the team. Anything unsigned (no secret set) is ACTION NEEDED.
+// Everyday topics are answered here with a fixed template (lib/contact/replies.ts). The team's copy starts with
+// AUTO-ANSWER if that was sent, otherwise ACTION NEEDED; the Gmail filters match those words.
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminSupabase } from "@/lib/supabase-admin";
 import { DAILY_FEEDBACK_LIMIT, FEEDBACK_KINDS, MAX_MESSAGE_LENGTH, quickFeedbackProblem } from "@/lib/contact/quick-check";
 import { sortFeedback } from "@/lib/contact/classify-feedback";
-import { signReply, TOPICS } from "@/lib/contact/topics";
+import { replyFor } from "@/lib/contact/replies";
+import { TOPICS } from "@/lib/contact/topics";
 import { sendEmail, siteUrl, TEAM_INBOX } from "@/lib/email/send-email";
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
@@ -47,12 +48,17 @@ export async function POST(request: Request) {
   if (sortError) console.error(`Saving a message's topic failed: ${sortError.message}`); // the message itself is saved
   if (junk) return fail("That doesn't look like a message for our team. Tell us what you liked, what went wrong, or what you'd change.", 422);
 
-  const { label, reply } = TOPICS[topic];
-  const signature = reply === "auto" && user.email ? signReply(row.id, topic, user.email) : null;
-  const sent = await sendEmail(TEAM_INBOX, `${signature ? "AUTO-ANSWER" : "ACTION NEEDED"}: Learn2Speech ${label} #${row.id.slice(0, 8)}`,
+  const { label } = TOPICS[topic];
+  const reply = replyFor(topic);
+  // Only to the account's own confirmed address, so the form can't be used to email strangers
+  const answered = reply && user.email && user.email_confirmed_at
+    ? await sendEmail(user.email, reply.subject, reply.text, TEAM_INBOX, { "Auto-Submitted": "auto-replied" })
+    : false;
+  const sent = await sendEmail(TEAM_INBOX, `${answered ? "AUTO-ANSWER" : "ACTION NEEDED"}: Learn2Speech ${label} #${row.id.slice(0, 8)}`,
     `${message}\n\n---\nType: ${kind}\nTopic: ${label}\nFrom: ${user.email ?? "unknown"}\nSent: ${new Date().toUTCString()}\nReply to this email to answer them.\n${siteUrl()}`,
-    user.email,
-    signature ? { "X-L2S-Id": row.id, "X-L2S-Topic": topic, "X-L2S-Signature": signature } : undefined);
-  if (sent) await admin.from("feedback").update({ emailed: true }).eq("id", row.id);
+    user.email);
+  // An everyday message nobody answered now needs a person, so the weekly summary leaves it alone too
+  const { error: updateError } = await admin.from("feedback").update({ emailed: sent, ...(reply && !answered ? { topic: "other" } : {}) }).eq("id", row.id);
+  if (updateError) console.error(`Contact: saving what was sent failed: ${updateError.message}`);
   return Response.json({ ok: true });
 }
