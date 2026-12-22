@@ -33,7 +33,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "How we use it",
-    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
+    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), in reply to messages you send us, or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
   },
   {
     // the cookie notice links here (/privacy#cookies), so keep this list exactly in step with the code
@@ -94,7 +94,7 @@ const SECTIONS: Section[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
-      <PageHeader title="Privacy Policy" description="Last updated December 21, 2026" />
+      <PageHeader title="Privacy Policy" description="Last updated December 22, 2026" />
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.heading} id={section.id} className="space-y-2">
