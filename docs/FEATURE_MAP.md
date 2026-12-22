@@ -136,6 +136,26 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Share card (results page)
+
+- "Share card" in the results header opens a popup with a picture of the take's numbers: words a minute,
+  filler words, long pauses, the length, the date, the logo and the site address. Never the transcript or
+  audio; the recording's name and the topic only if their boxes are ticked (off each time it opens).
+- Made in the browser on a canvas (no server, no public link, nothing uploaded). Square 1080x1080 or Story
+  1080x1920 (footer kept clear of the bottom edge apps cover), light or dark; Archivo is loaded before drawing.
+- Honest but never shaming: the numbers are the real ones; only good ratings get a label ("Good pace", "Few
+  fillers", "Steady flow"); the top line is an improvement since the last take (per minute), else what went
+  well, else "Another practice run done...".
+- Share uses the Web Share API with the PNG where the browser can share files (most phones); otherwise only
+  "Download picture". Cancelling the share sheet does nothing; a share error falls back to downloading.
+
+| Piece | File |
+|---|---|
+| What's on it (pure) | `lib/share-card/card.ts` |
+| Popup and drawing | `components/results/share-card.tsx` |
+| Button in header | `app/(app)/history/[id]/page.tsx` |
+| Tests | `tests/share-card.test.ts` |
+
 ## Quality of life (Record and uploads)
 
 - **Space to start and stop** on Record and Impromptu (also "Start speaking now" while thinking). Only when

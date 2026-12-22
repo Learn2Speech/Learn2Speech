@@ -246,6 +246,15 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-21: Share card.** A picture made in the browser in the specimen style: logo and wordmark, an
+  ink headline (always a true, positive line), an ink rule, then the three numbers as giant teal 900-weight
+  figures with an ink unit and a teal label only when the rating is good; hairline footer with length, date
+  and the site. Square or Story, light or dark (the token hex values are copied into
+  `lib/share-card/card.ts` because a canvas can't read CSS variables). The popup previews it live, with
+  Size and Look segmented switches and opt-in boxes for the name and topic. **Rule: anything shared outside
+  the app shows numbers only by default; words, names and topics are opt-in.**
+  `components/results/share-card.tsx`.
+
 - **2026-12-21: Space shortcut, quiet-mic warning, upload percent.** Under Start on Record/Impromptu a muted
   line "Tip: press [Space] to start and stop recording. Turn off" (a small bordered `kbd`, the toggle an
   underlined ink text button); next to Stop, "or press [Space]". A red alert line under the bars when the mic
