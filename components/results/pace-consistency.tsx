@@ -36,18 +36,22 @@ export default function PaceConsistency({ words, durationMs, pace = DEFAULT_PACE
 
       <div>
         {/* the line: the band and line are SVG stretched to the box; dots and numbers are HTML so they stay round and readable */}
-        <div aria-hidden="true" className="relative mt-6 h-32 sm:h-36">
+        <div aria-hidden="true" className="relative mt-6 mb-7 h-32 sm:h-36">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible text-(--brand)">
             <rect x={0} width={100} y={y(pace.high)} height={y(pace.low) - y(pace.high)} className="fill-current opacity-15" />
             <polyline points={points.map((p) => `${p.left},${p.top}`).join(" ")} fill="none" stroke="currentColor" strokeWidth={2}
               vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
           </svg>
-          {points.map(({ part, left, top }) => (
+          {points.map(({ part, left, top }, i) => {
+            // a low point's number goes under its dot, so the line doesn't run through it
+            const low = [points[i - 1], points[i + 1]].every((n) => !n || n.part.wpm > part.wpm);
+            return (
             <span key={part.startMs} className="absolute" style={{ left: `${left}%`, top: `${top}%` }}>
               <span className="absolute size-2.5 -translate-1/2 rounded-full border-2 border-background bg-(--brand) box-content" />
-              <span className="absolute -translate-x-1/2 -translate-y-[calc(100%+10px)] text-sm font-medium tabular-nums">{part.wpm}</span>
+              <span className={`absolute -translate-x-1/2 text-sm font-medium tabular-nums ${low ? "translate-y-2.5" : "-translate-y-[calc(100%+10px)]"}`}>{part.wpm}</span>
             </span>
-          ))}
+            );
+          })}
         </div>
         <p aria-hidden="true" className="mt-3 flex justify-between text-xs text-muted-foreground tabular-nums">
           <span>{clock(start)}</span>
@@ -56,7 +60,8 @@ export default function PaceConsistency({ words, durationMs, pace = DEFAULT_PACE
         </p>
         <p className="mt-2 text-sm text-muted-foreground">Words a minute in each part{measured.length < c.parts.length ? ". A part with too few words isn't shown" : ""}.</p>
         <ul className="sr-only">
-          {measured.map((p, i) => <li key={p.startMs}>Part {i + 1}, {clock(p.startMs)} to {clock(p.endMs)}: {p.wpm} words a minute.</li>)}
+          <li>Target pace: {pace.low} to {pace.high} words a minute.</li>
+          {measured.map((p) => <li key={p.startMs}>Part {c.parts.indexOf(p) + 1}, {clock(p.startMs)} to {clock(p.endMs)}: {p.wpm} words a minute.</li>)}
         </ul>
       </div>
     </section>
