@@ -4,9 +4,10 @@
 // With reduced motion the circle stays still and only the words and seconds change. Screen readers hear
 // "Breathe in" / "Breathe out" once per change, not every second.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BREATH, breathAt } from "@/lib/warm-up/warm-up";
+import { BREATH, BREATH_TOTAL_MS, breathAt } from "@/lib/warm-up/warm-up";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 const subscribe = (cb: () => void) => { const m = window.matchMedia(reducedQuery); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
@@ -17,23 +18,30 @@ export default function Breathing({ onDone }: { onDone: () => void }) {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const startedAt = useRef(0);
-  const doneOnce = useRef(false);
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const overButton = useRef<HTMLButtonElement>(null);
 
   // tick while running (it stops on pause, when finished, and when the step is left)
   useEffect(() => {
     if (!running) return;
     startedAt.current = performance.now() - elapsed;
     // 50 ms steps, smoothed by a matching short transition: steady to the eye, and the clock keeps the right time
-    const timer = setInterval(() => setElapsed(performance.now() - startedAt.current), 50);
+    const timer = setInterval(() => {
+      const ms = performance.now() - startedAt.current;
+      setElapsed(ms);
+      if (ms < BREATH_TOTAL_MS) return;
+      clearInterval(timer);
+      // the Pause button is about to go: keep a keyboard user's focus on the breathing controls
+      if (document.activeElement === mainButton.current) overButton.current?.focus({ preventScroll: true });
+      setRunning(false);
+      onDone();
+    }, 50);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- elapsed is read once, when (re)starting
   }, [running]);
 
   const state = breathAt(elapsed);
   const finished = state.phase === "done";
-  useEffect(() => {
-    if (finished && !doneOnce.current) { doneOnce.current = true; queueMicrotask(() => { setRunning(false); onDone(); }); }
-  }, [finished, onDone]);
 
   const started = running || elapsed > 0;
   const word = finished ? "Done" : !started ? "Ready" : state.phase === "in" ? "Breathe in" : "Breathe out";
@@ -61,12 +69,14 @@ export default function Breathing({ onDone }: { onDone: () => void }) {
         </p>
         <div className="flex flex-wrap gap-2">
           {!finished && (
-            <Button type="button" onClick={() => setRunning((r) => !r)} className="h-12 px-6 text-base">
+            <Button ref={mainButton} type="button" onClick={() => setRunning((r) => !r)} className="h-12 px-6 text-base">
               {running ? <><Pause /> Pause</> : started ? <><Play /> Carry on</> : <><Play /> Start</>}
             </Button>
           )}
           {started && (
-            <Button type="button" variant="ghost" onClick={() => { setRunning(false); setElapsed(0); }} className="h-12 px-4 text-base">
+            <Button ref={overButton} type="button" variant="ghost" className="h-12 px-4 text-base"
+              // this button goes away, so hand focus to Start
+              onClick={() => { flushSync(() => { setRunning(false); setElapsed(0); }); mainButton.current?.focus(); }}>
               <RotateCcw /> Start over
             </Button>
           )}
