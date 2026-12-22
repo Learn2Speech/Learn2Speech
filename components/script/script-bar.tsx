@@ -22,7 +22,7 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
                     <div className="flex items-center gap-0.5"><p className="text-sm font-medium text-muted-foreground">Script</p><HelpTip topic="script" /></div>
                     {script
                         ? <p className="text-lg leading-snug"><span className="font-semibold tabular-nums">{countWords(script)}</span> words</p>
-                        : <p className="text-lg leading-snug">None (optional)</p>}
+                        : <p className="text-lg leading-snug">Optional</p>}
                 </div>
                 {!locked && (
                     <div className="flex shrink-0 gap-1">

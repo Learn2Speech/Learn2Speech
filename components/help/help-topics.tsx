@@ -66,14 +66,15 @@ const HELP = {
     title: "Adding a script",
     lead: "Paste what you planned to say, and we compare it with what you really said.",
     picture: (
-      <p className={cn(BOX, "text-lg leading-relaxed")}>
-        Teens need nine hours of sleep. <span className="text-destructive line-through">Most get seven.</span>{" "}
-        <span className="rounded-full bg-teal-mark/25 px-2">And that hurts grades.</span>
-      </p>
+      <div className={cn(BOX, "space-y-4")}>
+        <p className="font-semibold">You said 92% of your script.</p>
+        <div><p className="text-sm font-medium">Skipped</p><p className="mt-1 border-l-2 border-destructive/50 pl-3">“Most get seven.”</p></div>
+        <div><p className="text-sm font-medium">Added</p><p className="mt-1 border-l-2 border-brand pl-3">“And that hurts grades.”</p></div>
+      </div>
     ),
     points: [
-      ["Crossed out:", "in your script, but you skipped it."],
-      ["Highlighted:", "you said it, but it wasn't in your script."],
+      ["Skipped:", "in your script, but we didn't hear it."],
+      ["Added:", "you said it, but it wasn't in your script."],
       ["While recording:", "you can open your script and read from it."],
     ],
   },
@@ -89,7 +90,7 @@ const HELP = {
     points: [
       ["It's a rough count:", "your browser does the listening. The count in your results is the careful one."],
       ["Distracting?", "Turn it off. Your feedback is the same either way."],
-      ["Private:", "we never save what it hears."],
+      ["We never save what it hears.", "Some browsers send the sound to their own speech service to do the listening."],
     ],
   },
   pace: {
@@ -113,7 +114,7 @@ const HELP = {
   },
   pauses: {
     title: "Long pauses",
-    lead: "Silences of one second or more between words.",
+    lead: "Silences longer than one second between words.",
     picture: <GaugePicture value={5} min={0} max={12} bands={PAUSE_BANDS} caption="5 a minute" />,
     points: [
       ["Some are good:", "a pause after a big point lets it sink in. 4 or fewer a minute is steady."],
@@ -174,7 +175,7 @@ const HELP = {
     lead: "Your newest takes against the ones just before them.",
     picture: <div className={BOX}><BarsPicture bars={[90, 85, 95, 60, 55, 50]} className="justify-between *:max-w-4" tones={(i) => (i > 2 ? "bg-teal-mark" : "bg-foreground/25")} /><p className="mt-3 flex justify-between text-sm"><span>before</span><span>newest</span></p></div>,
     points: [
-      ["Up to 5 against 5,", "using the middle value, so one odd take can't change the answer."],
+      ["Up to 5 against 5,", "using the middle value, so with more takes one odd one matters less."],
       ["Better pace", "means closer to your target, not just slower."],
       ["Kept apart:", "practice, impromptu and script runs, because they aren't equally hard."],
     ],

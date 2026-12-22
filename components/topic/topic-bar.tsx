@@ -19,7 +19,7 @@ export default function TopicBar({topic, onChange, onRemove, locked, className}:
                 <div className="flex items-center gap-0.5"><p className="text-sm font-medium text-muted-foreground">Topic</p><HelpTip topic="topic" /></div>
                 {topic
                     ? <p className="text-lg leading-snug font-semibold break-words">{topic}</p>
-                    : <p className="text-lg leading-snug">None (optional)</p>}
+                    : <p className="text-lg leading-snug">Optional</p>}
             </div>
             {!locked && (
                 <div className="flex shrink-0 gap-1">
