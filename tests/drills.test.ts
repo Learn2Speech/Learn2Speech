@@ -1,7 +1,7 @@
 // Practice drills (lib/drills/drills.ts). Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickDrills, paceSpread, quoteAt, stretches, type DrillInput } from "@/lib/drills/drills";
+import { pickDrills, quoteAt, stretches, type DrillInput } from "@/lib/drills/drills";
 import type { TranscriptWord } from "@/lib/transcription/types";
 
 // words spoken at a steady pace for each [seconds, wpm] part; a sentence ends every 8 words
@@ -62,16 +62,12 @@ test("priority: the biggest gap first, at most two, never two pace drills", () =
   assert.equal(kinds.filter((k) => k === "fast" || k === "uneven" || k === "slow").length, 1);
 });
 
-test("uneven pace is measured per 20-second stretch, leaving out long silences", () => {
-  const even = stretches(speak([[60, 150]]));
-  assert.equal(even.length, 3);
-  assert.ok(paceSpread(even)! < 0.05);
-  const uneven = stretches(speak([[20, 120], [20, 200], [20, 120]]));
-  assert.ok(paceSpread(uneven)! > 0.2);
-  assert.equal(paceSpread(stretches(speak([[40, 150]]))), null); // only 2 stretches: not enough to judge
+test("uneven pace uses the pace-across-the-take measure (lib/metrics/pace-consistency)", () => {
+  assert.equal(stretches(speak([[60, 150]])).length, 3);
+  assert.deepEqual(pickDrills(input({ words: speak([[60, 150]]) })), []); // steady: no drill
   const [drill] = pickDrills(input({ words: speak([[20, 110], [20, 220], [20, 110]]), wpm: 140 }));
   assert.equal(drill.kind, "uneven");
-  assert.match(drill.measured, /from 11\d words a minute \(around 0:[04]0\) to 2\d\d \(around 0:20\)/);
+  assert.match(drill.measured, /from 1\d\d words a minute \(around 0:\d\d\) to 2\d\d \(around 0:2\d\)/);
 });
 
 test("each mode gets its own drill; poems skip pause and uneven drills", () => {

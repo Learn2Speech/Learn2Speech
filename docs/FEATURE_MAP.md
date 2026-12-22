@@ -181,6 +181,28 @@ takes from before it ("not counted last time").
 | Printed timeline | `components/report/print-timeline.tsx` |
 | Tests | `tests/report.test.ts` |
 
+## Pace across the take (results page)
+
+Did the speaker hold their pace, speed up or slow down? Code only, no AI, nothing saved, works on every old
+recording (it reads the saved transcript's word times). The first and last few seconds are left out (10% of
+the take, 3 to 10 seconds) because slow starts and finishes are normal. The rest is cut into equal parts: two
+halves under 45 seconds, thirds up to 2 minutes, then about 30 seconds each (at most 8). Each part's pace
+counts words starting in it over its speaking time only (pauses over a second left out, the drills' rule).
+A part with under 8 words or 5 seconds of speaking isn't measured; under 2 measured parts, the section is
+hidden. Score = (fastest - slowest) / average: up to 25% "Steady pace", up to 40% "A bit uneven", over that
+"Uneven pace" (cautious until there's real data). Direction = first half of the parts against the second:
+15%+ faster "sped up", 15%+ slower "slowed down", otherwise "up and down". Dramatic readings are described,
+not judged. The display is a sentence plus a small line with each part's number over the target band. The
+"Hold a steady pace" drill and the printed report's "Pace across the take" row use the same numbers.
+
+| Piece | File |
+|---|---|
+| Parts, score, direction, wording | `lib/metrics/pace-consistency.ts` |
+| Results section (sentence and line) | `components/results/pace-consistency.tsx` |
+| Uneven-pace drill | `lib/drills/drills.ts` |
+| Report row | `lib/report/report.ts` (`metricLines`), `components/report/take-report.tsx` |
+| Tests | `tests/pace-consistency.test.ts` |
+
 ## Share card (results page)
 
 - "Share card" in the results header opens a popup with a picture of the take's numbers: words a minute,
@@ -276,8 +298,8 @@ Vercel runs crons only on production deployments). At most 80 emails a run, 0.6 
 ## Practice drills (results page)
 
 One or two short exercises after the coach's feedback, picked by code from the take's numbers (no AI, no
-cost, nothing saved). Four rules: pace off target, filler words, long pauses, uneven pace (pace per
-20-second stretch with long silences left out; spread = standard deviation / average, over 0.2). A rule
+cost, nothing saved). Four rules: pace off target, filler words, long pauses, uneven pace (the "Pace across the take" measure, lib/metrics/pace-consistency.ts, when it
+isn't "Steady pace"). A rule
 only fires when the matching results card is not "good" (lib/metrics/describe.ts), so drills can't
 disagree with the numbers. Gaps share one scale (0 = just past good, 1 = worst label); biggest first, a
 second only at 0.5+ and never two pace drills. Free practice says a part of the take again (quoted from

@@ -9,6 +9,7 @@ import { checkGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
 import { fillerBreakdown } from "@/lib/metrics/filler-breakdown";
 import { DEFAULT_PACE, speechTypeInfo } from "@/lib/topic/speech-types";
 import { AI_NOTE, clock, METHOD_NOTE, metricLines } from "@/lib/report/report";
+import { paceConsistency } from "@/lib/metrics/pace-consistency";
 
 type Done = Recording & { metrics: NonNullable<Recording["metrics"]>; feedback: NonNullable<Recording["feedback"]>; transcript: NonNullable<Recording["transcript"]> };
 
@@ -68,7 +69,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
               <tr><th className="pb-1 font-medium">What</th><th className="pb-1 font-medium">Result</th><th className="pb-1 font-medium">Rating</th><th className="pb-1 font-medium">Judged against</th></tr>
             </thead>
             <tbody className="tabular-nums">
-              {metricLines(metrics, durationMs, pace).map((m) => (
+              {metricLines(metrics, durationMs, pace, paceConsistency(transcript.words, transcript.durationMs, typedTopic?.speechType), typedTopic?.speechType === "dramatic").map((m) => (
                 <tr key={m.label} className="border-t">
                   <td className="py-1.5 pr-3 font-medium">{m.label}</td><td className="py-1.5 pr-3">{m.value}</td>
                   <td className="py-1.5 pr-3">{m.rating}</td><td className="py-1.5 text-muted-foreground">{m.target}{m.label === "Pace" && typeInfo ? ` (${typeInfo.label.toLowerCase()})` : ""}</td>
