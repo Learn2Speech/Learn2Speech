@@ -48,11 +48,11 @@ export default function SpeechTimeline({ metrics, durationMs, words = [] }: Prop
     <figure aria-label="Speech timeline">
       <div className="relative">
         <div className="scan-reveal">
-          <div className="relative flex h-24 items-end gap-[2px]">
+          <div className="relative flex h-28 items-center gap-[2px] sm:gap-[3px]">
             {voiced.map((level, i) => (
               <span
                 key={i}
-                className={`flex-1 rounded-[1px] ${fillerBins.has(i) ? "bg-highlight" : "bg-teal-mark"}`}
+                className={`flex-1 rounded-full ${fillerBins.has(i) ? "bg-highlight" : "bg-teal-mark"}`}
                 // floor of 6% so quiet slices still show as a faint bar and silence reads as the gap it is
                 style={{ height: `${Math.max(level > 0 ? 12 + level * 88 : 3, 3)}%`, opacity: level > 0 ? 1 : 0.35 }}
               />
@@ -86,8 +86,8 @@ export default function SpeechTimeline({ metrics, durationMs, words = [] }: Prop
       </div>
 
       <figcaption className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
-        <span className="flex items-center gap-2"><span className="h-3 w-1 rounded-[1px] bg-highlight" /> filler word</span>
-        <span className="flex items-center gap-2"><span className="h-3 w-1 rounded-[1px] bg-teal-mark" /> speaking</span>
+        <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-highlight" /> filler word</span>
+        <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-teal-mark" /> speaking</span>
         <span className="flex items-center gap-2"><span className="h-2 w-4 border-x border-muted-foreground" /> long pause</span>
       </figcaption>
     </figure>

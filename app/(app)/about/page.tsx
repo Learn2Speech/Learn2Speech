@@ -3,7 +3,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, Play } from "lucide-react";
-import PageHeader from "@/components/page-header";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -53,50 +52,53 @@ const SECTIONS: { heading: string; body?: string; points?: string[] }[] = [
   },
 ];
 
-// The page follows the rest of the site: a 5/7 split, one giant teal number from the content (the specimen),
-// and sections that open with an ink rule, heading on the left and text on the right.
+// Centered opening with the video, the problem as two circles drawn to scale, then short sections in two columns.
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div>
-          <PageHeader title="About Learn2Speech" description="A speech coach that listens to your practice runs and tells you what to fix." />
-          <a
-            href={VIDEO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-4 rounded-lg border border-foreground p-4 transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {/* orange: this is the thing to press on the page */}
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-150 group-active:scale-95">
-              <Play aria-hidden="true" className="size-6 translate-x-0.5 fill-current" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Watch our Congressional App Challenge video</span>
-              <span className="block text-sm text-muted-foreground">Learn2Speech, Congressional App Challenge 2026 (VA-02), on YouTube</span>
-            </span>
-            <ExternalLink aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        </div>
+    <main className="mx-auto w-full max-w-7xl px-6 py-12 sm:py-20">
+      <div className="mx-auto max-w-3xl sm:text-center">
+        <h1 className="text-4xl leading-[1.05] font-bold sm:text-6xl">About Learn2Speech</h1>
+        <p className="mt-4 text-lg text-pretty text-muted-foreground sm:text-xl">A speech coach that listens to your practice runs and tells you what to fix.</p>
+        <a
+          href={VIDEO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-8 flex items-center gap-4 rounded-full bg-accent p-3 pr-6 text-left transition-colors hover:bg-secondary max-sm:rounded-[1.75rem] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          {/* orange: this is the thing to press on the page */}
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-150 group-active:scale-95">
+            <Play aria-hidden="true" className="size-6 translate-x-0.5 fill-current" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Watch our Congressional App Challenge video</span>
+            <span className="block text-sm text-muted-foreground">Learn2Speech, Congressional App Challenge 2026 (VA-02), on YouTube</span>
+          </span>
+          <ExternalLink aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
 
-        {/* the specimen: the problem, set as one giant number */}
-        <section aria-labelledby="problem" className="border-t border-foreground pt-6">
-          <h2 id="problem" className="text-sm font-medium text-muted-foreground">The problem, by the numbers</h2>
-          <p aria-hidden="true" className="mt-4 text-[clamp(6rem,18vw,12rem)] leading-[0.8] font-black tracking-[-0.04em] text-(--brand) tabular-nums">77%</p>
-          <ul className="mt-6 max-w-[60ch] space-y-3 text-lg leading-snug">
+      {/* the circles are drawn to scale: their areas compare 77 with 8 (8% of that 77%, about 6 in 100) */}
+      <section aria-labelledby="problem" className="mt-16 sm:mt-24">
+        <h2 id="problem" className="text-3xl font-bold sm:text-center sm:text-4xl">The problem, by the numbers</h2>
+        <div className="mt-10 grid gap-8 sm:grid-cols-[auto_minmax(0,24rem)] sm:items-center sm:justify-center sm:gap-12">
+          <p aria-hidden="true" className="relative flex size-72 items-center justify-center rounded-full bg-teal text-8xl font-extrabold tracking-[-0.05em] text-teal-foreground sm:size-96 sm:text-9xl">
+            77%
+            <span className="absolute right-3 bottom-3 flex size-20 items-center justify-center rounded-full bg-teal-foreground text-2xl font-bold tracking-tight text-teal ring-8 ring-background sm:right-4 sm:bottom-4 sm:size-27 sm:text-4xl dark:bg-foreground">8%</span>
+          </p>
+          <ul className="space-y-4 text-lg">
             <li>77% of people have some fear of public speaking, making it the number one phobia in the world (Crown Counseling).</li>
             <li className="text-muted-foreground">Only 8% of them ever get professional help, because of cost and access: private speech coaching costs hundreds of dollars.</li>
             <li className="text-muted-foreground">Most speaking anxiety comes from not being prepared, and that&apos;s the part anyone can fix with practice.</li>
           </ul>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <div className="mt-20 space-y-14">
+      <div className="mt-16 gap-x-20 sm:mt-24 lg:columns-2">
         {SECTIONS.map((section) => (
-          <section key={section.heading} className="grid gap-3 border-t border-foreground pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-            <h2 className="text-2xl leading-tight font-semibold">{section.heading}</h2>
-            <div className="max-w-[65ch] text-lg leading-relaxed text-muted-foreground">
+          <section key={section.heading} className="mb-14 break-inside-avoid">
+            <h2 className="bubble from-coach w-fit bg-teal px-6 py-3 text-xl leading-tight font-semibold text-teal-foreground">{section.heading}</h2>
+            <div className="mt-3 leading-relaxed text-muted-foreground">
               {section.body && <p>{section.body}</p>}
               {section.points && (
                 <ul className="list-disc space-y-2 pl-5 marker:text-(--brand)">
@@ -106,12 +108,12 @@ export default function AboutPage() {
             </div>
           </section>
         ))}
-        <p className="border-t pt-6 text-sm text-muted-foreground">
-          Want to try it without an account? Open the <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Tutorial</Link>.
-          {" "}More detail in our <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4">Privacy Policy</Link>.
-          {" "}Questions: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
-        </p>
       </div>
+      <p className="pt-6 text-sm text-muted-foreground">
+        Want to try it without an account? Open the <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Tutorial</Link>.
+        {" "}More detail in our <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4">Privacy Policy</Link>.
+        {" "}Questions: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
+      </p>
     </main>
   );
 }

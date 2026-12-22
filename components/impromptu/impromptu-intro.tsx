@@ -65,10 +65,10 @@ export function useImpromptuIntro(onClose?: () => void) {
                         It trains you to think on your feet.
                     </DialogDescription>
                 </DialogHeader>
-                <ol className="divide-y border-y">
+                <ol className="space-y-1">
                     {STEPS.map((step, i) => (
                         <li key={step.title} className="grid grid-cols-[auto_1fr] gap-x-4 py-3">
-                            <span aria-hidden="true" className="text-3xl leading-[0.9] font-black text-(--brand) tabular-nums">{i + 1}</span>
+                            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-teal font-bold text-teal-foreground">{i + 1}</span>
                             <div>
                                 <p className="font-semibold">{step.title}</p>
                                 <p className="text-sm text-muted-foreground">{step.text}</p>
@@ -79,7 +79,7 @@ export function useImpromptuIntro(onClose?: () => void) {
                 {/* way out on the left, main action on the right, like the other popups */}
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
                     <Button variant="ghost" onClick={() => close(true)} className="h-12 px-6 text-base">Don&apos;t show again</Button>
-                    <Button ref={gotIt} onClick={() => close()} className="h-12 px-6 text-base">Got it</Button>
+                    <Button ref={gotIt} data-sound="none" onClick={() => close()} className="h-12 px-6 text-base">Got it</Button>
                 </div>
             </DialogContent>
         </Dialog>

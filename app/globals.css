@@ -11,12 +11,14 @@
   --color-teal: var(--teal);
   --color-teal-foreground: var(--teal-foreground);
   --color-orange: var(--orange);
+  /* the tint behind Record + Upload in the menus */
+  --color-pair: var(--pair);
   --color-teal-mark: var(--teal-mark);
   --color-highlight: var(--highlight);
   --color-pause: var(--pause);
-  --font-sans: var(--font-archivo);
+  --font-sans: var(--font-lexend);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --font-heading: var(--font-archivo);
+  --font-heading: var(--font-lexend);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -86,8 +88,9 @@
   --teal-on-mark: #8FD3DA;
   --orange: #C4521C;
   --highlight: #C4521C;
+  --pair: color-mix(in oklab, #C4521C 20%, #F3F5F4);
   --pause: #8A9795;
-  --radius: 0.25rem;
+  --radius: 1rem;
   --sidebar: #F3F5F4;
   --sidebar-foreground: #0E1314;
   --sidebar-primary: #C4521C;
@@ -132,6 +135,7 @@
   --teal-on-mark: #4FB3BC;
   --orange: #E8793F;
   --highlight: #E8793F;
+  --pair: color-mix(in oklab, #E8793F 32%, #0C0F10);
   --pause: #3E5156;
   --sidebar: #0C0F10;
   --sidebar-foreground: #E4EAE9;
@@ -192,8 +196,21 @@
   --pause: color-mix(in srgb, var(--teal-foreground) 40%, transparent);
   --highlight: #FF9A6B;
   --teal-mark: var(--teal-on-mark);
+  --accent: color-mix(in srgb, var(--teal-foreground) 16%, var(--teal)); /* the quiet button */
   color: var(--teal-foreground);
 }
+
+/* Speech bubbles, the shape of our logo, are the site's one building block:
+   .bubble from-you   = the speaker's words: teal, tail at the bottom right (add on-teal bg-teal)
+   .bubble from-coach = what Learn2Speech says back: pale, tail at the bottom left (add bg-accent)
+   The tail is the same sharp corner as the logo's and takes the bubble's own colour. */
+.bubble { position: relative; border-radius: 1.75rem; margin-bottom: 1.25rem; }
+.bubble::after { content: ""; position: absolute; top: calc(100% - 1px); width: 1.6rem; height: 1.25rem; background: inherit; }
+.from-you::after { right: 2.5rem; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+/* in the dark theme the two teals are too close to tell who is speaking, so the coach turns grey */
+.dark .from-coach.bg-accent { background-color: var(--secondary); }
+.from-coach::after { left: 2.5rem; clip-path: polygon(0 0, 100% 0, 0 100%); }
+@media print { .bubble { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 
 @layer base {
   * {
@@ -239,6 +256,9 @@
 @keyframes um-in {
   from { font-weight: 100; opacity: 0.4; }
 }
+@keyframes say {
+  from { opacity: 0; transform: scale(0.94); }
+}
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(0.75rem); }
 }
@@ -258,27 +278,66 @@
   .um-wave { animation: um-wave 2400ms cubic-bezier(0.23, 1, 0.32, 1) 900ms 3; }
   .um-wave:nth-of-type(2) { animation-delay: 1500ms; }
   .um-wave:nth-of-type(3) { animation-delay: 2100ms; }
+  /* a bubble grows out of its own tail, like someone starting to talk; the coach's answer comes a beat later */
+  .say { animation: say 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards; transform-origin: 85% 100%; }
+  .say.from-coach { transform-origin: 10% 100%; animation-delay: 350ms; }
+  details[open] .say.from-coach { animation-duration: 260ms; animation-delay: 0ms; }
   /* the headline, text and button follow the word in */
   .rise-in { animation: rise-in 600ms cubic-bezier(0.23, 1, 0.32, 1) 450ms backwards; }
   /* scroll reveal (components/reveal.tsx): the text slides up, then the example after it */
   .reveal > * { opacity: 0; transform: translateY(1.5rem); transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1), transform 600ms cubic-bezier(0.23, 1, 0.32, 1); }
   .reveal > :nth-child(2) { transition-delay: 150ms; }
+  /* the giant "um" waits until you scroll to it */
+  .reveal:not(.is-in) :is(.um-in, .um-wave) { animation-play-state: paused; }
   .reveal.is-in > * { opacity: 1; transform: none; }
   /* Main buttons (components/ui/button.tsx): one springy curve on the press scale, so pressing squishes a
      touch past 0.97 and letting go overshoots a hair before settling (squash and follow-through).
      Colors keep a plain ease so they never overshoot. Under 300 ms. */
-  .press-spring { transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
+  .press-spring { transition: scale 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
   /* Error messages shake once as they appear: small (4 px), quick, so it reads as "no", not as a wobble */
   .shake { animation: shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 }
 /* Mic check (components/record/mic-check.tsx): the green check pops in once with the button spring,
    a small flourish on success (secondary action). transform/opacity only; with reduced motion it just appears. */
+@keyframes beat {
+  from { transform: scale(1.14); }
+}
 @keyframes pop-in {
   from { transform: scale(0.4); opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* the recording dial's last three seconds of thinking time: the clock beats with each tick */
+  .beat { animation: beat 300ms cubic-bezier(0.23, 1, 0.32, 1); }
   .pop-in { animation: pop-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 }
+/* Sliding highlight (components/motion.ts useSlidingPill): the chosen item is teal by itself; while the pill is
+   travelling the item is see-through, so the two never show at once */
+.pill-item { transition: color 180ms ease-out; }
+.pill-item[data-on="true"] { background-color: var(--teal); color: var(--teal-foreground); }
+.pill { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 1.6rem; background-color: var(--teal); opacity: 0; pointer-events: none; }
+:is(.dark) .pill-item[data-on="true"] { background-color: var(--teal-mark); color: var(--background); }
+:is(.dark) .pill { background-color: var(--teal-mark); }
+[data-sliding] .pill-item[data-on="true"] { background-color: transparent; }
+
+/* Results numbers count up to where you landed, once (components/results/metrics-cards.tsx). Pure CSS, so it starts with
+   the first paint: the number never shows, drops to zero and climbs again. Reduced motion shows the final number. */
+@property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.count-up { --n: var(--to); counter-reset: n var(--n); }
+.count-up::after { content: counter(n); }
+@keyframes count-up { from { --n: 0; } }
+
+/* Questions open by growing from where they are, and close the same way. Browsers without this just open them. */
+@media (prefers-reduced-motion: no-preference) {
+  .count-up { animation: count-up 900ms cubic-bezier(0.23, 1, 0.32, 1) 250ms backwards; }
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow-y: clip; transition: height 260ms cubic-bezier(0.23, 1, 0.32, 1), content-visibility 260ms allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+}
+/* the theme button: the new icon turns in (a transition can't be used, next-themes switches them off while it changes) */
+@keyframes icon-in { from { transform: rotate(-90deg) scale(0.5); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .icon-in { animation: icon-in 260ms cubic-bezier(0.23, 1, 0.32, 1); } }
 @keyframes shake {
   20% { transform: translateX(-4px); }
   40% { transform: translateX(4px); }
@@ -289,9 +348,9 @@
 /* Home page: the pace slider. A hairline track with a round orange handle (orange = things you can press or drag); the input itself is
    44px tall so it is easy to grab on a phone. Chrome/Safari and Firefox need separate rules. */
 .pace-range { appearance: none; height: 2.75rem; background: transparent; cursor: ew-resize; touch-action: pan-y; }
-.pace-range::-webkit-slider-runnable-track { height: 2px; background: var(--foreground); }
-.pace-range::-moz-range-track { height: 2px; background: var(--foreground); }
-.pace-range::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: calc(-0.875rem + 1px); border: 0; border-radius: 50%; background: var(--primary); transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+.pace-range::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--teal-mark); }
+.pace-range::-moz-range-track { height: 10px; border-radius: 5px; background: var(--teal-mark); }
+.pace-range::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: calc(-0.875rem + 5px); border: 0; border-radius: 50%; background: var(--primary); transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
 .pace-range::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; background: var(--primary); transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
 .pace-range:active::-webkit-slider-thumb { transform: scale(1.15); }
 .pace-range:active::-moz-range-thumb { transform: scale(1.15); }
@@ -311,7 +370,7 @@ html {
 body { padding-bottom: calc(var(--tour-h, 0px) + var(--notice-h, 0px)); }
 /* History's "Keep chart in view" (lg+ only) pins the chart under the top bar */
 @media (min-width: 64rem) { html { scroll-padding-top: calc(4.5rem + var(--pin-h, 0px)); } }
-[data-tour-active] { outline: 2px solid var(--primary); outline-offset: 0.75rem; border-radius: 0.25rem; }
+[data-tour-active] { outline: 3px solid var(--primary); outline-offset: 0.75rem; border-radius: 1.75rem; }
 /* ...and the other parts lose their colour so the outlined one stands out (figure-ground). Grey, not faded:
    fading dropped their text below 4.5:1 contrast (WCAG 1.4.3); greyscale keeps every word fully readable. */
 [data-tour] { transition: filter 200ms ease-out; }

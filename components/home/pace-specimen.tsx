@@ -25,7 +25,7 @@ export default function PaceSpecimen({ metrics, words }: Props) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-6 border-t border-foreground pt-2">
+      <div className="flex flex-wrap items-center gap-x-6">
         <label htmlFor="pace" className="text-sm font-medium">
           Drag the pace
         </label>
@@ -45,7 +45,7 @@ export default function PaceSpecimen({ metrics, words }: Props) {
       </div>
 
       <p
-        className="mt-1 text-[clamp(1.5rem,3.2vw,2.75rem)] leading-[1.2] font-semibold tracking-[-0.02em] text-pretty"
+        className="mt-4 font-(family-name:--font-archivo) text-[clamp(1.5rem,3.2vw,2.75rem)] leading-[1.2] font-semibold tracking-[-0.02em] text-pretty"
         style={{ fontStretch: `${width}%` }}
       >
         {words.map((word, i) => (

@@ -27,11 +27,11 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
                     <div className="flex shrink-0 gap-1">
                         {script ? (
                             <>
-                                <Button type="button" variant="outline" onClick={onEdit} className="h-10 border-foreground/30!"><Pencil /> Edit</Button>
+                                <Button type="button" variant="outline" onClick={onEdit} className="h-10"><Pencil /> Edit</Button>
                                 <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label="Remove script" title="Remove script" className="size-10"><X /></Button>
                             </>
                         ) : (
-                            <Button type="button" variant="outline" onClick={onEdit} className="h-10 border-foreground/30!"><FileText /> Add a script</Button>
+                            <Button type="button" variant="outline" onClick={onEdit} className="h-10"><FileText /> Add a script</Button>
                         )}
                     </div>
                 )}

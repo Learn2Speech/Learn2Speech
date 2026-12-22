@@ -12,25 +12,29 @@ import { cn } from "@/lib/utils";
 
 type Band = { to: number; tone: Rating["tone"] };
 
-// good = filled with the teal mark color, okay = a mid wash, bad = a faint wash
+// good = the teal mark color, okay = a mid wash, bad = a faint wash
 const BAND_STYLE: Record<Rating["tone"], string> = {
-  good: "bg-teal-mark",
-  okay: "bg-foreground/30",
-  bad: "bg-foreground/12",
+  good: "stroke-teal-mark",
+  okay: "stroke-foreground/30",
+  bad: "stroke-foreground/12",
 };
 
+// A half-circle dial, like a speedometer: the bands run left to right along the arc and the orange dot is you.
+const ARC = "M 14 100 A 86 86 0 0 1 186 100"; // center 100,100, radius 86
+
 function Gauge({ value, min, max, bands }: { value: number; min: number; max: number; bands: Band[] }) {
-  const pct = (n: number) => `${((Math.min(Math.max(n, min), max) - min) / (max - min)) * 100}%`;
+  const part = (n: number) => (Math.min(Math.max(n, min), max) - min) / (max - min); // 0 = left end, 1 = right end
+  const angle = Math.PI * (1 - part(value));
   return (
-    <div aria-hidden="true" className="relative mt-5 h-1.5">
+    <svg viewBox="0 0 200 112" aria-hidden="true" className="absolute inset-x-0 top-0 h-auto w-full fill-none">
       {bands.map((band, i) => {
-        const from = i === 0 ? min : bands[i - 1].to; // each band starts where the one before ends
-        const width = `${((band.to - from) / (max - min)) * 100}%`;
-        return <span key={i} className={`absolute inset-y-0 ${BAND_STYLE[band.tone]}`} style={{ left: pct(from), width }} />;
+        const from = part(i === 0 ? min : bands[i - 1].to); // each band starts where the one before ends
+        const gap = i === bands.length - 1 ? 0 : 0.012;
+        return <path key={i} d={ARC} pathLength={1} strokeWidth={14} strokeDasharray={`0 ${from} ${part(band.to) - from - gap} 2`} className={BAND_STYLE[band.tone]} />;
       })}
-      {/* where you landed */}
-      <span className="absolute -top-1.5 h-[18px] w-0.5 -translate-x-1/2 bg-orange" style={{ left: pct(value) }} />
-    </div>
+      {/* where you landed (rounded, so the server and the browser write the same number) */}
+      <circle cx={(100 + 86 * Math.cos(angle)).toFixed(2)} cy={(100 - 86 * Math.sin(angle)).toFixed(2)} r={10} strokeWidth={4} className="fill-orange stroke-background" />
+    </svg>
   );
 }
 
@@ -46,25 +50,28 @@ type ReadoutProps = {
 
 function Readout({ label, value, unit, rating, target, gauge, goal }: ReadoutProps) {
   return (
-    <div className="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
-      <p className="text-base text-muted-foreground">{label}</p>
-      {/* flex-wrap lets the unit drop below the number when the column is narrow */}
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-heading text-5xl font-medium tracking-[-0.04em]"> 
-        {value}
-        <span className="text-sm font-normal tracking-normal whitespace-nowrap text-muted-foreground">{unit}</span>
-      </p>
-      {gauge && <Gauge {...gauge} />}
-      <p className="mt-4 text-lg font-medium">{rating.label}</p>
+    <div className="text-center">
+      <p className="mb-4 text-lg font-semibold">{label}</p>
+      {/* the number sits inside its dial */}
+      <div className="relative mx-auto flex aspect-[200/112] w-full max-w-64 flex-col items-center justify-end">
+        {gauge && <Gauge {...gauge} />}
+        <p className="text-6xl leading-none font-bold tracking-[-0.04em] tabular-nums">
+          {/* counts up to it (globals.css); screen readers get the number itself */}
+          {typeof value === "number" ? <><span className="sr-only">{value}</span><span aria-hidden="true" className="count-up" style={{ "--to": value } as React.CSSProperties} /></> : value}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{unit}</p>
+      </div>
+      <p className="mt-4 text-lg font-semibold">{rating.label}</p>
       {/* the goal: one size up from a caption so it gets read, still muted so the number stays the star */}
       <p className="mt-0.5 text-base text-muted-foreground">{target}</p>
       {/* the personal goal sits beside the coaching target: hit or miss in words, with an icon, never colour alone */}
       {goal && (
-        <p className="mt-3 flex items-start gap-1.5 border-t pt-3 text-base">
-          {goal.met === true && <Check className="mt-0.5 size-4.5 shrink-0 text-green-700 dark:text-green-400" aria-hidden="true" />}
+        <p className="mt-2 flex items-start justify-center gap-1.5 text-base">
+          {goal.met === true && <Check className="mt-0.5 size-4.5 shrink-0 text-green-800 dark:text-green-400" aria-hidden="true" />}
           {goal.met === false && <X className="mt-0.5 size-4.5 shrink-0 text-destructive" aria-hidden="true" />}
           <span>
             <span className="text-muted-foreground">Your goal, {goal.target}: </span>
-            <span className={cn("font-semibold", goal.met === true ? "text-green-700 dark:text-green-400" : goal.met === false ? "text-destructive" : "font-normal text-muted-foreground")}>
+            <span className={cn("font-semibold", goal.met === true ? "text-green-800 dark:text-green-400" : goal.met === false ? "text-destructive" : "font-normal text-muted-foreground")}>
               {goal.met === true ? "Met" : goal.met === false ? `Missed, ${goal.detail.charAt(0).toLowerCase()}${goal.detail.slice(1)}` : goal.detail}
             </span>
           </span>
@@ -95,7 +102,7 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
   const checks = goals ? checkGoals(metrics, durationMs, goals, typedTopic) : null;
   return (
     <>
-    <div className="grid divide-y border-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <div className="grid gap-12 py-4 sm:grid-cols-3 sm:gap-8">
       <Readout
         label="Pace"
         value={metrics.wordsPerMinute || "–"}
@@ -131,7 +138,7 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
       />
     </div>
     {goals && (
-      <p className="mt-3 text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-sm text-muted-foreground">
         {hasGoals(goals) ? "Your goals are set on the Progress page. " : "Want your own targets? "}
         <Link href="/progress#goals-heading" className="font-medium text-foreground underline underline-offset-4">
           {hasGoals(goals) ? "Change your goals" : "Set personal goals"}

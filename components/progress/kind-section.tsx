@@ -3,7 +3,7 @@
 // lib/progress/progress.ts, so the sentences, the verdicts and the charts always agree.
 import Link from "next/link";
 import { Award } from "lucide-react";
-import { Sparkline } from "@/components/history/progress-chart";
+import { Bars } from "@/components/history/progress-chart";
 import { cn } from "@/lib/utils";
 import {
   KIND_TITLES, MIN_TREND_TAKES, bestTake, fillerRate, formatRate, offPace, pauseRate, summarySentences, trend,
@@ -130,7 +130,7 @@ function Trends({ takes, changes, recent }: { takes: Take[]; changes: MetricChan
                 <span className="text-muted-foreground">, {c.detail}</span>
               </span>
             </p>
-            <div className="mt-4"><Sparkline values={c.values} band={c.band} /></div>
+            <div className="mt-4"><Bars values={c.values} band={c.band} /></div>
             <p className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{firstDate}</span><span>{lastDate}</span></p>
             <p className="mt-2 text-sm text-muted-foreground">{c.hint}</p>
           </div>

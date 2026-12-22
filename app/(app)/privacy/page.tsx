@@ -4,7 +4,7 @@
 // (new data, new service, new way to delete), update this page and the date below.
 import type { Metadata } from "next";
 import Link from "next/link";
-import PageHeader from "@/components/page-header";
+import ReadingPage from "@/components/reading-page";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
@@ -93,25 +93,9 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
-      <PageHeader title="Privacy Policy" description="Last updated December 21, 2026" />
-      <div className="space-y-6">
-        {SECTIONS.map((section) => (
-          <section key={section.heading} id={section.id} className="space-y-2">
-            <h2 className="text-lg font-semibold">{section.heading}</h2>
-            {section.body && <p className="leading-relaxed text-muted-foreground">{section.body}</p>}
-            {section.points && (
-              <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-muted-foreground marker:text-brand">
-                {section.points.map((point) => <li key={point}>{point}</li>)}
-              </ul>
-            )}
-          </section>
-        ))}
-        <p className="text-sm text-muted-foreground">
-          Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
-          {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
-        </p>
-      </div>
-    </main>
+    <ReadingPage title="Privacy Policy" updated="Last updated December 21, 2026" sections={SECTIONS}>
+      Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
+      {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
+    </ReadingPage>
   );
 }

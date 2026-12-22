@@ -101,7 +101,7 @@ export default function RedoCompare({ earlier, earlierId, earlierName, current }
   return (
     <section aria-labelledby="redo-compare-title" className="mb-16 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div>
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Your redo</p>
+        <p className="text-sm text-muted-foreground">Your redo</p>
         <h2 id="redo-compare-title" className="mt-2 text-3xl leading-[1.1] font-semibold sm:text-4xl">
           {improved ? improved.headline!(improved.show(improved.before), improved.show(improved.after)) : "Your two takes, side by side."}
         </h2>

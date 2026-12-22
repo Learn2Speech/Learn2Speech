@@ -6,7 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, CircleCheck, Copy } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import IconSwap from "@/components/ui/icon-swap";
 import { Label } from "@/components/ui/label";
+import Segments from "@/components/ui/segments";
+import { playSound } from "@/components/ui-sounds";
 import { AuthMessage } from "@/components/auth/auth-card";
 import { createClient } from "@/lib/supabase";
 import { FEEDBACK_KINDS, MAX_MESSAGE_LENGTH, quickFeedbackProblem, type FeedbackKind } from "@/lib/contact/quick-check";
@@ -51,6 +54,7 @@ export default function ContactForm() {
       const result = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(result.error || "Couldn't send it. Please try again, or email us.");
       setSent(true);
+      playSound("success");
       setMessage("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't send it. Please try again, or email us.");
@@ -73,31 +77,25 @@ export default function ContactForm() {
     <div className="grid gap-8">
       {sent ? (
         // role="status": screen readers announce the thank-you. rise-in: it slides up as the form goes (off with reduced motion)
-        <div ref={thanksRef} tabIndex={-1} role="status" className="rise-in rounded-lg border border-green-600/30 bg-green-600/10 p-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" style={{ animationDelay: "0ms" }}>
+        <div ref={thanksRef} tabIndex={-1} role="status" className="rise-in rounded-[1.75rem] border border-green-600/30 bg-green-600/10 p-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" style={{ animationDelay: "0ms" }}>
           <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-700 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">Thanks for the feedback!</p>
           <p className="mt-2 text-lg text-muted-foreground">It&apos;s been sent to our team. If it needs an answer, we&apos;ll reply to the email on your account.</p>
-          <Button variant="outline" onClick={() => setSent(false)} className="mt-5 h-11 border-foreground/30! px-5">Send another</Button>
+          <Button variant="outline" onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>
         </div>
       ) : (
         <form onSubmit={send} className="grid gap-6">
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium">What is it about?</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-lg border bg-secondary p-1 sm:flex sm:w-fit">
-              {FEEDBACK_KINDS.map((k) => (
-                <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-                  className={`min-h-11 rounded-md px-3 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${kind === k ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
-                  {k}
-                </button>
-              ))}
-            </div>
+            <Segments options={FEEDBACK_KINDS.map((k) => [k, k] as const)} value={kind} onChange={setKind}
+              className="grid grid-cols-2 gap-1 rounded-[1.6rem] bg-card p-1 sm:flex sm:w-fit" itemClassName="min-h-11" />
           </fieldset>
 
           <div className="grid gap-2">
             <Label htmlFor="contact-message">Your message</Label>
             <textarea id="contact-message" required maxLength={MAX_MESSAGE_LENGTH} rows={6} value={message}
               onChange={(e) => { setMessage(e.target.value); setError(""); }} placeholder={HINTS[kind]}
-              className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" />
+              className="w-full rounded-2xl border-2 border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
           </div>
 
           {error && <AuthMessage kind="error">{error}</AuthMessage>}
@@ -115,12 +113,12 @@ export default function ContactForm() {
         </form>
       )}
 
-      <div className="border-t pt-5">
+      <div className="pt-2">
         <p className="text-muted-foreground">Rather use email? Write to us:</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <a href={`mailto:${EMAIL}`} className="text-lg font-medium break-all underline underline-offset-4">{EMAIL}</a>
           <Button type="button" variant="outline" onClick={copy}>
-            {copied === "copied" ? <Check /> : <Copy />}
+            <IconSwap swapped={copied === "copied"} from={Copy} to={Check} />
             <span aria-live="polite">{copied === "copied" ? "Copied" : copied === "failed" ? "Couldn't copy" : "Copy address"}</span>
           </Button>
         </div>

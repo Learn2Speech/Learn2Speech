@@ -15,7 +15,7 @@ export default function GlobalNotFound() {
       <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <NotFound />
       </div>
-      <SiteFooter className="border-t" />
+      <SiteFooter />
     </>
   );
 }

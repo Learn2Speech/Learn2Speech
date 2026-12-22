@@ -9,7 +9,7 @@ import { LogoMark } from "@/components/brand/logo";
 
 const STAGES = [
   { title: "Saving your recording", text: "It goes into your private storage. Only you can open it." },
-  { title: "Listening to it", text: "Timing every word, counting fillers and pauses, then writing your coaching. This can take a few minutes." },
+  { title: "Listening to it", text: "Timing every word, counting fillers and pauses, then writing your coaching. This can take a few minutes. With sounds on, you'll hear a chime when it's ready." },
 ];
 
 // Things worth knowing while you wait: speaking habits to try next time, how we score you, and features
@@ -84,14 +84,14 @@ export default function Waiting({ stage, fileName, progress = null }: { stage: 0
         ))}
       </div>
 
-      <p className="mt-6 flex items-baseline justify-between gap-4 border-t border-foreground pt-3 text-sm">
+      <p className="mt-6 flex items-baseline justify-between gap-4 text-sm">
         <span className="min-w-0 truncate font-medium">{fileName}</span>
         <span className="text-muted-foreground tabular-nums">{clock}</span>
       </p>
 
       <ol className="mt-6 space-y-5">
         {STAGES.map((item, i) => (
-          <li key={item.title} className={`grid grid-cols-[2rem_1fr] gap-x-3 ${i > stage ? "opacity-40" : ""}`}>
+          <li key={item.title} className={`grid grid-cols-[2rem_1fr] gap-x-3 ${i > stage ? "text-muted-foreground" : ""}`}>
             <span aria-hidden="true" className="text-2xl leading-none font-black text-(--brand) tabular-nums">
               {i < stage ? <Check className="size-6" strokeWidth={3} /> : i + 1}
             </span>
@@ -118,10 +118,10 @@ export default function Waiting({ stage, fileName, progress = null }: { stage: 0
       {/* Our logo "says" the tip: it nods as each new tip starts and the words come in one after another.
           key={tip} restarts both animations. aria-hidden: the tips are extra, and reading a new one every
           6 seconds would be noise. Motion lives in globals.css (.talk, .word-in), off with reduced motion. */}
-      <div key={tip} aria-hidden="true" className="mt-8 flex items-start gap-4 border-t pt-5">
+      <div key={tip} aria-hidden="true" className="mt-8 flex items-end gap-4">
         <LogoMark className="talk h-10 w-auto shrink-0 sm:h-12" />
-        <div>
-          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">While you wait</p>
+        <div className="bubble from-coach say flex-1 bg-accent px-6 py-5">
+          <p className="text-sm text-muted-foreground">While you wait</p>
           <p className="mt-1 text-xl leading-snug font-semibold text-pretty sm:text-2xl">
             {tip.split(" ").map((word, i) => (
               <span key={i}>

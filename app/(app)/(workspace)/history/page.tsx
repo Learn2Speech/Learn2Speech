@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mic, Upload } from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase-server"
 import PageHeader from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -40,13 +40,12 @@ async function RecordingsList() {
     }
     if (data.length === 0) {
         return (
-            <div className="border-y border-foreground py-14">
+            <div className="flex flex-col items-center bubble from-coach bg-accent px-6 py-16 text-center">
                 <p className="text-3xl font-semibold">No recordings yet</p>
-                <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">Record a practice run right here in your browser, about anything, and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
-                {/* recording in the browser is the shortest way to a first result (no file needed) */}
-                <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href="/record" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}>Record your first run</Link>
-                    <Link href="/upload" className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 border-foreground/30! px-6" })}>Upload a file instead</Link>
+                <p className="mt-2 text-lg text-muted-foreground">Record or upload a practice run and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link href="/record" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}><Mic /> Record a speech</Link>
+                    <Link href="/upload" className={buttonVariants({ size: "lg", variant: "outline", className: "h-12 bg-background px-6" })}><Upload /> Upload a file</Link>
                 </div>
             </div>
         );
@@ -107,8 +106,8 @@ function ListSkeleton() {
 
 export default function HistoryPage() {
     return (
-        <main className="mx-auto w-full max-w-7xl px-6 py-12">
-            <PageHeader title="Your recordings" description="Every speech you've uploaded, newest first." />
+        <main className="w-full py-8 sm:py-10">
+            <PageHeader title="Your recordings" description="Every speech you've recorded or uploaded, newest first." />
             <Suspense fallback={<ListSkeleton />}>
                 <RecordingsList />
             </Suspense>

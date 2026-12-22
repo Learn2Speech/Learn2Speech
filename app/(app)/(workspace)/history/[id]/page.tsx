@@ -128,6 +128,11 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         )}
         <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
           createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name} />
+        {/* the moment people have an opinion about the feedback, so ask here */}
+        <p className="mt-14 text-muted-foreground print:hidden">
+          Does this feedback look right? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Tell us</Link>, or{" "}
+          <Link href="/support" className="font-medium text-foreground underline underline-offset-4">help keep Learn2Speech free</Link>.
+        </p>
       </>
     );
   }
@@ -180,7 +185,7 @@ function ResultsSkeleton() {
 
 export default function RecordingPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12">
+    <main className="w-full py-8">
       <Link href="/history" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> All recordings
       </Link>

@@ -48,7 +48,7 @@ function ScriptForm({initial, onSave, onCancel}: {initial: string; onSave: (scri
                 </p>
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button type="button" variant="outline" onClick={onCancel} className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+                <Button type="button" variant="outline" onClick={onCancel} className="h-12 px-6 text-base">Cancel</Button>
                 <Button type="submit" disabled={!enough} className="h-12 px-6 text-base">Save script</Button>
             </div>
         </form>

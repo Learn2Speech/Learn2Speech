@@ -39,7 +39,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
 
     function onHeard() {
         setHeard(true);
-        playSound("tick", 1); // a soft high tick that sits on the check appearing (muted with the top-bar switch)
+        playSound("success"); // two rising notes that sit on the check appearing (muted with the top-bar switch)
     }
 
     function close() {

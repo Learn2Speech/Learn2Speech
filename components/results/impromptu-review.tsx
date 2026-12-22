@@ -56,12 +56,12 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
 }) {
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-      <div>
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Impromptu topic</p>
-        <h2 className="mt-2 text-3xl leading-[1.1] font-semibold sm:text-4xl">{topic}</h2>
+      <div className="bubble from-coach self-start bg-accent p-6 sm:p-9">
+        <p className="text-sm text-muted-foreground">Impromptu topic</p>
+        <h2 className="mt-1 text-2xl leading-[1.25] font-semibold sm:text-3xl">{topic}</h2>
       </div>
       {review ? (
-        <ul className="divide-y border-y">
+        <ul className="divide-y">
           <Row title="Stayed on topic" check={review.onTopic} />
           <Row title="Structure" check={review.structure}>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">

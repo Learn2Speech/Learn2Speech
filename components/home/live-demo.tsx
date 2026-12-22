@@ -68,50 +68,50 @@ export default function LiveDemo({ metrics, durationMs, words }: Props) {
       </p>
 
       <div aria-hidden="true">
-        <div className="relative">
-          <div className="flex h-28 items-end gap-[3px] sm:h-28">
-            {voiced.map((level, i) => (
-              <span
-                key={i}
-                className={`flex-1 rounded-[1px] transition-opacity duration-150 ease-out ${fillerBins.has(i) ? "bg-highlight" : "bg-teal-mark"}`}
-                style={{ height: `${level > 0 ? 14 + level * 86 : 3}%`, opacity: i <= shownBin ? (level > 0 ? 1 : 0.35) : 0.12 }}
-              />
+        {/* you: the speech, lighting up word by word with its sound wave */}
+        <div className="bubble from-you say on-teal bg-teal p-6 sm:p-9">
+          <p className="text-sm text-muted-foreground">Example: an 18-second practice run about sleep</p>
+          <p className="mt-4 text-lg leading-relaxed font-medium text-pretty sm:text-2xl sm:leading-[1.5]">
+            {words.map((word, i) => {
+              const lit = seen(word.start);
+              const filler = fillerStarts.has(word.start);
+              return (
+                <span key={i}>
+                  <span className={`-mx-1 rounded-full px-1 transition-colors duration-150 ease-out ${lit ? "text-foreground" : "text-muted-foreground"} ${lit && filler ? "bg-highlight/35" : ""}`}>
+                    {word.text}
+                  </span>{" "}
+                </span>
+              );
+            })}
+          </p>
+          <div className="relative mt-6">
+            <div className="flex h-16 items-center gap-[2px] sm:h-20 sm:gap-1">
+              {voiced.map((level, i) => (
+                <span
+                  key={i}
+                  className={`flex-1 rounded-full transition-opacity duration-150 ease-out ${fillerBins.has(i) ? "bg-highlight" : "bg-teal-mark"}`}
+                  style={{ height: `${level > 0 ? 14 + level * 86 : 5}%`, opacity: i <= shownBin ? (level > 0 ? 1 : 0.5) : 0.2 }}
+                />
+              ))}
+            </div>
+            {/* the playhead: a line that spans the full width, moved with transform only */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div ref={lineRef} className="h-full w-full border-r-2 border-foreground" style={{ transform: "translateX(-100%)" }} />
+            </div>
+          </div>
+        </div>
+
+        {/* the coach: counts along as the line passes each one */}
+        <div className="bubble from-coach say mr-6 bg-accent p-5 sm:mr-20 sm:p-7">
+          <dl className="grid grid-cols-3 gap-4">
+            {[["filler words", fillersSoFar], ["long pauses", pausesSoFar], ["words a minute", metrics.wordsPerMinute]].map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse justify-end">
+                <dt className="mt-1 text-sm leading-tight text-muted-foreground">{label}</dt>
+                <dd className="text-4xl leading-none font-bold text-(--brand) tabular-nums sm:text-5xl">{value}</dd>
+              </div>
             ))}
-          </div>
-          {/* the playhead: a 1px line that spans the full width, moved with transform only */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-full overflow-hidden">
-            <div ref={lineRef} className="h-full w-full border-r border-foreground" style={{ transform: "translateX(-100%)" }} />
-          </div>
+          </dl>
         </div>
-
-        {/* live counters */}
-        <div className="mt-5 flex flex-wrap items-end gap-x-10 gap-y-4 border-t pt-5">
-          <p className="text-sm text-muted-foreground">
-            Fillers <span className="ml-1 text-3xl font-medium inline-block min-w-[1ch] text-foreground">{fillersSoFar}</span>
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Long pauses <span className="ml-1 text-3xl font-medium inline-block min-w-[1ch] text-foreground">{pausesSoFar}</span>
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Pace <span className="ml-1 text-3xl font-medium inline-block min-w-[1ch] text-foreground">{metrics.wordsPerMinute}</span> words/min
-          </p>
-        </div>
-
-        {/* the transcript lights up as the playhead passes each word */}
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-pretty sm:text-xl">
-          {words.map((word, i) => {
-            const lit = seen(word.start);
-            const filler = fillerStarts.has(word.start);
-            return (
-              <span
-                key={i}
-                className={`transition-colors duration-150 ease-out ${lit ? "text-foreground" : "text-muted-foreground"} ${lit && filler ? "bg-highlight/30" : ""}`}
-              >
-                {word.text}{" "}
-              </span>
-            );
-          })}
-        </p>
       </div>
     </div>
   );

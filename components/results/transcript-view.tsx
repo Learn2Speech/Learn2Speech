@@ -104,8 +104,8 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="mr-1 text-2xl font-semibold sm:text-3xl">Transcript</h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 className="text-2xl font-semibold">Transcript</h2>
           <CopyTranscriptButton text={transcript.text} />
           <Button variant="outline" onClick={download} className="print:hidden"><Download /> Download .txt</Button>
         </div>
@@ -193,14 +193,14 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
       <div ref={boxRef} onKeyDown={onKeyDown}
         role={canPlay ? "group" : undefined} aria-label={canPlay ? "Transcript words: press Enter on a word to play from there" : undefined}
         tabIndex={canPlay ? undefined : 0}
-        className="relative mt-4 max-h-[32rem] overflow-y-auto border-y py-5 text-xl leading-[1.7] sm:text-2xl sm:leading-[1.65] print:max-h-none print:overflow-visible">
+        className="relative mt-4 max-h-[32rem] overflow-y-auto rounded-[1.75rem] bg-card p-6 text-lg leading-[1.75] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8 sm:text-xl sm:leading-[1.75] print:max-h-none print:overflow-visible">
         {words.length === 0
           ? transcript.text
           : words.map((word, i) => {
               const pause = pausesAfter.get(word.end);
               const match = matchOf.get(i);
               const text = fillerStarts.has(word.start)
-                ? <mark className="rounded bg-highlight/30 px-1 font-medium text-foreground">{word.text}</mark>
+                ? <mark className="rounded-full bg-highlight/30 px-1.5 font-medium text-foreground">{word.text}</mark>
                 : word.text;
               const matchClass = match === undefined ? "" : match === current ? "bg-brand/40 ring-2 ring-brand" : "bg-brand/15 ring-1 ring-brand/60";
               return (

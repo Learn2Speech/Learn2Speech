@@ -9,16 +9,16 @@ export default function TopicReview({ review }: { review: Review }) {
   const type = speechTypeInfo(review.speechType);
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-      <div>
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Your topic</p>
-        <h2 className="mt-2 text-3xl leading-[1.1] font-semibold break-words sm:text-4xl">{review.topic}</h2>
-        <p className="mt-4 max-w-[45ch] text-lg text-muted-foreground">
+      <div className="bubble from-coach self-start bg-accent p-6 sm:p-9">
+        <p className="text-sm text-muted-foreground">Your topic</p>
+        <h2 className="mt-1 text-2xl leading-[1.25] font-semibold break-words sm:text-4xl">{review.topic}</h2>
+        <p className="mt-4 max-w-[45ch] text-muted-foreground">
           Judged as a {type.label.toLowerCase()}, so your pace target is {type.pace.low} to {type.pace.high} words per minute.
         </p>
       </div>
       <div>
         {review.onTopic && (
-          <div className="border-t py-5">
+          <div className="pb-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-lg font-semibold">Stayed on topic</p>
               <Rating rating={review.onTopic.rating} />
@@ -26,9 +26,9 @@ export default function TopicReview({ review }: { review: Review }) {
             <p className="mt-2 max-w-[75ch] text-muted-foreground">{review.onTopic.comment}</p>
           </div>
         )}
-        <h3 className="border-t pt-5 text-2xl font-semibold">Tips for your topic</h3>
+        <h3 className="text-2xl font-semibold">Tips for your topic</h3>
         {review.tips.length > 0 ? (
-          <ol className="mt-4 divide-y border-y">
+          <ol className="mt-2 divide-y">
             {review.tips.map((tip, i) => (
               <li key={i} className="grid grid-cols-[auto_1fr] gap-x-5 py-4">
                 <span aria-hidden="true" className="text-3xl leading-[0.9] font-black text-(--brand) tabular-nums">{i + 1}</span>

@@ -8,7 +8,7 @@ export default function ScriptReview({ review, pace }: { review: Review; pace?: 
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div>
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Your script</p>
+        <p className="text-sm text-muted-foreground">Your script</p>
         <h2 className="mt-2 text-3xl leading-[1.1] font-semibold sm:text-4xl">
           You said <span className="text-(--brand) tabular-nums">{review.coverage}%</span> of your script.
         </h2>

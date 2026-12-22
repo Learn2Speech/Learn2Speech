@@ -7,13 +7,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ExpandingButton from "@/components/ui/expanding-button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import { createClient } from "@/lib/supabase";
 
 // compact: the red trash-can icon used on each History row (name says which recording, for screen readers)
 // videoPaths: a video recording's video and body-tracking files (migration 0014 lets owners delete their own)
-export default function DeleteRecordingButton({ id, filePath, videoPaths = [], compact, name }: { id: string; filePath: string; videoPaths?: (string | null)[]; compact?: boolean; name?: string }) {
+export default function DeleteRecordingButton({ id, filePath, videoPaths = [], compact, name, onDeleted }: { onDeleted?: () => void; id: string; filePath: string; videoPaths?: (string | null)[]; compact?: boolean; name?: string }) {
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -39,17 +40,20 @@ export default function DeleteRecordingButton({ id, filePath, videoPaths = [], c
       setDeleting(false);
       return;
     }
-    router.push("/history");
+    if (onDeleted) {
+      setOpen(false);
+      onDeleted(); // on the History list: the row slides away, then the list closes the gap
+    } else router.push("/history");
     router.refresh(); // so the History list doesn't show the deleted row from before
   }
 
   return (
     <>
       {compact ? (
-        <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label={`Delete ${name ?? "recording"}`} title="Delete"
-          className="size-10 text-destructive hover:bg-destructive/10 hover:text-destructive">
+        <ExpandingButton label="Delete" onClick={() => setOpen(true)} aria-label={`Delete ${name ?? "recording"}`}
+          className="text-destructive hover:bg-destructive/10 hover:text-destructive">
           <Trash2 />
-        </Button>
+        </ExpandingButton>
       ) : (
         <Button variant="outline" onClick={() => setOpen(true)}>
           <Trash2 /> Delete recording

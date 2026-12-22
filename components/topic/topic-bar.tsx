@@ -24,11 +24,11 @@ export default function TopicBar({topic, onChange, onRemove, locked, className}:
                 <div className="flex shrink-0 gap-1">
                     {topic ? (
                         <>
-                            <Button type="button" variant="outline" onClick={onChange} data-topic-button className="h-10 border-foreground/30!"><Pencil /> Change</Button>
+                            <Button type="button" variant="outline" onClick={onChange} data-topic-button className="h-10"><Pencil /> Change</Button>
                             <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label="Go topic-free" title="Go topic-free" className="size-10"><X /></Button>
                         </>
                     ) : (
-                        <Button type="button" variant="outline" onClick={onChange} data-topic-button className="h-10 border-foreground/30!"><Plus /> Add a topic</Button>
+                        <Button type="button" variant="outline" onClick={onChange} data-topic-button className="h-10"><Plus /> Add a topic</Button>
                     )}
                 </div>
             )}

@@ -30,7 +30,7 @@ export default function TopicRejectedDialog({open, topic, reason, onTopicFree, o
                 )}
                 <p className="text-muted-foreground">Go topic-free to remove it and get general feedback now, or change it.</p>
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <Button variant="outline" onClick={onChangeTopic} className="h-12 border-foreground/30! px-6 text-base">Change topic</Button>
+                    <Button variant="outline" onClick={onChangeTopic} className="h-12 px-6 text-base">Change topic</Button>
                     <Button onClick={onTopicFree} className="h-12 px-6 text-base">Go topic-free</Button>
                 </div>
             </DialogContent>

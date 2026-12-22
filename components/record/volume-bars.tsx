@@ -68,10 +68,10 @@ export default function VolumeBars({stream, onHeard, onQuiet}: {stream: MediaStr
     }, [stream]);
 
     return (
-        <div aria-hidden="true" className="flex h-12 items-end gap-1">
+        <div aria-hidden="true" className="flex h-8 items-center gap-1 sm:h-12">
             {Array.from({length: BARS}, (_, i) => (
                 <span key={i} ref={(el) => { barsRef.current[i] = el; }}
-                    className="h-full w-1.5 origin-bottom rounded-full bg-brand transition-transform duration-75"
+                    className="h-full w-1 rounded-full bg-teal-mark sm:w-1.5 transition-transform duration-75"
                     style={{transform: "scaleY(0.08)"}} />
             ))}
         </div>

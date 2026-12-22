@@ -9,11 +9,13 @@ import Link from "next/link";
 import {FileAudio, LockKeyhole, Trash2, Upload as UploadIcon} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import Waiting from "@/components/upload/waiting";
+import PageHeader from "@/components/page-header";
 import PracticeSwitch from "@/components/practice-switch";
 import TopicBar from "@/components/topic/topic-bar";
 import ScriptBar from "@/components/script/script-bar";
 import {useScript} from "@/components/script/use-script";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
+import {playSound} from "@/components/ui-sounds";
 import {Button} from "@/components/ui/button";
 
 export default function UploadPage() {
@@ -34,6 +36,7 @@ export default function UploadPage() {
     function choose(chosen: File | null) {
         setMessage("");
         setChosen(chosen);
+        if (chosen) playSound("drop");
     }
 
     function handleUpload(event: React.FormEvent) {
@@ -45,34 +48,26 @@ export default function UploadPage() {
     const working = message.startsWith("Analyzing");
 
     return (
-        <main className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <main className="w-full flex-1 py-6 sm:py-10">
             {topicFlow.dialogs}
             {scriptFlow.dialog}
-            <div>
-                <PracticeSwitch current="/upload" />
-                <h1 className="text-4xl leading-[1.02] font-semibold sm:text-5xl">Upload a practice run</h1>
-                <p className="mt-4 max-w-[40ch] text-lg text-muted-foreground">
-                    Choose a recording of yourself speaking. Shorter clips give faster feedback.
-                </p>
-                <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-                    <LockKeyhole className="size-4" /> Only you can see your recordings.
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                    Not sure what you&apos;ll get? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link>
-                </p>
-            </div>
+            <PracticeSwitch current="/upload" />
+            <PageHeader title="Upload a practice run"
+                description="Choose a recording of yourself speaking. Shorter clips give faster feedback." />
 
             {/* While it's saving and analyzing, the form is swapped for the waiting screen */}
             {busy && file ? (
                 <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
-                <form onSubmit={handleUpload} className="space-y-5">
-                    <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} className="border-b pb-4" />
-                    <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} className="border-b pb-4" />
+                // the file picker fills the middle; settings and help sit in a column beside it
+                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
+                <form onSubmit={handleUpload} className="min-w-0 space-y-5">
                     {/* the whole dashed box is the label, so clicking anywhere in it opens the file picker */}
                     <label htmlFor="audio"
-                        className="flex min-h-56 cursor-pointer flex-col items-start justify-center gap-3 rounded-lg border-2 border-dashed border-input px-6 py-12 transition-colors duration-150 hover:border-brand hover:bg-muted has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
-                        {file ? <FileAudio className="size-8 text-brand" /> : <UploadIcon className="size-8 text-muted-foreground" />}
+                        className={`${file ? "min-h-48" : "min-h-64 sm:min-h-96"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
+                        <span className="flex size-20 items-center justify-center rounded-full bg-teal text-teal-foreground dark:bg-teal-mark dark:text-background [&_svg]:size-9">
+                            {file ? <FileAudio /> : <UploadIcon />}
+                        </span>
                         {file ? (
                             <span>
                                 <span className="block text-2xl font-semibold break-all">{file.name}</span>
@@ -81,7 +76,9 @@ export default function UploadPage() {
                         ) : (
                             <span>
                                 <span className="block text-2xl font-semibold">Choose an audio file</span>
-                                <span className="mt-1 block text-muted-foreground">MP3, WAV or M4A, up to 50 MB. The first 10 minutes are analyzed</span>
+                                <span className="mt-1 block text-muted-foreground">
+                                    MP3, WAV or M4A, up to 50 MB. The first 10 minutes are analyzed
+                                </span>
                             </span>
                         )}
                         {/* accept only filters the file picker; real checks happen in validateAudio */}
@@ -95,7 +92,7 @@ export default function UploadPage() {
                     </label>
                     {file && (
                         <div className="space-y-2">
-                            <p className="text-sm text-muted-foreground">Listen first to check it\u2019s the right one.</p>
+                            <p className="text-sm text-muted-foreground">Listen first to check it&apos;s the right one.</p>
                             <audio controls src={previewUrl} aria-label={`Preview of ${file.name}`} className="w-full" />
                             <Button type="button" variant="ghost" onClick={() => choose(null)} className="h-11">
                                 <Trash2 /> Remove this file
@@ -108,6 +105,15 @@ export default function UploadPage() {
                         Upload and analyze
                     </Button>
                 </form>
+                <section aria-label="Settings" className="flex flex-col divide-y [&>*]:py-4 [&>*:first-child]:pt-0">
+                    <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} />
+                    <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} />
+                    <div className="space-y-2 text-sm text-muted-foreground">
+                        <p className="flex items-center gap-2"><LockKeyhole className="size-4 shrink-0" /> Only you can see your recordings.</p>
+                        <p>Not sure what you&apos;ll get? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
+                    </div>
+                </section>
+                </div>
             )}
         </main>
     );
