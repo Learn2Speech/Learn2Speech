@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { checkGoals, hasGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
 import { cn } from "@/lib/utils";
+import { FILLERS_GOOD, FILLERS_HIGH, fillerScore, fillersPerMinute, formatRate, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
 type Band = { to: number; tone: Rating["tone"] };
 
@@ -26,7 +27,7 @@ export const paceBands = (pace: PaceRange): Band[] => [
   { to: pace.low - PACE_MARGIN, tone: "bad" }, { to: pace.low, tone: "okay" }, { to: pace.high, tone: "good" },
   { to: pace.high + PACE_MARGIN, tone: "okay" }, { to: 220, tone: "bad" },
 ];
-export const FILLER_BANDS: Band[] = [{ to: 2, tone: "good" }, { to: 5, tone: "okay" }, { to: 12, tone: "bad" }];
+export const FILLER_BANDS: Band[] = [{ to: FILLERS_GOOD, tone: "good" }, { to: FILLERS_HIGH, tone: "okay" }, { to: 12, tone: "bad" }];
 export const PAUSE_BANDS: Band[] = [{ to: 4, tone: "good" }, { to: 8, tone: "okay" }, { to: 12, tone: "bad" }];
 
 const ARC = "M 14 100 A 86 86 0 0 1 186 100"; // center 100,100, radius 86
@@ -108,7 +109,9 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
   goals?: Goals;
   typedTopic?: boolean; // the speaker typed a topic: that kind of speech's pace target wins over a personal one
 }) {
-  const fillerRate = perMinute(metrics.fillerCount, durationMs);
+  // fillers a minute over the speaking span (lib/metrics/filler-rate.ts); none shown under 30 seconds
+  const fillerMs = rateMs(metrics, durationMs);
+  const fillerRate = fillersPerMinute(metrics.fillerCount, fillerMs);
   const pauseRate = perMinute(metrics.pauses.length, durationMs);
   const checks = goals ? checkGoals(metrics, durationMs, goals, typedTopic) : null;
   return (
@@ -132,9 +135,12 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         label="Filler words"
         value={metrics.fillerCount}
         unit={metrics.fillerCount === 1 ? "filler" : "fillers"}
-        rating={describeFillers(metrics.fillerCount, durationMs)}
-        target={`${oneDecimal(fillerRate)} per minute. Few: 2 or less`}
-        gauge={{ value: fillerRate, min: 0, max: 12, bands: FILLER_BANDS }}
+        rating={describeFillers(metrics.fillerCount, fillerMs)}
+        target={fillerRate !== null
+          ? `${formatRate(fillerRate)} per minute. Few: ${FILLERS_GOOD} or less`
+          : `Under ${MIN_RATE_MS / 1000} seconds, so rated as ${MIN_RATE_MS / 1000}. Few: ${FILLERS_GOOD} or less a minute`}
+        // the dial shows what the rating was judged on: a take under 30 seconds counts as 30 (lib/metrics/filler-rate.ts)
+        gauge={fillerMs > 0 ? { value: fillerScore(metrics.fillerCount, fillerMs) ?? 0, min: 0, max: 12, bands: FILLER_BANDS } : undefined}
         goal={checks?.fillers}
       />
       <Readout

@@ -6,10 +6,11 @@ import type { SpeechMetrics } from "@/lib/metrics/types";
 import { wordsPerMin } from "./wpm";
 import { findFillers } from "./fillers";
 import { findPauses } from "./pauses";
+import { speakingSpanMs } from "./filler-rate";
 
 export function calculateMetrics(transcript: Transcript): SpeechMetrics {
   const words = transcript.words;
   // fillers is a list, not a number, because the results page needs to know WHEN each one happened
   const fillers = findFillers(words);
-  return { wordsPerMinute: wordsPerMin(words), fillerCount: fillers.length, fillers: fillers, pauses: findPauses(words) }; 
+  return { wordsPerMinute: wordsPerMin(words), fillerCount: fillers.length, fillers: fillers, pauses: findPauses(words), speakingMs: speakingSpanMs(words) };
 }

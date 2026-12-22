@@ -181,6 +181,24 @@ takes from before it ("not counted last time").
 | Printed timeline | `components/report/print-timeline.tsx` |
 | Tests | `tests/report.test.ts` |
 
+## Filler words a minute (everywhere a filler rate appears)
+
+One function for the rate, so the results card, Progress, goals, drills, redo comparison, share card and
+printed reports agree. Minutes = the speaking span (first word's start to last word's end), so silence before
+and after the speech doesn't lower the rate; pauses in the middle still count. New recordings save it as
+`metrics.speakingMs` (inside the existing metrics JSON, no migration); older ones use their full length, so a
+recording shows the same rate on every page. One decimal, no trailing ".0". Under 30 seconds no rate is printed
+(the card says "Under 30 seconds, so rated as 30") and a filler goal says "Too short to judge"; for the rating and comparisons a short take
+counts as 30 seconds, so 2 fillers in 20 seconds rates as 4 a minute, not 6. Bands: up to 2 "Few fillers",
+up to 5 "Some fillers", more "Lots of fillers". Long pauses still use the full length.
+
+| Piece | File |
+|---|---|
+| Span, rate, rating, wording | `lib/metrics/filler-rate.ts` |
+| Saved span | `lib/metrics/calculateMetrics.ts`, `lib/metrics/types.ts` (`speakingMs`) |
+| Users | `components/results/metrics-cards.tsx`, `lib/progress/progress.ts`, `lib/goals/goals.ts`, `lib/drills/drills.ts`, `lib/report/report.ts`, `lib/share-card/card.ts`, `components/redo/redo-compare.tsx` |
+| Tests | `tests/filler-rate.test.ts` |
+
 ## Pace across the take (results page)
 
 Did the speaker hold their pace, speed up or slow down? Code only, no AI, nothing saved, works on every old

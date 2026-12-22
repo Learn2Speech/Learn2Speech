@@ -20,4 +20,7 @@ export type SpeechMetrics = {
   fillerCount: number; // same as fillers.length, kept for easy display
   fillers: FillerHit[];
   pauses: Pause[];
+  // first word's start to last word's end, in ms: the minutes filler rates use (lib/metrics/filler-rate.ts).
+  // Missing on recordings analysed before Dec 2026; those use their full length.
+  speakingMs?: number;
 };

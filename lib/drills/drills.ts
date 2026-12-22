@@ -19,6 +19,7 @@ import type { ScriptSection } from "@/lib/script/types";
 import { describeFillers, describePace, describePauses, PACE_MARGIN } from "@/lib/metrics/describe";
 import { DEFAULT_PACE, type PaceRange, type SpeechType } from "@/lib/topic/speech-types";
 import { paceConsistency, STEADY_MAX, UNEVEN_MIN } from "@/lib/metrics/pace-consistency";
+import { FILLERS_GOOD, FILLERS_HIGH as FILLERS_BAD, fillerRateText, fillerScore, rateMs } from "@/lib/metrics/filler-rate";
 
 export type DrillKind = "fast" | "slow" | "fillers" | "pauses" | "uneven";
 export type DrillMode = "practice" | "script" | "impromptu";
@@ -42,7 +43,6 @@ export type DrillInput = {
 
 export const MIN_DRILL_MS = 15_000; // the same minimum as the streak and Progress page: shorter takes are too short to measure
 export const SECOND_DRILL_GAP = 0.5;
-const FILLERS_GOOD = 2, FILLERS_BAD = 5; // per minute, as in describeFillers
 const PAUSES_GOOD = 4, PAUSES_BAD = 8;   // per minute, as in describePauses
 const WINDOW_MS = 20_000;
 
@@ -155,13 +155,14 @@ export function pickDrills(input: DrillInput): Drill[] {
   }
 
   // 2. filler words
-  const fpm = metrics.fillerCount / minutes;
-  if (describeFillers(metrics.fillerCount, durationMs).tone !== "good") {
+  const fillerMs = rateMs(metrics, durationMs);
+  const fpm = fillerScore(metrics.fillerCount, fillerMs) ?? 0;
+  if (describeFillers(metrics.fillerCount, fillerMs).tone !== "good") {
     const at = busiest(metrics.fillers.map((f) => f.startMs));
     const part = at === null ? quoteAt(words, 0) : quoteAt(words, at);
     candidates.push({ kind: "fillers", gap: (fpm - FILLERS_GOOD) / (FILLERS_BAD - FILLERS_GOOD), make: () => ({
       kind: "fillers", title: "Swap fillers for pauses", seconds: 30,
-      measured: `You said ${metrics.fillerCount} filler ${metrics.fillerCount === 1 ? "word" : "words"}, about ${oneDecimal(fpm)} a minute. Aim for ${FILLERS_GOOD} or fewer a minute.`,
+      measured: `You said ${metrics.fillerCount} filler ${metrics.fillerCount === 1 ? "word" : "words"}${fillerRateText(metrics.fillerCount, fillerMs).startsWith("in ") ? " " : ", about "}${fillerRateText(metrics.fillerCount, fillerMs)}. Aim for ${FILLERS_GOOD} or fewer a minute.`,
       exercise: mode === "impromptu"
         ? "Draw a new topic and speak for 30 seconds. When you feel an “um” coming, close your mouth and pause instead. A short silence sounds more sure than a filler."
         : mode === "script"

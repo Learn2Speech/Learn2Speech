@@ -109,6 +109,7 @@ const HELP = {
     picture: <GaugePicture value={3} min={0} max={12} bands={FILLER_BANDS} caption="3 a minute" />,
     points: [
       ["The dial shows fillers per minute,", "so a long speech isn't judged harder than a short one. 2 or fewer is few."],
+      ["Minutes run from your first word to your last,", "so silence before you start doesn't count. Under 30 seconds there's no rate: too short to be fair."],
       ["Not counted:", "words like “like” and “you know”, because they're often used correctly."],
     ],
   },

@@ -8,6 +8,7 @@
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import { describeFillers, describePace, describePauses } from "@/lib/metrics/describe";
 import { DEFAULT_PACE, type PaceRange } from "@/lib/topic/speech-types";
+import { fillerScore, rateMs } from "@/lib/metrics/filler-rate";
 
 export type CardStat = { value: string; unit: string; note: string | null };
 export type CardContent = { headline: string; stats: CardStat[]; length: string };
@@ -23,7 +24,7 @@ export function cardContent(metrics: SpeechMetrics, durationMs: number, pace: Pa
   const wpm = metrics.wordsPerMinute;
   const fillers = metrics.fillerCount, pauses = metrics.pauses.length;
   const paceGood = wpm > 0 && describePace(wpm, pace).tone === "good";
-  const fillersGood = durationMs > 0 && describeFillers(fillers, durationMs).tone === "good";
+  const fillersGood = durationMs > 0 && describeFillers(fillers, rateMs(metrics, durationMs)).tone === "good";
   const pausesGood = durationMs > 0 && describePauses(pauses, durationMs).tone === "good";
 
   const stats: CardStat[] = [
@@ -35,7 +36,9 @@ export function cardContent(metrics: SpeechMetrics, durationMs: number, pace: Pa
   // 1. better than the last take (per minute, so a longer take isn't punished)
   const better: string[] = [];
   if (previous && previous.durationMs > 0 && durationMs > 0) {
-    if (dropped(perMinute(previous.metrics.fillerCount, previous.durationMs), perMinute(fillers, durationMs), 0.3)) better.push("filler words");
+    const fillerBefore = fillerScore(previous.metrics.fillerCount, rateMs(previous.metrics, previous.durationMs)) ?? 0;
+    const fillerNow = fillerScore(fillers, rateMs(metrics, durationMs)) ?? 0;
+    if (dropped(fillerBefore, fillerNow, 0.3)) better.push("filler words");
     if (wpm && previous.metrics.wordsPerMinute && offPace(previous.metrics.wordsPerMinute, pace) - offPace(wpm, pace) >= 5) better.push("pace");
     if (dropped(perMinute(previous.metrics.pauses.length, previous.durationMs), perMinute(pauses, durationMs), 0.5)) better.push("long pauses");
   }

@@ -8,6 +8,7 @@
 //
 // Goals are judged when a result is shown, never saved with a recording, so changing a goal re-judges every
 // old recording without re-analyzing it. Claude's feedback doesn't know about them (that would change a paid call).
+import { fillersPerMinute, rateMs } from "@/lib/metrics/filler-rate";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 
 export type Goals = {
@@ -93,14 +94,16 @@ export function checkGoals(metrics: SpeechMetrics, durationMs: number, goals: Go
     if (wpm > high) return { target, met: false, detail: `${wpm - high} too fast` };
     return { target, met: true, detail: "Met" };
   })();
-  const rate = (count: number, max: number | null): GoalCheck | null => {
+  const judge = (r: number | null, max: number | null): GoalCheck | null => {
     if (max === null) return null;
     const target = `${fmt(max)} or fewer`;
-    if (!minutes) return { target, met: null, detail: "Too short to judge" };
-    const r = round1(count / minutes);
-    return r <= max ? { target, met: true, detail: "Met" } : { target, met: false, detail: `Over by ${fmt(r - max)}` };
+    if (r === null) return { target, met: null, detail: "Too short to judge" };
+    return r <= max ? { target, met: true, detail: "Met" } : { target, met: false, detail: `Over by ${fmt(round1(r - max))}` };
   };
-  return { pace, fillers: rate(metrics.fillerCount, goals.maxFillers), pauses: rate(metrics.pauses.length, goals.maxPauses) };
+  // fillers: over the speaking span, and only from 30 seconds (lib/metrics/filler-rate.ts); pauses: over the length
+  const fillerRate = fillersPerMinute(metrics.fillerCount, rateMs(metrics, durationMs));
+  const pauseRate = minutes ? round1(metrics.pauses.length / minutes) : null;
+  return { pace, fillers: judge(fillerRate, goals.maxFillers), pauses: judge(pauseRate, goals.maxPauses) };
 }
 
 // "130–150 words a minute, 3 or fewer filler words a minute" for the goals row
