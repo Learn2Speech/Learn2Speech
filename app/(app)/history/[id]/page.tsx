@@ -9,6 +9,8 @@ import { ArrowLeft, Loader2, Repeat, Shuffle, Upload } from "lucide-react";
 import DeleteRecordingButton from "@/components/results/delete-recording-button";
 import RenameRecordingButton from "@/components/history/rename-recording-button";
 import ResultsView from "@/components/results/results-view";
+import ShareCardButton from "@/components/results/share-card";
+import { speechTypeInfo } from "@/lib/topic/speech-types";
 import RedoCompare from "@/components/redo/redo-compare";
 import SinceLastTime from "@/components/results/since-last-time";
 import { buttonVariants } from "@/components/ui/button";
@@ -42,7 +44,8 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   const recording = data as Recording;
   const impromptu = impromptuFromRow(recording);
 
-  const header = (
+  // extra: buttons that need the finished results (the share card)
+  const renderHeader = (extra?: React.ReactNode) => (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 space-y-1">
         <h1 className="text-3xl leading-[1.05] font-semibold wrap-break-word sm:text-4xl">{recording.original_name}</h1>
@@ -69,6 +72,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
             <Upload /> Upload another speech
           </Link>
         ))}
+        {extra}
         {/* available in every state, so users can always erase their own data */}
         <RenameRecordingButton id={recording.id} name={recording.original_name} compact />
         <DeleteRecordingButton compact name={recording.original_name} id={recording.id} filePath={recording.file_path} videoPaths={[recording.video_path, recording.pose_path]} />
@@ -98,9 +102,17 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     // personal goals, judged now (lib/goals): changing a goal re-judges old recordings without re-analyzing them
     const { data: { user } } = await supabase.auth.getUser();
     const goals = readGoals(user?.user_metadata?.goals);
+    // the share card (components/results/share-card.tsx): numbers only, made in the browser
+    const typedTopic = !impromptu && recording.feedback.topic ? recording.feedback.topic : null;
+    const share = (
+      <ShareCardButton metrics={recording.metrics} durationMs={recording.duration_ms ?? recording.transcript.durationMs}
+        pace={typedTopic ? speechTypeInfo(typedTopic.speechType).pace : undefined}
+        previous={compareWith?.metrics ? { metrics: compareWith.metrics, durationMs: compareWith.duration_ms ?? 0 } : null}
+        name={recording.original_name} topic={impromptu?.topic ?? typedTopic?.topic ?? null} createdAt={recording.created_at} />
+    );
     return (
       <>
-        {header}
+        {renderHeader(share)}
         {earlier?.metrics && earlier.feedback ? (
           <RedoCompare earlierId={earlier.id} earlierName={earlier.original_name}
             earlier={{ metrics: earlier.metrics, feedback: earlier.feedback, durationMs: earlier.duration_ms ?? 0 }}
@@ -119,7 +131,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   const stuck = isStuck(recording);
   return (
     <>
-      {header}
+      {renderHeader()}
       <Card className="items-center py-10 text-center">
         <CardContent className="flex flex-col items-center gap-3">
           {recording.status === "failed" ? (
