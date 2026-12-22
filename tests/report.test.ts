@@ -17,7 +17,7 @@ const keyOf = (t: Take) => t.createdAt.slice(0, 10);
 
 test("metric lines say the result, the rating and what it's judged against", () => {
   const lines = metricLines(take("a", "2026-12-21", 150, 3, 2, 2 * MIN).metrics, 2 * MIN, DEFAULT_PACE);
-  assert.deepEqual(lines.map((l) => l.value), ["150 words a minute", "3 · 1.5 a minute", "2 · 1.0 a minute"]);
+  assert.deepEqual(lines.map((l) => l.value), ["150 words a minute", "3 · 1.5 a minute", "2 · 1 a minute"]);
   assert.deepEqual(lines.map((l) => l.rating), ["Good pace", "Few fillers", "Steady flow"]);
   assert.equal(lines[0].target, "Target 120–160");
   assert.equal(metricLines(take("b", "2026-12-21", 0, 0, 0, 4000).metrics, 4000, DEFAULT_PACE)[0].value, "Too short to measure");

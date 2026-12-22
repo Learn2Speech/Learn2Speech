@@ -12,6 +12,7 @@
 //   the median, so one odd take can't swing the result. At least 3 takes before any trend is shown.
 // - Best take: only takes of 30 seconds or more, so a lucky 20-second clip can't win.
 import type { SpeechMetrics } from "@/lib/metrics/types";
+import { fillerScore, formatRate as rateText, rateMs } from "@/lib/metrics/filler-rate";
 import { DEFAULT_PACE, speechTypeInfo, type PaceRange } from "@/lib/topic/speech-types";
 
 export const MIN_TREND_MS = 15_000;  // the same minimum as the streak (lib/streak/streak.ts)
@@ -57,7 +58,8 @@ export function toTakes(rows: Row[], isImpromptu: (row: Row) => boolean, skip: S
 }
 
 const minutes = (take: Take) => take.durationMs / 60_000;
-export const fillerRate = (take: Take) => take.metrics.fillerCount / minutes(take);
+// over the speaking span; a take under 30 seconds counts as 30 seconds (lib/metrics/filler-rate.ts)
+export const fillerRate = (take: Take) => fillerScore(take.metrics.fillerCount, rateMs(take.metrics, take.durationMs)) ?? 0;
 export const pauseRate = (take: Take) => take.metrics.pauses.length / minutes(take);
 // how many words a minute outside the take's target range (0 = inside it)
 export const offPace = (take: Take) => {
@@ -70,7 +72,7 @@ function median(values: number[]): number {
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
-const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "");
+const oneDecimal = rateText; // "2.4", "3": one decimal, no trailing ".0" (lib/metrics/filler-rate.ts)
 
 export type Direction = "better" | "worse" | "same";
 export type MetricChange = { metric: "pace" | "fillers" | "pauses"; earlier: number; recent: number; direction: Direction; percent: number | null };

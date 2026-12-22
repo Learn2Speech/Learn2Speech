@@ -108,7 +108,7 @@ function Trends({ takes, changes, recent }: { takes: Take[]; changes: MetricChan
     },
     {
       label: "Filler words a minute", values: takes.map(fillerRate), latest: formatRate(fillers.recent), change: fillers,
-      detail: `was ${formatRate(fillers.earlier)}`, hint: "2 or fewer is good",
+      detail: `was ${formatRate(fillers.earlier)}`, hint: "2 or fewer is good. A take under 30 seconds counts as 30 seconds.",
     },
     {
       label: "Long pauses a minute", values: takes.map(pauseRate), latest: formatRate(pauses.recent), change: pauses,

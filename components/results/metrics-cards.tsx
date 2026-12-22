@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { checkGoals, hasGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
 import { cn } from "@/lib/utils";
+import { FILLERS_GOOD, FILLERS_HIGH, fillerScore, fillersPerMinute, formatRate, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
 type Band = { to: number; tone: Rating["tone"] };
 
@@ -90,7 +91,9 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
   goals?: Goals;
   typedTopic?: boolean; // the speaker typed a topic: that kind of speech's pace target wins over a personal one
 }) {
-  const fillerRate = perMinute(metrics.fillerCount, durationMs);
+  // fillers a minute over the speaking span (lib/metrics/filler-rate.ts); none shown under 30 seconds
+  const fillerMs = rateMs(metrics, durationMs);
+  const fillerRate = fillersPerMinute(metrics.fillerCount, fillerMs);
   const pauseRate = perMinute(metrics.pauses.length, durationMs);
   const checks = goals ? checkGoals(metrics, durationMs, goals, typedTopic) : null;
   return (
@@ -115,9 +118,12 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         label="Filler words"
         value={metrics.fillerCount}
         unit={metrics.fillerCount === 1 ? "filler" : "fillers"}
-        rating={describeFillers(metrics.fillerCount, durationMs)}
-        target={`${oneDecimal(fillerRate)} per minute. Few: 2 or less`}
-        gauge={{ value: fillerRate, min: 0, max: 12, bands: [{ to: 2, tone: "good" }, { to: 5, tone: "okay" }, { to: 12, tone: "bad" }] }}
+        rating={describeFillers(metrics.fillerCount, fillerMs)}
+        target={fillerRate !== null
+          ? `${formatRate(fillerRate)} per minute. Few: ${FILLERS_GOOD} or less`
+          : `No rate under ${MIN_RATE_MS / 1000} seconds. Few: ${FILLERS_GOOD} or less a minute`}
+        gauge={fillerRate !== null ? { value: fillerScore(metrics.fillerCount, fillerMs) ?? 0, min: 0, max: 12,
+          bands: [{ to: FILLERS_GOOD, tone: "good" }, { to: FILLERS_HIGH, tone: "okay" }, { to: 12, tone: "bad" }] } : undefined}
         goal={checks?.fillers}
       />
       <Readout
