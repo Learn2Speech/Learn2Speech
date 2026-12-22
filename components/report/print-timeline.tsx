@@ -40,7 +40,7 @@ export default function PrintTimeline({ metrics, durationMs, words }: { metrics:
         ))}
         <line x1={0} x2={W} y1={BASE + 20} y2={BASE + 20} className="stroke-muted-foreground" strokeWidth={0.75} />
         {ticks.map((t, i) => (
-          <text key={t} x={x(t)} y={BASE + 34} fontSize={10} className="fill-muted-foreground max-sm:text-[20px]"
+          <text key={t} x={x(t)} y={BASE + 34} fontSize={10} className={`fill-muted-foreground max-sm:text-[20px] ${ticks.length > 7 && i % 2 ? "max-sm:hidden" : ""}`}
             textAnchor={i === 0 ? "start" : t + stepMs > durationMs && x(t) > W - 30 ? "end" : "middle"}>{clock(t)}</text>
         ))}
       </svg>
