@@ -32,7 +32,7 @@ export const STEPS: Step[] = [
       "The microphone isn't covered, and is about an arm's length away.",
       "Water nearby, notes where I can see them.",
     ] },
-  { id: "go", title: "Go", lead: "That's it. Start when you're ready, with the first sentence you practised in step 2.", checks: [] },
+  { id: "go", title: "Go", lead: "That's it. Start when you're ready, with the first sentence you practiced in step 2.", checks: [] },
 ];
 
 // --- breathing: in 4 s, out 6 s, 3 rounds -------------------------------------------------------------------
