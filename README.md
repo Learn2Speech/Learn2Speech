@@ -58,6 +58,7 @@ npm install
 
    These files are named for the **main** Supabase project. Each file's first lines say which project it is meant for; check before running one.
 3. Open **Authentication → URL Configuration** and set **Site URL** to `http://localhost:3000`, so the email confirmation link brings new users back to your local app.
+   Every address people log in from also has to be under **Redirect URLs**, as `https://<address>/auth/callback` (`http://localhost:3000/auth/callback` for your computer). If one is missing, a Google login started there ends on the Site URL instead, and the person is asked to log in again.
 4. Open **Project Settings → API** / **API Keys** and keep it open for the next step.
 
 ### 4. Add your keys

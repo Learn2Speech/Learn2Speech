@@ -58,7 +58,7 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 
 - **Shell.** `app/(app)/layout.tsx` gives every page the top bar (`SiteNav`) and the teal footer (`SiteFooter`).
   Auth pages use `AuthCard`, no nav.
-- **Workspace.** The pages people practice with live in `app/(app)/(workspace)/`: Record, Upload, Impromptu, Warm up,
+- **Workspace.** The pages people practice with live in `app/(app)/(workspace)/`: Warm up, Record, Upload, Impromptu,
   History, Progress. Wide screens get `WorkspaceMenu` on the left; phones get `PracticeSwitch` on the practice pages.
   Page root: `<main className="w-full py-8 sm:py-10">` (the layout already has the width and the gutters).
 - **Other pages.** `mx-auto w-full max-w-7xl px-6 py-12 sm:py-20`. Long reading pages (Privacy, Terms, Accessibility) use
@@ -78,10 +78,10 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - **Tab title.** Every page sets a short `metadata.title`. Client pages can't, so give their folder a tiny
   `layout.tsx` that does.
 - **Missing things.** Call `notFound()`; it renders `app/(app)/not-found.tsx`.
-- **Navigation.** Links live once, in `components/nav-links.ts` (`OWN_SPEECH`, `OTHER_WAYS`, `YOURS`, `HELP`); the top
+- **Navigation.** Links live once, in `components/nav-links.ts` (`WARM_UP`, `OWN_SPEECH`, `OTHER_WAYS`, `YOURS`, `HELP`); the top
   bar, side menu and phone switch read from it. A new page goes there. Practice, History and Progress sit on
-  the left of the top bar, Help on the right (Progress is hidden there on phones). Record and Upload always sit
-  together on the orange tint.
+  the left of the top bar, Help on the right (Progress is hidden there on phones). Warm up is always listed first, then
+  Record and Upload, always together on the orange tint.
 
 ## 3. Colour (tokens in `app/globals.css`, light and dark)
 
@@ -302,6 +302,15 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-22: Longest clean stretch.** The best moment, said first: one sentence opens the "Where it happened" bubble
+  and the stretch is a lighter band (`bg-muted`, which `.on-teal` turns into a pale wash) behind the timeline bars,
+  with a legend entry. The printed report gets a pale band in its SVG. `lib/metrics/clean-stretch.ts`,
+  `components/results/speech-timeline.tsx`.
+- **2026-12-22: Warm up first, and fuller pages.** Warm up moved above Record and Upload in every menu, because it's what
+  you do first. Its circle fills the right half of the panel and stays on every step, growing with each tick. Home: one
+  question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps
+  line up. About: "How it works" is four pictures of one example, and the section labels are plain headings. Support: tinted
+  boxes. The footer got a sound wave. `components/warm-up/*`, `app/(app)/page.tsx`, `app/(app)/about/page.tsx`.
 - **2026-12-22: Redesign: a conversation.** The old look felt generic. The type-specimen look (hairline rules,
   a giant word per page, small caps labels, 8px boxes, Archivo) made way for speech bubbles, the shape of the logo.
   Same colours, by the product owner's choice. Lexend for everything; gauges instead of big numbers on results; a side menu on

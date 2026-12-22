@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Mic, Shuffle } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import Breathing from "@/components/warm-up/breathing";
+import Breathing, { CIRCLE } from "@/components/warm-up/breathing";
 import { STEPS } from "@/lib/warm-up/warm-up";
 import { slideIn, useSlidingPill } from "@/components/motion";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ export default function WarmUp() {
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const step = STEPS[index];
+  const count = step.checks.filter((_, c) => ticked[`${step.id}-${c}`]).length;
 
   // after a step change (not on first load), focus the new heading
   useEffect(() => {
@@ -59,13 +60,29 @@ export default function WarmUp() {
 
       {/* the coach talks you through one step at a time */}
       <section aria-labelledby="warm-up-step" className="bubble from-coach overflow-x-clip bg-accent p-6 sm:p-10">
-        <div ref={stage}>
+        <div ref={stage} className="lg:relative lg:flex lg:min-h-96 lg:flex-col lg:justify-center lg:pr-72 xl:pr-[26rem]">
         <p className="text-sm text-muted-foreground md:sr-only">Step {index + 1} of {STEPS.length}</p>
         <h2 id="warm-up-step" ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none sm:text-3xl">{step.title}</h2>
         <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">{step.lead}</p>
 
         <div className="mt-8">
           {step.id === "breathe" && <Breathing onDone={() => setBreathed(true)} />}
+          {/* wide screens: the breathing circle stays on the later steps and grows with every tick */}
+          {step.id !== "breathe" && (
+            <div aria-hidden="true" className={cn(CIRCLE, "max-lg:hidden")}>
+              <div className="absolute inset-0 rounded-full bg-background" />
+              <div className="absolute inset-0 rounded-full bg-teal transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                style={{ transform: `scale(${step.id === "go" ? 1 : 0.7 + (0.3 * count) / step.checks.length})` }} />
+              <div className="on-teal relative text-center text-teal-foreground">
+                {step.id === "go" ? <Mic className="size-24" strokeWidth={1.75} /> : (
+                  <>
+                    <p className="text-6xl font-bold tabular-nums">{count}</p>
+                    <p className="mt-1 text-lg font-semibold">of {step.checks.length} done</p>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
           {step.checks.length > 0 && (
             <fieldset>
               <legend className="sr-only">{step.title}: things to do</legend>

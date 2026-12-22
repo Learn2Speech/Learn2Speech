@@ -10,6 +10,7 @@ import { fillerBreakdown } from "@/lib/metrics/filler-breakdown";
 import { DEFAULT_PACE, speechTypeInfo } from "@/lib/topic/speech-types";
 import { AI_NOTE, clock, METHOD_NOTE, metricLines } from "@/lib/report/report";
 import { paceConsistency } from "@/lib/metrics/pace-consistency";
+import { longestCleanStretch } from "@/lib/metrics/clean-stretch";
 
 type Done = Recording & { metrics: NonNullable<Recording["metrics"]>; feedback: NonNullable<Recording["feedback"]>; transcript: NonNullable<Recording["transcript"]> };
 
@@ -38,6 +39,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
   const fillers = fillerBreakdown(metrics.fillers, recording.created_at, durationMs, null).rows;
   const kind = impromptu ? `Impromptu, ${formatClock(impromptu.targetSeconds)} target` : feedback.script ? "Practice with a script" : typedTopic ? `Practice: ${typeInfo!.label.toLowerCase()}` : "Free practice";
   const topic = impromptu?.topic ?? typedTopic?.topic ?? null;
+  const clean = longestCleanStretch(metrics, transcript.words);
 
   const transcriptSection = (
     <Section title="Transcript">
@@ -104,7 +106,8 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
         </div>
 
         <Section title="Where it happened">
-          <PrintTimeline metrics={metrics} durationMs={durationMs} words={transcript.words} />
+          {clean && <p className="mb-2 text-sm">{clean.headline} {clean.whole ? "" : clean.detail}</p>}
+          <PrintTimeline metrics={metrics} durationMs={durationMs} words={transcript.words} clean={clean} />
         </Section>
 
         {impromptu && feedback.impromptu && (

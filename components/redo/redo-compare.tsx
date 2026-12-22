@@ -9,6 +9,7 @@ import type { SpeechMetrics } from "@/lib/metrics/types";
 import { DEFAULT_PACE, speechTypeInfo, type PaceRange } from "@/lib/topic/speech-types";
 import { formatClock } from "@/lib/impromptu/topics";
 import { cn } from "@/lib/utils";
+import { fillerScore, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
 export type Take = { metrics: SpeechMetrics; durationMs: number; feedback: CoachingFeedback };
 
@@ -31,9 +32,11 @@ const RATING_WORD = ["Needs work", "Okay", "Strong"];
 function buildRows(earlier: Take, current: Take, pace: PaceRange): Row[] {
   const rows: Row[] = [
     {
-      label: "Fillers per minute",
-      before: perMinute(earlier.metrics.fillerCount, earlier.durationMs),
-      after: perMinute(current.metrics.fillerCount, current.durationMs),
+      // over the speaking span; a take under 30 seconds counts as 30 (lib/metrics/filler-rate.ts), and says so
+      label: Math.min(rateMs(earlier.metrics, earlier.durationMs), rateMs(current.metrics, current.durationMs)) < MIN_RATE_MS
+        ? "Fillers per minute (a take under 30 seconds counts as 30)" : "Fillers per minute",
+      before: fillerScore(earlier.metrics.fillerCount, rateMs(earlier.metrics, earlier.durationMs)) ?? 0,
+      after: fillerScore(current.metrics.fillerCount, rateMs(current.metrics, current.durationMs)) ?? 0,
       show: oneDecimal, better: "lower",
       headline: (b, a) => `Fewer fillers: ${b} → ${a} per minute.`,
     },

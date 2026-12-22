@@ -181,6 +181,42 @@ takes from before it ("not counted last time").
 | Printed timeline | `components/report/print-timeline.tsx` |
 | Tests | `tests/report.test.ts` |
 
+## Longest clean stretch (results page and report)
+
+"Your longest stretch with no filler or long pause was 47 seconds." Code only, nothing saved, works on old
+recordings. Fillers (start to the end of their word in the transcript) and long pauses (start to start + length)
+become intervals, are sorted and merged, and the biggest gap wins, counting before the first and after the last.
+The edges are the first word's start and the last word's end, so silence before and after isn't "clean". No
+interruptions at all: "Clean all the way through". No fillers but some pauses: says so. Under 5 seconds of speech:
+nothing shown. The sentence opens the "Where it happened" bubble and the stretch is a lighter band on the timeline
+(and a pale band on the printed report's timeline), with a legend entry and a line in the timeline's help popup.
+
+| Piece | File |
+|---|---|
+| Intervals, gap, wording | `lib/metrics/clean-stretch.ts` |
+| Sentence | `components/results/results-view.tsx` |
+| Band on the timeline | `components/results/speech-timeline.tsx`, `components/report/print-timeline.tsx` |
+| Report sentence | `components/report/take-report.tsx` |
+| Tests | `tests/clean-stretch.test.ts` |
+
+## Filler words a minute (everywhere a filler rate appears)
+
+One function for the rate, so the results card, Progress, goals, drills, redo comparison, share card and
+printed reports agree. Minutes = the speaking span (first word's start to last word's end), so silence before
+and after the speech doesn't lower the rate; pauses in the middle still count. New recordings save it as
+`metrics.speakingMs` (inside the existing metrics JSON, no migration); older ones use their full length, so a
+recording shows the same rate on every page. One decimal, no trailing ".0". Under 30 seconds no rate is printed
+(the card says "Under 30 seconds, so rated as 30") and a filler goal says "Too short to judge"; for the rating and comparisons a short take
+counts as 30 seconds, so 2 fillers in 20 seconds rates as 4 a minute, not 6. Bands: up to 2 "Few fillers",
+up to 5 "Some fillers", more "Lots of fillers". Long pauses still use the full length.
+
+| Piece | File |
+|---|---|
+| Span, rate, rating, wording | `lib/metrics/filler-rate.ts` |
+| Saved span | `lib/metrics/calculateMetrics.ts`, `lib/metrics/types.ts` (`speakingMs`) |
+| Users | `components/results/metrics-cards.tsx`, `lib/progress/progress.ts`, `lib/goals/goals.ts`, `lib/drills/drills.ts`, `lib/report/report.ts`, `lib/share-card/card.ts`, `components/redo/redo-compare.tsx` |
+| Tests | `tests/filler-rate.test.ts` |
+
 ## Pace across the take (results page)
 
 Did the speaker hold their pace, speed up or slow down? Code only, no AI, nothing saved, works on every old

@@ -29,9 +29,10 @@ export function voicedBins(words: TranscriptWord[], durationMs: number) {
   return voiced;
 }
 
-type Props = { metrics: SpeechMetrics; durationMs: number; words?: TranscriptWord[] };
+// clean: the longest stretch with no filler or long pause (lib/metrics/clean-stretch.ts), shaded behind the bars
+type Props = { metrics: SpeechMetrics; durationMs: number; words?: TranscriptWord[]; clean?: { startMs: number; endMs: number } | null };
 
-export default function SpeechTimeline({ metrics, durationMs, words = [] }: Props) {
+export default function SpeechTimeline({ metrics, durationMs, words = [], clean = null }: Props) {
   if (!durationMs) return null; // nothing to draw for an empty recording
 
   const binMs = durationMs / BINS;
@@ -49,10 +50,14 @@ export default function SpeechTimeline({ metrics, durationMs, words = [] }: Prop
       <div className="relative">
         <div className="scan-reveal">
           <div className="relative flex h-28 items-center gap-[2px] sm:gap-[3px]">
+            {clean && (
+              <span aria-hidden="true" className="absolute -inset-y-2 rounded-2xl bg-muted"
+                style={{ left: toPercent(clean.startMs), width: toPercent(clean.endMs - clean.startMs) }} />
+            )}
             {voiced.map((level, i) => (
               <span
                 key={i}
-                className={`flex-1 rounded-full ${fillerBins.has(i) ? "bg-highlight" : "bg-teal-mark"}`}
+                className={`relative flex-1 rounded-full ${fillerBins.has(i) ? "bg-highlight" : "bg-teal-mark"}`}
                 // floor of 6% so quiet slices still show as a faint bar and silence reads as the gap it is
                 style={{ height: `${Math.max(level > 0 ? 12 + level * 88 : 3, 3)}%`, opacity: level > 0 ? 1 : 0.35 }}
               />
@@ -89,6 +94,7 @@ export default function SpeechTimeline({ metrics, durationMs, words = [] }: Prop
         <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-highlight" /> filler word</span>
         <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-teal-mark" /> speaking</span>
         <span className="flex items-center gap-2"><span className="h-2 w-4 border-x border-muted-foreground" /> long pause</span>
+        {clean && <span className="flex items-center gap-2"><span className="h-3 w-5 rounded-md bg-muted" /> longest clean stretch</span>}
       </figcaption>
     </figure>
   );

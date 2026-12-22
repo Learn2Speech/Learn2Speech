@@ -10,6 +10,7 @@ import { checkGoals, hasGoals, type Goals } from "@/lib/goals/goals";
 import { fillerRate, offPace, pauseRate, type Take } from "@/lib/progress/progress";
 import type { PaceRange } from "@/lib/topic/speech-types";
 import { STEADY_MAX, type PaceConsistency } from "@/lib/metrics/pace-consistency";
+import { fillerRateText, formatRate, rateMs } from "@/lib/metrics/filler-rate";
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 export const oneDecimal = (n: number) => round1(n).toFixed(1);
@@ -26,7 +27,7 @@ export type MetricLine = { label: string; value: string; rating: string; target:
 // The three numbers for one take, plus pace across the take when it could be measured (lib/metrics/pace-consistency)
 export function metricLines(metrics: SpeechMetrics, durationMs: number, pace: PaceRange, steady: PaceConsistency | null = null, dramatic = false): MetricLine[] {
   const minutes = durationMs / 60_000;
-  const perMin = (n: number) => (minutes > 0 ? `${oneDecimal(n / minutes)} a minute` : "");
+  const perMin = (n: number) => (minutes > 0 ? `${formatRate(n / minutes)} a minute` : ""); // "1.5", "1" (as on the results page)
   const across: MetricLine[] = steady ? [{
     label: "Pace across the take",
     value: steady.direction === "sped-up" ? `Sped up, about ${steady.early} to ${steady.late}`
@@ -38,8 +39,8 @@ export function metricLines(metrics: SpeechMetrics, durationMs: number, pace: Pa
   return [
     { label: "Pace", value: metrics.wordsPerMinute ? `${metrics.wordsPerMinute} words a minute` : "Too short to measure",
       rating: describePace(metrics.wordsPerMinute, pace).label, target: `Target ${pace.low}\u2013${pace.high}` },
-    { label: "Filler words", value: [String(metrics.fillerCount), perMin(metrics.fillerCount)].filter(Boolean).join(" \u00b7 "),
-      rating: describeFillers(metrics.fillerCount, durationMs).label, target: "2 or fewer a minute is good" },
+    { label: "Filler words", value: durationMs > 0 ? `${metrics.fillerCount} \u00b7 ${fillerRateText(metrics.fillerCount, rateMs(metrics, durationMs))}` : String(metrics.fillerCount),
+      rating: describeFillers(metrics.fillerCount, rateMs(metrics, durationMs)).label, target: "2 or fewer a minute is good" },
     { label: "Long pauses", value: [String(metrics.pauses.length), perMin(metrics.pauses.length)].filter(Boolean).join(" \u00b7 "),
       rating: describePauses(metrics.pauses.length, durationMs).label, target: "4 or fewer a minute is good" },
     ...across,
