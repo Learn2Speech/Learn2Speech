@@ -52,6 +52,18 @@ function keepTabInside(event: React.KeyboardEvent<HTMLElement>) {
   else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
 }
 
+// The popup grows out of the button that opened it and shrinks back into it (.popup in globals.css). When it mounts, focus is
+// still on that button. A popup that opened by itself has no button, so it just grows a little in the middle.
+function growFromButton(popup: HTMLDivElement | null) {
+  const button = document.activeElement
+  if (!popup || popup.style.getPropertyValue("--from-x") || !button?.matches("button")) return
+  const box = button.getBoundingClientRect()
+  if (!box.width) return // hidden, like a button in a menu that just closed
+  popup.style.setProperty("--from-x", `${Math.round(box.x + box.width / 2 - innerWidth / 2)}px`)
+  popup.style.setProperty("--from-y", `${Math.round(box.y + box.height / 2 - innerHeight / 2)}px`)
+  popup.style.setProperty("--from-scale", "0.15")
+}
+
 function DialogContent({
   className,
   children,
@@ -66,8 +78,9 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        ref={growFromButton}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm popup",
           className
         )}
         onKeyDown={(event) => { keepTabInside(event); onKeyDown?.(event) }}

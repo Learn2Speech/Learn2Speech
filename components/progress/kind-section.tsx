@@ -1,6 +1,7 @@
 // Progress page: one section per kind of practice (free practice, impromptu, script). It says the answer first
 // in one to three sentences, then shows the best take, then three small trend columns. Every number comes from
 // lib/progress/progress.ts, so the sentences, the verdicts and the charts always agree.
+import HelpTip from "@/components/help/help-tip";
 import Link from "next/link";
 import { Award } from "lucide-react";
 import { Bars } from "@/components/history/progress-chart";
@@ -35,7 +36,7 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
   return (
     <section aria-labelledby={id} className="mb-8 rounded-[1.75rem] bg-accent p-6 sm:p-9">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id={id} className="text-2xl font-semibold">{KIND_TITLES[kind]}</h2>
+        <div className="flex items-center gap-1.5"><h2 id={id} className="text-2xl font-semibold">{KIND_TITLES[kind]}</h2><HelpTip topic="trend" /></div>
         <p className="text-sm text-muted-foreground tabular-nums">
           {count(takes.length, kind)}{takes.length > 1 ? `, ${shortDate(first.createdAt)} to ${shortDate(last.createdAt)}` : `, ${shortDate(first.createdAt)}`}
         </p>

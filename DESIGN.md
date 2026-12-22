@@ -188,15 +188,19 @@ Practice, History and Progress on the left; Help, sound, theme and account on th
 side menu groups Record and Upload in one orange-tinted bubble.
 
 ### Recording dial (signature)
-A round teal clock with the main button under it.
+A round teal clock with the main button under it. Short lines around it, like sound coming off it, swell with your voice.
 
 ### Results (signature)
 The coach's summary types itself into a bubble. Three half-circle gauges show pace, fillers and pauses against their target
 ranges. The timeline is your bubble, facing the coach's advice.
 
 ### Runs left
-A thin bar showing how many of today's runs are left. At the limit it becomes a message: why, when the next run opens,
+A sound wave with one bar for each of today's runs; used ones fade to grey. At the limit it becomes a message: why, when the next run opens,
 what still works, and how support helps.
+
+### Question marks
+A small "?" beside any word, number or limit people may not know. It opens a popup with one line, a picture and a few short
+points. The popup grows out of the "?" and goes back into it, so you never lose your place.
 
 ### Reports
 Made for paper: plain, ruled, black on white. They do not follow the bubble look on purpose.

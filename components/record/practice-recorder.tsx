@@ -18,6 +18,8 @@
 //   components/live-fillers - the optional live filler counter while recording (both modes)
 //   components/redo        - /record?redo=<id>: record an earlier speech again, then compare the two takes
 //   components/practice    - the shared "Get feedback" step that sends all of the above
+import VoiceRays from "@/components/voice-rays";
+import {reducedMotion} from "@/components/motion";
 import Link from "next/link";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
@@ -84,6 +86,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [previewUrl, setPreviewUrl] = useState("");
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
+    const rays = useRef<SVGSVGElement>(null); // the lines around the dial, moved by your voice
     const usage = useUsage(); // runs left today (components/usage)
     const recorderRef = useRef<MediaRecorder | null>(null);
     // the live microphone, kept while recording so the volume bars can listen to it
@@ -346,7 +349,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                 {/* the clock is a round teal dial: the ring fills as the time runs (orange near the end, red past it)
                                     and your voice moves the bars inside. It shrinks once there's a take, so the next step fits. */}
                                 <div className="flex flex-col items-center">
-                                    <Dial small={!!file && !active} tone={clockTone}
+                                    <Dial rays={rays} small={!!file && !active} tone={clockTone}
                                         idle={!active && !file} progress={thinking ? elapsed / THINK_SECONDS : recording && take ? elapsed / take.targetSeconds : 0}>
                                         {impromptuMode && (thinking || recording || file) && (
                                             <p className="text-sm font-medium">
@@ -359,7 +362,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                                 {impromptuMode && phase === "idle" && !file ? formatClock(length) : clock}
                                             </span>
                                         </p>
-                                        {recording && stream && <VolumeBars stream={stream} onQuiet={setQuiet} />}
+                                        {recording && stream && <VolumeBars stream={stream} onQuiet={setQuiet}
+                                            onLevel={(level) => { if (rays.current && !reducedMotion()) rays.current.style.transform = `scale(${1 + level * 0.12})`; }} />}
                                     </Dial>
                                     {status && <p className="mt-4 text-lg text-muted-foreground">{status}</p>}
                                     <p className="sr-only" aria-live="polite">{announce}</p>
@@ -450,9 +454,10 @@ const bringIntoView = (el: HTMLDivElement | null) => el?.scrollIntoView({
 type DialTone = "calm" | "soon" | "over";
 const RING: Record<DialTone, string> = { calm: "stroke-teal-mark", soon: "stroke-highlight", over: "stroke-foreground" };
 
-function Dial({tone, progress, small, idle, children}: {tone: DialTone; progress: number; small: boolean; idle: boolean; children: React.ReactNode}) {
+function Dial({rays, tone, progress, small, idle, children}: {rays: React.Ref<SVGSVGElement>; tone: DialTone; progress: number; small: boolean; idle: boolean; children: React.ReactNode}) {
     return (
-        <div className={cn("on-teal relative flex flex-col items-center justify-center gap-2 rounded-full transition-colors duration-200", tone === "over" ? "bg-destructive text-white" : "bg-teal", small ? "size-36" : idle ? "size-36 sm:size-44" : "size-44 sm:size-64")}>
+        <div className={cn("on-teal relative flex flex-col items-center justify-center gap-2 rounded-full transition-colors duration-200", tone === "over" ? "bg-destructive text-white" : "bg-teal", small ? "size-36" : idle ? "my-4 size-36 sm:my-8 sm:size-44" : "my-6 size-44 sm:my-10 sm:size-64")}>
+            {!small && <VoiceRays ref={rays} className={tone === "over" ? "stroke-destructive/50" : ""} />}
             <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 -rotate-90 fill-none" strokeWidth={3} strokeLinecap="round">
                 <circle cx="50" cy="50" r="46" className="stroke-foreground/15" />
                 {progress > 0 && <circle cx="50" cy="50" r="46" pathLength={1} strokeDasharray={`${Math.min(1, progress)} 2`} className={RING[tone]} />}

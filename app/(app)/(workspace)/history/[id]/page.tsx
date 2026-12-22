@@ -25,6 +25,7 @@ import { readGoals } from "@/lib/goals/goals";
 // Tab title = the recording's file name, or "Page not found" when the row doesn't exist or isn't yours
 // (Row Level Security hides other people's). One small extra query; the page below already loads at request time.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await connection(); // the Supabase client reads the clock, which Next only allows at request time
   const { id } = await params;
   const supabase = await createServerSupabase();
   const { data } = await supabase.from("recordings").select("original_name").eq("id", id).maybeSingle();

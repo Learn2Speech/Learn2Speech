@@ -3,6 +3,7 @@
 // extra checks (impromptu, topic, script).
 // Used by /history/[id] and by the tutorial at /demo. Each part has a data-tour name so the
 // tutorial (components/tour.tsx) can point at it.
+import HelpTip from "@/components/help/help-tip";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import FeedbackPanel from "@/components/results/feedback-panel";
@@ -80,7 +81,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           On phones it's one column in the order you'd read it: timeline, notes, transcript. */}
       <div className="grid gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr]">
         <section data-tour="timeline" className="bubble from-you on-teal self-start bg-teal p-6 sm:p-9">
-          <h2 className="mb-6 text-2xl font-semibold">Where it happened</h2>
+          <div className="mb-6 flex items-center gap-1.5"><h2 className="text-2xl font-semibold">Where it happened</h2><HelpTip topic="timeline" /></div>
           <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} />
         </section>
 

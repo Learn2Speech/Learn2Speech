@@ -3,6 +3,7 @@
 // Delete on every row so people don't have to open a recording to tidy up. Filtering and paging happen in the
 // browser: the page already loaded every row (newest first), so there's nothing to fetch. 6 per page.
 // Duplicates (the same audio uploaded again, lib/duplicates.ts) get an orange "Duplicate" tag.
+import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Mic, Search, Shuffle, X } from "lucide-react";
@@ -117,6 +118,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           </div>
           {/* always shown, so the filter doesn't vanish when the last duplicate is deleted */}
           <SwitchToggle on={hideDuplicates} onChange={(on) => { setHideDuplicates(on); setPage(1); }} label="Hide duplicates" />
+          <HelpTip topic="duplicates" className="-ml-2" />
           {/* only when some analyses failed: clears them all at once */}
           {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
           {filtering && (

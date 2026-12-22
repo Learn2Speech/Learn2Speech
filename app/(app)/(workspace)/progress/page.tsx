@@ -1,6 +1,7 @@
 // /progress: am I getting better? One section per kind of practice (free practice, impromptu, script), each
 // leading with one to three plain sentences that compare recent takes with earlier ones, then the best take,
 // then small trend charts. All worked out in code from the same recordings History lists (lib/progress).
+import EmptyPicture from "@/components/empty-picture";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -58,6 +59,7 @@ async function ProgressContent() {
     return (
       <>
       <div className="bubble from-coach flex flex-col items-center bg-accent px-6 py-14 text-center">
+        <EmptyPicture kind="bars" />
         <p className="text-3xl font-semibold">Nothing to compare yet</p>
         <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">
           Finish a practice run of 15 seconds or more and it will count here. After 3, you&apos;ll see whether you&apos;re improving.

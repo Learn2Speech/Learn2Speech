@@ -1,3 +1,4 @@
+import EmptyPicture from "@/components/empty-picture";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -41,6 +42,7 @@ async function RecordingsList() {
     if (data.length === 0) {
         return (
             <div className="flex flex-col items-center bubble from-coach bg-accent px-6 py-16 text-center">
+                <EmptyPicture kind="talk" />
                 <p className="text-3xl font-semibold">No recordings yet</p>
                 <p className="mt-2 text-lg text-muted-foreground">Record or upload a practice run and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">

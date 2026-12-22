@@ -33,7 +33,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "How we use it",
-    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
+    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), in reply to messages you send us, or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
   },
   {
     // the cookie notice links here (/privacy#cookies), so keep this list exactly in step with the code
@@ -93,7 +93,7 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <ReadingPage title="Privacy Policy" updated="Last updated December 21, 2026" sections={SECTIONS}>
+    <ReadingPage title="Privacy Policy" updated="Last updated December 22, 2026" sections={SECTIONS}>
       Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
       {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
     </ReadingPage>

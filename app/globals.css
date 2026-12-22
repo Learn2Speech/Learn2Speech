@@ -397,3 +397,25 @@ body:has([data-tour-active]) [data-tour]:not([data-tour-active]) { filter: grays
 @media (prefers-reduced-motion: no-preference) {
   .wave-bar { animation: wave 900ms cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
 }
+
+/* Popups (components/ui/dialog.tsx) grow out of the button that opened them, and go back into it: you see where it came from.
+   The popup is centred with the separate `translate` property, so `transform` is free. Reduced motion only fades. */
+@keyframes popup-in { from { opacity: 0; transform: var(--popup-from); } }
+@keyframes popup-out { to { opacity: 0; transform: var(--popup-from); } }
+.popup { --popup-from: none; }
+.popup[data-open] { animation: popup-in 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.popup[data-closed] { animation: popup-out 180ms cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+/* bars in the small pictures rise into place: from the floor (grow-up) or from the middle, like a sound wave (grow-mid) */
+@keyframes grow-in { from { transform: scaleY(0.1); opacity: 0; } }
+/* the dot on a results dial sweeps along the arc to where you landed, together with the number counting up */
+@keyframes sweep { from { transform: rotate(var(--sweep)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .popup { --popup-from: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(var(--from-scale, 0.95)); }
+  .grow-up { transform-origin: bottom; animation: grow-in 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .grow-mid { animation: grow-in 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .sweep { transform-origin: 100px 100px; animation: sweep 900ms cubic-bezier(0.23, 1, 0.32, 1) 250ms backwards; }
+  @media (hover: hover) and (pointer: fine) {
+    .help-tip svg { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+    .help-tip:hover svg { transform: rotate(-14deg) scale(1.12); }
+  }
+}

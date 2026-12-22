@@ -54,7 +54,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
             <DialogContent showCloseButton={false}
-                className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none sm:max-w-md">
+                className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Check your microphone</DialogTitle>
                     <DialogDescription className="text-base">

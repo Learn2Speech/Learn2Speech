@@ -2,6 +2,7 @@
 // Progress page: the "Your goals" row (what's set, or "None yet") with a button that opens the goals form.
 // Saved in the account's user_metadata.goals (see lib/goals/goals.ts for why, and how the server re-checks it).
 // Every box is optional: an empty box means no goal for that number.
+import HelpTip from "@/components/help/help-tip";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus } from "lucide-react";
@@ -59,7 +60,7 @@ export default function GoalsRow({ goals }: { goals: Goals }) {
   return (
     <section aria-labelledby="goals-heading" className="flex flex-col items-start justify-between gap-5 rounded-[1.75rem] bg-accent p-6">
       <div>
-        <h2 id="goals-heading" className="mb-2 text-xl font-semibold">Your goals</h2>
+        <div className="mb-2 flex items-center gap-1"><h2 id="goals-heading" className="text-xl font-semibold">Your goals</h2><HelpTip topic="goals" /></div>
         <p className="text-pretty text-muted-foreground">
           {set ? describeGoals(goals) : "None yet. Set your own targets and every result will say whether you hit them."}
         </p>

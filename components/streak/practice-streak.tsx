@@ -5,6 +5,7 @@
 // server render) a placeholder of the same size is shown, so nothing jumps.
 // The goal is saved in the account (auth user_metadata.weekly_goal), like "Start chart fresh", so it follows
 // the user across devices without a database change.
+import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -92,7 +93,7 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="on-teal rounded-[1.75rem] bg-teal p-6 sm:p-8">
-        <p className="font-medium">Streak</p>
+        <div className="flex items-center gap-1"><p className="font-medium">Streak</p><HelpTip topic="streak" /></div>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
           <span className="text-7xl leading-none font-bold tracking-[-0.04em] tabular-nums">{streak}</span>
           <span className="text-xl font-semibold">{streak === 1 ? "day" : "days"} in a row</span>

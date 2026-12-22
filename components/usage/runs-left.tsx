@@ -2,6 +2,7 @@
 // "17 of 20 runs left today" with a bar, on Record, Impromptu and Upload. At the limit it becomes a message: why,
 // when the next run opens, and how a donation helps. Recording still works then: a take sent for feedback is saved first,
 // so it can be analyzed later from History. If the count can't be loaded nothing shows: this never blocks anyone.
+import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
@@ -9,7 +10,7 @@ import { reducedMotion } from "@/components/motion";
 import { buttonVariants } from "@/components/ui/button";
 import { DONATE_URL } from "@/lib/donate";
 import type { UsageLeft } from "@/lib/limits";
-import { cn } from "@/lib/utils";
+import RunWave from "@/components/usage/run-wave";
 
 const CHANGED = "l2s:usage";
 export const usageChanged = () => window.dispatchEvent(new Event(CHANGED)); // call after a run, or a refused one
@@ -41,21 +42,17 @@ export function LimitNotice() {
 }
 
 export function RunsBar({ usage }: { usage: UsageLeft | undefined }) {
-  if (!usage) return <div aria-hidden="true" className="min-h-24" />;
+  if (!usage) return <div aria-hidden="true" className="min-h-18" />;
   const { left, limit } = usage;
-  const low = left <= 3;
   return (
     <div>
-      <p id="runs-left" className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-medium">Runs left today</span>
-        <span className="tabular-nums"><span className="text-lg font-semibold">{left}</span> of {limit}</span>
-      </p>
-      <div role="progressbar" aria-labelledby="runs-left" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={left} aria-valuetext={`${left} of ${limit} left`}
-        className="mt-2 h-3 overflow-hidden rounded-full bg-foreground/10">
-        <div className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none", low ? "bg-highlight" : "bg-teal-mark")}
-          style={{ transform: `translateX(${(left / limit) * 100 - 100}%)` }} />
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <div className="flex items-center gap-0.5"><p id="runs-left" className="font-medium">Runs left today</p><HelpTip topic="runs" /></div>
+        <p className="tabular-nums"><span className="text-lg font-semibold">{left}</span> of {limit}</p>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Recordings and uploads both count. Each run comes back after 24 hours.</p>
+      <div role="progressbar" aria-labelledby="runs-left" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={left} aria-valuetext={`${left} of ${limit} left`} className="mt-2">
+        <RunWave left={left} limit={limit} />
+      </div>
     </div>
   );
 }

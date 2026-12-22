@@ -3,6 +3,7 @@
 // "Go topic-free"); a topic tunes the pace target and adds tips for that topic (components/topic).
 // An optional pasted script is compared with what was said (components/script). The shared "Get feedback"
 // step that sends it all lives in components/practice.
+import VoiceRays from "@/components/voice-rays";
 import {useEffect, useState} from "react";
 import formatSize from "@/lib/format-size";
 import Link from "next/link";
@@ -68,8 +69,9 @@ export default function UploadPage() {
                     {/* the whole dashed box is the label, so clicking anywhere in it opens the file picker */}
                     <label htmlFor="audio"
                         className={`${file ? "min-h-48" : "min-h-64 sm:min-h-96"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
-                        <span className="flex size-20 items-center justify-center rounded-full bg-teal text-teal-foreground dark:bg-teal-mark dark:text-background [&_svg]:size-9">
-                            {file ? <FileAudio /> : <UploadIcon />}
+                        <span className="relative m-4 flex size-20 items-center justify-center rounded-full bg-teal text-teal-foreground dark:bg-teal-mark dark:text-background">
+                            <VoiceRays />
+                            {file ? <FileAudio className="size-9" /> : <UploadIcon className="size-9" />}
                         </span>
                         {file ? (
                             <span>

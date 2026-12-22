@@ -2,6 +2,8 @@
 // against the target, instead of a bare number. The bands below are the same cutoffs
 // lib/metrics/describe.ts uses for the rating, so the picture and the words always agree.
 // Display only: the math and the ratings live in lib/metrics.
+import HelpTip from "@/components/help/help-tip";
+import type { HelpTopic } from "@/components/help/help-topics";
 import { describeFillers, describePace, describePauses, PACE_MARGIN, type Rating } from "@/lib/metrics/describe";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import { DEFAULT_PACE, type PaceRange } from "@/lib/topic/speech-types";
@@ -20,9 +22,16 @@ const BAND_STYLE: Record<Rating["tone"], string> = {
 };
 
 // A half-circle dial, like a speedometer: the bands run left to right along the arc and the orange dot is you.
+export const paceBands = (pace: PaceRange): Band[] => [
+  { to: pace.low - PACE_MARGIN, tone: "bad" }, { to: pace.low, tone: "okay" }, { to: pace.high, tone: "good" },
+  { to: pace.high + PACE_MARGIN, tone: "okay" }, { to: 220, tone: "bad" },
+];
+export const FILLER_BANDS: Band[] = [{ to: 2, tone: "good" }, { to: 5, tone: "okay" }, { to: 12, tone: "bad" }];
+export const PAUSE_BANDS: Band[] = [{ to: 4, tone: "good" }, { to: 8, tone: "okay" }, { to: 12, tone: "bad" }];
+
 const ARC = "M 14 100 A 86 86 0 0 1 186 100"; // center 100,100, radius 86
 
-function Gauge({ value, min, max, bands }: { value: number; min: number; max: number; bands: Band[] }) {
+export function Gauge({ value, min, max, bands }: { value: number; min: number; max: number; bands: Band[] }) {
   const part = (n: number) => (Math.min(Math.max(n, min), max) - min) / (max - min); // 0 = left end, 1 = right end
   const angle = Math.PI * (1 - part(value));
   return (
@@ -33,12 +42,14 @@ function Gauge({ value, min, max, bands }: { value: number; min: number; max: nu
         return <path key={i} d={ARC} pathLength={1} strokeWidth={14} strokeDasharray={`0 ${from} ${part(band.to) - from - gap} 2`} className={BAND_STYLE[band.tone]} />;
       })}
       {/* where you landed (rounded, so the server and the browser write the same number) */}
-      <circle cx={(100 + 86 * Math.cos(angle)).toFixed(2)} cy={(100 - 86 * Math.sin(angle)).toFixed(2)} r={10} strokeWidth={4} className="fill-orange stroke-background" />
+      <circle cx={(100 + 86 * Math.cos(angle)).toFixed(2)} cy={(100 - 86 * Math.sin(angle)).toFixed(2)} r={10} strokeWidth={4} className="sweep fill-orange stroke-background"
+        style={{ "--sweep": `${Math.round(-180 * part(value))}deg` } as React.CSSProperties} />
     </svg>
   );
 }
 
 type ReadoutProps = {
+  help: HelpTopic;
   label: string;
   value: number | string;
   unit: string;
@@ -48,10 +59,10 @@ type ReadoutProps = {
   goal?: GoalCheck | null; // the user's own goal for this number (lib/goals), judged now, not when it was saved
 };
 
-function Readout({ label, value, unit, rating, target, gauge, goal }: ReadoutProps) {
+function Readout({ help, label, value, unit, rating, target, gauge, goal }: ReadoutProps) {
   return (
     <div className="text-center">
-      <p className="mb-4 text-lg font-semibold">{label}</p>
+      <div className="mb-4 flex items-center justify-center gap-1 pl-9"><p className="text-lg font-semibold">{label}</p><HelpTip topic={help} /></div>
       {/* the number sits inside its dial */}
       <div className="relative mx-auto flex aspect-[200/112] w-full max-w-64 flex-col items-center justify-end">
         {gauge && <Gauge {...gauge} />}
@@ -104,6 +115,7 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
     <>
     <div className="grid gap-12 py-4 sm:grid-cols-3 sm:gap-8">
       <Readout
+        help="pace"
         label="Pace"
         value={metrics.wordsPerMinute || "–"}
         unit="words / min"
@@ -111,29 +123,28 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         target={`${paceLabel}: ${pace.low} to ${pace.high}`}
         gauge={metrics.wordsPerMinute ? {
           value: metrics.wordsPerMinute, min: 60, max: 220,
-          bands: [
-            { to: pace.low - PACE_MARGIN, tone: "bad" }, { to: pace.low, tone: "okay" }, { to: pace.high, tone: "good" },
-            { to: pace.high + PACE_MARGIN, tone: "okay" }, { to: 220, tone: "bad" },
-          ],
+          bands: paceBands(pace),
         } : undefined}
         goal={checks?.pace}
       />
       <Readout
+        help="fillers"
         label="Filler words"
         value={metrics.fillerCount}
         unit={metrics.fillerCount === 1 ? "filler" : "fillers"}
         rating={describeFillers(metrics.fillerCount, durationMs)}
         target={`${oneDecimal(fillerRate)} per minute. Few: 2 or less`}
-        gauge={{ value: fillerRate, min: 0, max: 12, bands: [{ to: 2, tone: "good" }, { to: 5, tone: "okay" }, { to: 12, tone: "bad" }] }}
+        gauge={{ value: fillerRate, min: 0, max: 12, bands: FILLER_BANDS }}
         goal={checks?.fillers}
       />
       <Readout
+        help="pauses"
         label="Long pauses"
         value={metrics.pauses.length}
         unit={metrics.pauses.length === 1 ? "pause" : "pauses"}
         rating={describePauses(metrics.pauses.length, durationMs)}
         target={`${oneDecimal(pauseRate)} per minute. Steady: 4 or less`}
-        gauge={{ value: pauseRate, min: 0, max: 12, bands: [{ to: 4, tone: "good" }, { to: 8, tone: "okay" }, { to: 12, tone: "bad" }] }}
+        gauge={{ value: pauseRate, min: 0, max: 12, bands: PAUSE_BANDS }}
         goal={checks?.pauses}
       />
     </div>

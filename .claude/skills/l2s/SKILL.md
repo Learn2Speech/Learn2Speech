@@ -11,7 +11,8 @@ page will look, move, sound and behave like the rest of the app. `DESIGN.md` (de
 code names.
 
 **Use the copy that belongs to the code you're working on.** In a worktree or a pull request's folder, read
-`.claude/skills/l2s/SKILL.md` and `DESIGN.md` from *that* folder: another checkout may hold an older guide.
+`.claude/skills/l2s/SKILL.md` and `DESIGN.md` from *that* folder: another checkout may hold an older guide. For a pull
+request that doesn't change the guide, use the newest one: `git show origin/main:.claude/skills/l2s/SKILL.md`.
 
 **The one-line version:** a conversation. Speech bubbles, the shape of our logo, are the one building block: teal
 bubbles hold what you said, pale bubbles hold what the coach says back. Round, flat, roomy; one typeface
@@ -41,6 +42,7 @@ bubbles hold what you said, pale bubbles hold what the coach says back. Round, f
 | `text-green-700` | `text-green-800 dark:text-green-400` (passes contrast on a tint) |
 | Archivo, `font-stretch`, `--font-archivo` | Lexend. Archivo lives only in the pace slider (`components/home/pace-specimen.tsx`) |
 | A page in `app/(app)/` with its own `max-w-7xl px-6` that people use while signed in | move it into `app/(app)/(workspace)/` and use `w-full py-8 sm:py-10`, so it gets the side menu |
+| A paragraph on the page explaining how something works | a short label and a `<HelpTip>` beside it |
 | Skeleton with `rounded-md` / `rounded-lg` | the radius of the thing it stands for |
 
 Leave alone: printable reports (`components/report/*`) stay ruled and plain because they are for paper; hairlines
@@ -69,10 +71,10 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
     asks you to do something now (a drill, the daily limit).
   At most three bubbles with tails on a screen. Things that aren't speech (settings, charts, tools) are the same
   shape without a tail: `rounded-[1.75rem] bg-accent`. Never put a tailed bubble inside another one.
-- **Recorder.** The round teal `Dial` with the clock, the main button under it, settings in a narrow column beside it.
+- **Recorder.** The round teal `Dial` with the clock and `VoiceRays` around it (they swell with your voice), the main button under it, settings in a narrow column beside it.
 - **Settings rows.** Small muted label, value under it, one button on the right. Keep the value short. See
   `TopicBar`, `ScriptBar`.
-- **Empty state.** A coach bubble in the middle: what will appear here, one main button, maybe one quiet one.
+- **Empty state.** A coach bubble in the middle: a small `EmptyPicture` of what belongs there, what will appear here, one main button, maybe one quiet one.
 - **Tab title.** Every page sets a short `metadata.title`. Client pages can't, so give their folder a tiny
   `layout.tsx` that does.
 - **Missing things.** Call `notFound()`; it renders `app/(app)/not-found.tsx`.
@@ -122,8 +124,12 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
   `IconSwap` in `components/ui/`: the small motion pieces; use them only where they already fit.
 - `PageHeader`, `ReadingPage`, `AuthCard`, `AuthMessage`, `Tour`, `Reveal`, `Logo` / `LogoMark`, `Waveform`.
 - Practice: `Dial` (inside `practice-recorder.tsx`), `TopicBar`, `ScriptBar`, `RedoBanner`, `LiveFillerToggle`, `Waiting`.
-- **Runs left** (`components/usage/runs-left.tsx`): `useUsage()` asks `/api/usage`; `RunsBar` shows "17 of 20" (orange from
-  3 left); `LimitReached` says which limit was hit, when the next run opens, and links to `/support`; `LimitNotice` shows
+- **Question marks** (`components/help/help-tip.tsx`): `<HelpTip topic="pace" />` right after a label or heading (beside it, never
+  inside it). It opens a popup: one line, a picture, two to four short points, "Got it". The words and pictures live in
+  `help-topics.tsx`. Add one when a new feature has a word, number or limit a ninth grader wouldn't know; not on plain
+  buttons. Take every number in it from the code (`USER_DAILY_LIMIT`, the gauge bands), so it can't go out of date.
+- **Runs left** (`components/usage/runs-left.tsx`): `useUsage()` asks `/api/usage`; `RunsBar` shows "17 of 20" as a sound wave,
+  one bar per run (`RunWave`, orange from 3 left); `LimitReached` says which limit was hit, when the next run opens, and links to `/support`; `LimitNotice` shows
   only that message. Anything that starts an analysis calls `usageChanged()` when it ends or is refused. The limit
   itself lives in `lib/limits.ts`; never type the number into a page. The wording follows `lib/donate.ts`: it only
   says "Donate" once there is a donation page, and never promises that person a higher limit.
@@ -183,7 +189,9 @@ one-time entrance can take 600ms. Animate `transform` and `opacity` only. Everyt
 | `useSlidingPill` + `.pill` / `.pill-item` | the teal highlight slides to the new choice | menus, tabs, steps |
 | `slideIn(el, 1 or -1)` | new content comes from the side you're heading to | steps, pages of a list |
 | `useMovingRows` | rows glide to their new place, new ones fade in | filtering, deleting |
-| `.count-up` | a number climbs to its value once | results |
+| `.popup` (automatic in `DialogContent`) | a popup grows out of the button that opened it and goes back into it | every popup |
+| `.count-up` + `.sweep` | a number climbs to its value once, the dial's dot sweeps with it | results |
+| `.grow-up`, `.grow-mid` | bars rise into place, a beat apart | small pictures, the runs wave |
 | `.press-spring` | squish and bounce | main buttons (automatic) |
 | `.shake` | a small "no" | error messages |
 | `.pop-in`, `.beat`, `.icon-in` | a check pops in, the clock beats, an icon turns in | success, last 3 seconds, theme button |
@@ -300,6 +308,10 @@ old look, so take the reasons from them, not the styling.
   the practice pages; Record and Upload grouped on an orange tint; Help in the top bar instead of only the footer;
   sounds for the topic wheel, choices, switches and "feedback ready"; motion that answers a press. Bubbles and tokens in
   `app/globals.css`, helpers in `components/motion.ts`, links in `components/nav-links.ts`.
+- **2026-12-22: Question marks and livelier pictures.** People had to guess what "runs", "pace" or "duplicates" meant. A "?"
+  beside them opens a popup with a picture, growing out of the "?" (all popups do now). Runs left became a sound wave, the
+  recording dial and upload circle got sound rays, the results dials sweep, and empty pages show a small picture.
+  `components/help/*`, `components/voice-rays.tsx`, `components/usage/run-wave.tsx`, `components/empty-picture.tsx`.
 - **2026-12-22: Runs left.** Record, Impromptu and Upload show how many of today's runs are left; at the limit a message says
   when the next one opens and how support raises the limit. `components/usage/runs-left.tsx`, `app/api/usage/route.ts`,
   `lib/limits.ts`.

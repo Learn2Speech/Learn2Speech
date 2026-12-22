@@ -1,7 +1,7 @@
 import type { Transcript } from "@/lib/transcription/types";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import { formatClock, rateTimeUse, type ImpromptuInfo } from "@/lib/impromptu/topics";
-import { SPEECH_TYPES, type TopicInfo } from "@/lib/topic/speech-types";
+import { DEFAULT_PACE, SPEECH_TYPES, type TopicInfo } from "@/lib/topic/speech-types";
 import type { ScriptComparison } from "@/lib/script/types";
 // SUMMARY: builds the instructions we send to Claude. The prompt has four parts:
 //   a role (supportive speech coach), the data (transcript + our measured numbers),
@@ -30,7 +30,7 @@ export function speechFeedbackPrompt(transcript: Transcript, metrics: SpeechMetr
     const script = extras.impromptu ? null : extras.script ?? null;
     // with a topic, the pace target is the one for that kind of speech (lib/topic/speech-types.ts)
     const pace = topic ? SPEECH_TYPES[topic.speechType].pace : null;
-    const paceRule = pace ? `Good pace for this kind of speech = ${pace.low}-${pace.high} wpm` : "Regular wpm = 130-160";
+    const paceRule = pace ? `Good pace for this kind of speech = ${pace.low}-${pace.high} wpm` : `Good pace = ${DEFAULT_PACE.low}-${DEFAULT_PACE.high} wpm`;
     const sections: Section[] = [];
     if (extras.impromptu) sections.push(impromptuSection(transcript, extras.impromptu));
     if (topic) sections.push(topicSection(topic));

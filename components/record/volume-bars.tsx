@@ -14,11 +14,12 @@ type WithWebkit = typeof window & {webkitAudioContext?: typeof AudioContext};
 // onHeard fires once, after the voice bands have been clearly loud for ~half a second (the mic check uses it).
 // onQuiet(true) fires when nothing has been heard for 5 seconds of running audio, and onQuiet(false) as soon
 // as sound comes in (and when the bars first appear), so a page can say "we can't hear anything".
-export default function VolumeBars({stream, onHeard, onQuiet}: {stream: MediaStream; onHeard?: () => void; onQuiet?: (quiet: boolean) => void}) {
+export default function VolumeBars({stream, onHeard, onQuiet, onLevel}: {stream: MediaStream; onLevel?: (level: number) => void; onHeard?: () => void; onQuiet?: (quiet: boolean) => void}) {
     const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
     const onHeardRef = useRef(onHeard);
     const onQuietRef = useRef(onQuiet);
-    useEffect(() => { onHeardRef.current = onHeard; onQuietRef.current = onQuiet; });
+    const onLevelRef = useRef(onLevel); // how loud it is right now, 0 to 1, on every frame
+    useEffect(() => { onHeardRef.current = onHeard; onQuietRef.current = onQuiet; onLevelRef.current = onLevel; });
 
     useEffect(() => {
         const Context = window.AudioContext ?? (window as WithWebkit).webkitAudioContext;
@@ -45,6 +46,7 @@ export default function VolumeBars({stream, onHeard, onQuiet}: {stream: MediaStr
             });
             // 30 loud frames (~0.5 s, not necessarily in a row) so a single click or bump doesn't count as a voice
             const peak = Math.max(...levels.subarray(1, BARS + 1));
+            onLevelRef.current?.(peak / 255);
             if (onHeardRef.current && loudFrames < 30 && peak > 140 && ++loudFrames === 30) onHeardRef.current();
             // silence only counts while the audio engine really runs (a paused one reads as silence too)
             const now = performance.now();
