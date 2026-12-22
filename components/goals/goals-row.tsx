@@ -2,6 +2,7 @@
 // Progress page: the "Your goals" row (what's set, or "None yet") with a button that opens the goals form.
 // Saved in the account's user_metadata.goals (see lib/goals/goals.ts for why, and how the server re-checks it).
 // Every box is optional: an empty box means no goal for that number.
+import HelpTip from "@/components/help/help-tip";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus } from "lucide-react";
@@ -57,14 +58,14 @@ export default function GoalsRow({ goals }: { goals: Goals }) {
   });
 
   return (
-    <section aria-labelledby="goals-heading" className="mb-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y py-5">
-      <div className="min-w-0 flex-1">
-        <h2 id="goals-heading" className="text-sm font-medium text-muted-foreground">Your goals</h2>
-        <p className="text-lg leading-snug">
+    <section aria-labelledby="goals-heading" className="flex flex-col items-start justify-between gap-5 rounded-[1.75rem] bg-accent p-6">
+      <div>
+        <div className="mb-2 flex items-center gap-1"><h2 id="goals-heading" className="text-xl font-semibold">Your goals</h2><HelpTip topic="goals" /></div>
+        <p className="text-pretty text-muted-foreground">
           {set ? describeGoals(goals) : "None yet. Set your own targets and every result will say whether you hit them."}
         </p>
       </div>
-      <Button type="button" variant="outline" onClick={openForm} className="h-10 shrink-0 border-foreground/30!">
+      <Button type="button" variant="outline" onClick={openForm} className="h-11 bg-background px-4">
         {set ? <><Pencil /> Edit goals</> : <><Plus /> Set goals</>}
       </Button>
 
@@ -107,7 +108,7 @@ export default function GoalsRow({ goals }: { goals: Goals }) {
                   Clear goals
                 </Button>
               )}
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 border-foreground/30! px-6 text-base sm:ml-auto">Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 px-6 text-base sm:ml-auto">Cancel</Button>
               <Button type="submit" disabled={saving} className="h-12 px-6 text-base">{saving ? "Saving..." : "Save goals"}</Button>
             </div>
           </form>

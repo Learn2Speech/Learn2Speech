@@ -1,7 +1,9 @@
 // Everything we show for one finished recording, in reading order: the coach's one-line summary as the
-// headline, the three numbers, where things happened, the coaching, then the transcript to look back at.
+// headline, the three numbers, then the recording and transcript with the coaching beside them, and last any
+// extra checks (impromptu, topic, script).
 // Used by /history/[id] and by the tutorial at /demo. Each part has a data-tour name so the
 // tutorial (components/tour.tsx) can point at it.
+import HelpTip from "@/components/help/help-tip";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import FeedbackPanel from "@/components/results/feedback-panel";
@@ -45,26 +47,28 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
   const drillHref = drillMode === "impromptu" ? "/impromptu" : drillMode === "script" && recordingId ? `/record?redo=${recordingId}` : "/record";
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
-    <div className="space-y-16">
+    <div className="space-y-12">
       {/* say the answer first: an impromptu run that didn't answer its topic is told so before any numbers */}
       {offTopic && impromptu && (
-        <section aria-labelledby="off-topic" className="-mb-6 rounded-lg border border-destructive/40 bg-destructive/10 p-5 sm:p-6">
+        <section aria-labelledby="off-topic" className="mb-6 rounded-[1.75rem] bg-destructive/10 p-6 sm:p-8">
           <h2 id="off-topic" className="text-xl font-semibold">You didn&apos;t answer the topic.</h2>
           <p className="mt-2 max-w-[65ch]">
             Your topic was <span className="font-semibold">&ldquo;{impromptu.topic}&rdquo;</span>. {offTopic.comment}
           </p>
           <p className="mt-2 max-w-[65ch] text-muted-foreground">The pace and filler counts below still count, but the point of impromptu is answering the question.</p>
-          <Link href="/impromptu" className={buttonVariants({ variant: "outline", size: "lg", className: "mt-4 h-12 border-foreground/30! px-6" })}>
+          <Link href="/impromptu" className={buttonVariants({ variant: "outline", size: "lg", className: "mt-4 h-12 px-6" })}>
             Try another topic
           </Link>
         </section>
       )}
       {/* the lead: the coach's one-line verdict, big. The counts come right after in the metrics. */}
-      <section data-tour="headline" aria-labelledby="summary" className="border-t border-foreground pt-6">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">The short version</p>
-        <h2 id="summary" className="mt-3 max-w-[38ch] text-2xl leading-[1.2] font-semibold text-pretty sm:text-4xl sm:leading-[1.15]">
-          <TypeOut text={feedback.summary} />
-        </h2>
+      <section data-tour="headline" className="flow-root" aria-labelledby="summary">
+        <div className="bubble from-coach bg-accent p-6 sm:p-10">
+          <p className="text-sm text-muted-foreground">The short version</p>
+          <h2 id="summary" className="mt-2 max-w-[42ch] text-2xl leading-[1.3] font-semibold text-pretty sm:text-3xl sm:leading-[1.3]">
+            <TypeOut text={feedback.summary} />
+          </h2>
+        </div>
       </section>
 
       <section data-tour="metrics">
@@ -73,17 +77,31 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)} />
       </section>
 
-      {/* did the pace hold, or speed up or slow down */}
-      <PaceConsistency words={transcript.words} durationMs={transcript.durationMs} pace={topicType?.pace} speechType={feedback.topic?.speechType} />
+      {/* like a marked-up document: the recording and transcript in the wide column, the coach's notes beside them.
+          On phones it's one column in the order you'd read it: timeline, notes, transcript. */}
+      <div className="grid gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr]">
+        <section data-tour="timeline" className="bubble from-you on-teal self-start bg-teal p-6 sm:p-9">
+          <div className="mb-6 flex items-center gap-1.5"><h2 className="text-2xl font-semibold">Where it happened</h2><HelpTip topic="timeline" /></div>
+          <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} />
+        </section>
 
-      {/* which filler words, and how that changed since the last take */}
-      <FillerBreakdown fillers={metrics.fillers} createdAt={createdAt} durationMs={transcript.durationMs} previous={previous} />
+        <div className="space-y-12 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start">
+          <section data-tour="feedback" aria-label="Coaching">
+            <FeedbackPanel feedback={feedback} />
+          </section>
+          <PracticeDrills drills={drills} href={drillHref} tooShort={transcript.durationMs < MIN_DRILL_MS} />
+        </div>
 
-      {/* the teal block (the 30): the recording from start to finish */}
-      <section data-tour="timeline" className="on-teal rounded-lg bg-teal p-6 sm:p-10">
-        <h2 className="mb-8 text-2xl font-semibold sm:text-3xl">Where it happened</h2>
-        <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} />
-      </section>
+        <div className="min-w-0 space-y-12">
+          {/* did the pace hold, or speed up or slow down */}
+          <PaceConsistency words={transcript.words} durationMs={transcript.durationMs} pace={topicType?.pace} speechType={feedback.topic?.speechType} />
+          {/* which filler words, and how that changed since the last take */}
+          <FillerBreakdown fillers={metrics.fillers} createdAt={createdAt} durationMs={transcript.durationMs} previous={previous} />
+          <section data-tour="transcript">
+            <TranscriptView transcript={transcript} metrics={metrics} recordingId={recordingId} name={name} createdAt={createdAt || undefined} />
+          </section>
+        </div>
+      </div>
 
       {impromptu && (
         <section aria-label="Impromptu checks">
@@ -102,16 +120,6 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           <ScriptReview review={feedback.script} pace={topicType?.pace} />
         </section>
       )}
-
-      <section data-tour="feedback">
-        <FeedbackPanel feedback={feedback} />
-      </section>
-
-      <PracticeDrills drills={drills} href={drillHref} tooShort={transcript.durationMs < MIN_DRILL_MS} />
-
-      <section data-tour="transcript">
-        <TranscriptView transcript={transcript} metrics={metrics} recordingId={recordingId} name={name} createdAt={createdAt || undefined} />
-      </section>
     </div>
   );
 }

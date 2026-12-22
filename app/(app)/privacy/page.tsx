@@ -4,7 +4,7 @@
 // (new data, new service, new way to delete), update this page and the date below.
 import type { Metadata } from "next";
 import Link from "next/link";
-import PageHeader from "@/components/page-header";
+import ReadingPage from "@/components/reading-page";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
@@ -33,7 +33,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "How we use it",
-    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
+    body: "Only to run Learn2Speech: to log you in, store your recordings, analyze them, and show you your results and history. We only email you about your account (like a sign-in code), in reply to messages you send us, or with practice reminders if you turn them on: they're off unless you choose them on the Progress page, come at most once a week, and every one has a one-click unsubscribe link. We never send marketing emails. We don't use your recordings or results for anything else, and we don't sell or rent your information to anyone.",
   },
   {
     // the cookie notice links here (/privacy#cookies), so keep this list exactly in step with the code
@@ -53,9 +53,9 @@ const SECTIONS: Section[] = [
     points: [
       "Supabase stores your account, recordings and results. Recordings are kept in a private storage area, and each person can only reach their own files and results.",
       "AssemblyAI turns your audio into text. We give it a temporary link to your recording that stops working after 10 minutes, and as soon as the transcript is done we ask AssemblyAI to delete its copy of the audio and text.",
-      "Anthropic (Claude) writes your coaching feedback from your transcript and speaking stats, checks the speech topic you type (if you add one) before feedback starts, and checks messages sent from the Contact page to filter out junk and sort them by topic. If you add a script, we compare it with your transcript on our own server and send Anthropic only the results of that comparison (short quotes of parts you skipped or added, and your pace per part), not the whole script. Anthropic handles this data under its commercial terms, which say it doesn't train its models on data sent through its API by default.",
+      "Anthropic (Claude) writes your coaching feedback from your transcript and speaking stats, checks the speech topic you type (if you add one) before feedback starts, and checks messages sent from the Contact page to filter out junk and sort them by topic. Once a week it also summarizes recent Contact messages for our team, without names or email addresses unless you typed them in the message. If you add a script, we compare it with your transcript on our own server and send Anthropic only the results of that comparison (short quotes of parts you skipped or added, and your pace per part), not the whole script. Anthropic handles this data under its commercial terms, which say it doesn't train its models on data sent through its API by default.",
       "Your browser's speech recognition, only while the live filler counter on the Record page is on. It starts on for Impromptu and off for free practice, and you can switch it either way. It only starts on by itself when your browser can recognize speech on your device, so nothing leaves it. If your browser would have to send your audio to its own speech service (for example Google in Chrome, Microsoft in Edge), the counter stays off until you turn it on, and the page tells you this first. Learn2Speech never receives or saves that live text.",
-      "Resend sends each message you send from the Contact page, to our team inbox with your email address so we can reply, and sends practice reminder emails if you turn them on. It receives only the addresses and the email's text. Our team inbox is a Gmail account, and it may answer common messages with an automatic reply.",
+      "Resend sends each message you send from the Contact page, to our team inbox with your email address so we can reply, sends you an automatic reply to common messages, and sends practice reminder emails if you turn them on. It receives only the addresses and the email's text. Our team inbox is a Gmail account.",
       "Vercel hosts the website. Like any web host, it keeps short-term technical logs (for example, when a page was requested) so the site can run and errors can be fixed.",
     ],
   },
@@ -93,25 +93,9 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
-      <PageHeader title="Privacy Policy" description="Last updated December 21, 2026" />
-      <div className="space-y-6">
-        {SECTIONS.map((section) => (
-          <section key={section.heading} id={section.id} className="space-y-2">
-            <h2 className="text-lg font-semibold">{section.heading}</h2>
-            {section.body && <p className="leading-relaxed text-muted-foreground">{section.body}</p>}
-            {section.points && (
-              <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-muted-foreground marker:text-brand">
-                {section.points.map((point) => <li key={point}>{point}</li>)}
-              </ul>
-            )}
-          </section>
-        ))}
-        <p className="text-sm text-muted-foreground">
-          Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
-          {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
-        </p>
-      </div>
-    </main>
+    <ReadingPage title="Privacy Policy" updated="Last updated December 22, 2026" sections={SECTIONS}>
+      Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
+      {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
+    </ReadingPage>
   );
 }

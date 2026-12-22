@@ -19,7 +19,7 @@ export default function ReportFrame({ back, note, transcript, children }: Props)
   const [withTranscript, setWithTranscript] = useState(true);
   return (
     <>
-      <div className="mb-10 space-y-4 border-b pb-6 print:hidden">
+      <div className="mb-10 space-y-4 rounded-[1.75rem] bg-accent p-6 print:hidden">
         <Link href={back.href} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" /> {back.label}
         </Link>

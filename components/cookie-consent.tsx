@@ -41,7 +41,7 @@ export default function CookieConsent() {
   return (
     // bottom: sits on top of the tutorial bar on /demo instead of covering its buttons
     <div ref={box} role="region" aria-label="Cookie notice" style={{ bottom: "var(--tour-h, 0px)" }} className="fixed inset-x-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden">
-      <div className="mx-auto flex max-w-2xl flex-col gap-3 rounded-md border bg-background p-4 text-sm shadow-lg sm:flex-row sm:items-center">
+      <div className="mx-auto flex max-w-2xl flex-col gap-3 rounded-[1.75rem] border bg-background p-4 pl-6 text-sm sm:flex-row sm:items-center">
         <p className="flex-1 leading-relaxed">
           We use one cookie to keep you signed in. No ads or tracking.{" "}
           <Link href="/privacy#cookies" className="font-medium text-foreground underline underline-offset-4">Privacy Policy</Link>

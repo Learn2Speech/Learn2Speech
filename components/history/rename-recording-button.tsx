@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { AuthMessage } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
+import ExpandingButton from "@/components/ui/expanding-button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,10 +38,9 @@ export default function RenameRecordingButton({ id, name, compact }: { id: strin
   return (
     <>
       {compact ? (
-        <Button variant="ghost" size="icon" onClick={() => { setDraft(name); setOpen(true); }}
-          aria-label={`Rename ${name}`} title="Rename" className="size-10">
+        <ExpandingButton label="Rename" onClick={() => { setDraft(name); setOpen(true); }} aria-label={`Rename ${name}`}>
           <Pencil />
-        </Button>
+        </ExpandingButton>
       ) : (
         <Button variant="outline" onClick={() => { setDraft(name); setOpen(true); }}>
           <Pencil /> Rename
@@ -59,7 +59,7 @@ export default function RenameRecordingButton({ id, name, compact }: { id: strin
             </div>
             {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 px-6 text-base">Cancel</Button>
               <Button type="submit" disabled={saving || !cleaned} className="h-12 px-6 text-base">{saving ? "Saving..." : "Save"}</Button>
             </div>
           </form>

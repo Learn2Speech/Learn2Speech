@@ -1,7 +1,7 @@
 // Terms and conditions. Plain text only, so it stays a Server Component (no "use client").
 // It lives in (app) so it gets the sidebar, but nothing here checks login: anyone can read it.
 import type { Metadata } from "next";
-import PageHeader from "@/components/page-header";
+import ReadingPage from "@/components/reading-page";
 
 export const metadata: Metadata = { title: "Terms and Conditions" };
 
@@ -52,16 +52,6 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto w-full max-w-[70ch] px-6 py-12">
-      <PageHeader title="Terms and Conditions" description="Last updated November 11, 2026" />
-      <div className="space-y-6">
-        {SECTIONS.map((section) => (
-          <section key={section.heading} className="space-y-2">
-            <h2 className="text-lg font-semibold">{section.heading}</h2>
-            <p className="leading-relaxed text-muted-foreground">{section.body}</p>
-          </section>
-        ))}
-      </div>
-    </main>
+    <ReadingPage title="Terms and Conditions" updated="Last updated November 11, 2026" sections={SECTIONS} />
   );
 }

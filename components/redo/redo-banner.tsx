@@ -5,7 +5,7 @@ import type {RedoInfo} from "@/lib/redo/load-redo";
 
 export default function RedoBanner({redo, onCancel, locked}: {redo: RedoInfo; onCancel: () => void; locked?: boolean}) {
     return (
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-brand/40 bg-accent px-4 py-3 text-accent-foreground">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-[1.75rem] bg-accent py-2 pr-2 pl-5 text-accent-foreground">
             <p className="flex min-w-0 items-center gap-2">
                 <Repeat className="size-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 break-words">

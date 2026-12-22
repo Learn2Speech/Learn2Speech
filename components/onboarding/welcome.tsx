@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { DIALOG_CLASS } from "@/components/topic/topic-dialog";
 import { createClient } from "@/lib/supabase";
 import { shouldWelcome, WELCOME_KEY } from "@/lib/onboarding/onboarding";
@@ -60,7 +61,7 @@ export function WelcomeDialog({ open, onClose: close }: { open: boolean; onClose
   const record = useRef<HTMLAnchorElement>(null);
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value) close(); }}>
-      <DialogContent showCloseButton={false} className={DIALOG_CLASS}
+      <DialogContent showCloseButton={false} className={cn(DIALOG_CLASS, "sm:max-w-lg")}
         initialFocus={record}
         // it opened by itself, so there's no button to return to: focus goes to the page content
         finalFocus={() => document.getElementById("main") ?? true}>
@@ -71,7 +72,7 @@ export function WelcomeDialog({ open, onClose: close }: { open: boolean; onClose
         <ol className="space-y-4">
           {STEPS.map((step, i) => (
             <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-x-3">
-              <span aria-hidden="true" className="text-3xl leading-[0.9] font-black text-(--brand) tabular-nums">{i + 1}</span>
+              <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground tabular-nums dark:bg-teal-mark dark:text-background">{i + 1}</span>
               <div>
                 <p className="font-semibold">{step.title}</p>
                 <p className="text-muted-foreground">{step.text}</p>
@@ -84,7 +85,7 @@ export function WelcomeDialog({ open, onClose: close }: { open: boolean; onClose
         </p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
           <Button type="button" variant="ghost" onClick={close} className="h-12 px-4 text-base sm:mr-auto">Skip</Button>
-          <Link href="/demo" onClick={close} className={buttonVariants({ variant: "outline", className: "h-12 border-foreground/30! px-5 text-base" })}>
+          <Link href="/demo" onClick={close} className={buttonVariants({ variant: "outline", className: "h-12 px-5 text-base" })}>
             See a sample
           </Link>
           <Link ref={record} href="/record" onClick={close} className={buttonVariants({ className: "h-12 px-5 text-base" })}>

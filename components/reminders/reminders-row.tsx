@@ -62,12 +62,12 @@ export default function RemindersRow({ reminders, today, email }: {
   }
 
   return (
-    <section aria-labelledby="reminders-heading" className="-mt-12 mb-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b py-5">
-      <div className="min-w-0 flex-1">
-        <h2 id="reminders-heading" className="text-sm font-medium text-muted-foreground">Reminders</h2>
-        <p className="text-lg leading-snug">{describeReminders(reminders, today)}</p>
+    <section aria-labelledby="reminders-heading" className="flex flex-col items-start justify-between gap-5 rounded-[1.75rem] bg-accent p-6">
+      <div>
+        <h2 id="reminders-heading" className="mb-2 text-xl font-semibold">Reminders</h2>
+        <p className="text-pretty text-muted-foreground">{describeReminders(reminders, today)}</p>
       </div>
-      <Button type="button" variant="outline" onClick={openForm} className="h-10 shrink-0 border-foreground/30!">
+      <Button type="button" variant="outline" onClick={openForm} className="h-11 bg-background px-4">
         {reminders.email ? <><Pencil /> Change reminders</> : <><Bell /> Set up reminders</>}
       </Button>
 
@@ -94,7 +94,7 @@ export default function RemindersRow({ reminders, today, email }: {
                 <div>
                   <Label htmlFor="reminder-day" className="text-sm font-medium">Day</Label>
                   <select id="reminder-day" value={day} onChange={(e) => setDay(Number(e.target.value))}
-                    className="mt-2 h-11 w-full rounded-md border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-56 dark:bg-input/30">
+                    className="mt-2 h-11 w-full rounded-lg border-2 border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-56">
                     {DAY_NAMES.map((name, i) => <option key={name} value={i}>{name}</option>)}
                   </select>
                   <p className="mt-1.5 text-sm text-muted-foreground">Only sent if you haven&apos;t practiced in the {QUIET_DAYS} days before.</p>
@@ -112,7 +112,7 @@ export default function RemindersRow({ reminders, today, email }: {
             )}
             {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 px-6 text-base">Cancel</Button>
               <Button type="submit" disabled={saving} className="h-12 px-6 text-base">{saving ? "Saving..." : "Save"}</Button>
             </div>
           </form>

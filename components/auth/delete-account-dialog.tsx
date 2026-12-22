@@ -57,7 +57,7 @@ export default function DeleteAccountDialog({open, onClose}: {open: boolean; onC
                     </div>
                     {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                        <Button type="button" variant="outline" className="h-12 border-foreground/30! px-6 text-base" onClick={close} disabled={deleting}>Cancel</Button>
+                        <Button type="button" variant="outline" className="h-12 px-6 text-base" onClick={close} disabled={deleting}>Cancel</Button>
                         <Button type="submit" variant="destructive" className="h-12 px-6 text-base" disabled={!confirmed || deleting}>
                             {deleting ? "Deleting..." : "Delete my account"}
                         </Button>

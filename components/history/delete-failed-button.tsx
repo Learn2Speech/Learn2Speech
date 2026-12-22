@@ -50,7 +50,7 @@ export default function DeleteFailedButton({ ids }: { ids: string[] }) {
           </DialogHeader>
           {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={deleting} className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={deleting} className="h-12 px-6 text-base">Cancel</Button>
             <Button variant="destructive" onClick={deleteFailed} disabled={deleting} className="h-12 px-6 text-base">
               {deleting ? "Deleting..." : "Yes, delete them"}
             </Button>

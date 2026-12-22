@@ -46,15 +46,15 @@ export default function WeekReport({ takes, goals }: { takes: Take[]; goals: Goa
   return (
     <ReportFrame back={back} note={note}>
       <div className="mb-6 flex items-center gap-2 print:hidden">
-        <Button ref={prevRef} type="button" variant="outline" onClick={() => go(weeksBack + 1, addDays(from, -7) <= oldest, nextRef)} disabled={from <= oldest} className="border-foreground/30!">
+        <Button ref={prevRef} type="button" variant="outline" onClick={() => go(weeksBack + 1, addDays(from, -7) <= oldest, nextRef)} disabled={from <= oldest}>
           <ChevronLeft /> Previous week
         </Button>
-        <Button ref={nextRef} type="button" variant="outline" onClick={() => go(weeksBack - 1, weeksBack === 1, prevRef)} disabled={weeksBack === 0} className="border-foreground/30!">
+        <Button ref={nextRef} type="button" variant="outline" onClick={() => go(weeksBack - 1, weeksBack === 1, prevRef)} disabled={weeksBack === 0}>
           Next week <ChevronRight />
         </Button>
       </div>
       <header className="mb-6 print:mb-3">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Weekly speaking practice report</p>
+        <p className="text-sm font-medium text-muted-foreground">Weekly speaking practice report</p>
         <h1 aria-live="polite" className="mt-1 text-3xl leading-tight font-semibold">{day(from)} – {day(to, true)}</h1>
       </header>
 
@@ -91,29 +91,32 @@ export default function WeekReport({ takes, goals }: { takes: Take[]; goals: Goa
 
         {report.rows.length > 0 && (
           <Section title="Every run">
-            <table className="w-full text-left text-sm tabular-nums">
-              <thead className="text-muted-foreground">
-                <tr>
-                  <th className="pb-1 pr-2 font-medium">Day</th><th className="pb-1 pr-2 font-medium">Name</th><th className="pb-1 pr-2 font-medium">Kind</th>
-                  <th className="pb-1 pr-2 font-medium">Length</th><th className="pb-1 pr-2 font-medium">Pace</th><th className="pb-1 pr-2 font-medium">Fillers/min</th>
-                  <th className="pb-1 pr-2 font-medium">Pauses/min</th>{hasGoals(goals) && <th className="pb-1 font-medium">Goals met</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {report.rows.map((r) => (
-                  <tr key={r.take.id} className="break-inside-avoid border-t align-top">
-                    <td className="py-1.5 pr-2 whitespace-nowrap">{day(keyOf(r.take))}</td>
-                    <td className="py-1.5 pr-2 wrap-break-word">{r.take.name}</td>
-                    <td className="py-1.5 pr-2" title={KIND_TITLES[r.take.kind]}>{KIND_SHORT[r.take.kind]}</td>
-                    <td className="py-1.5 pr-2">{clock(r.take.durationMs)}</td>
-                    <td className="py-1.5 pr-2">{r.take.metrics.wordsPerMinute}</td>
-                    <td className="py-1.5 pr-2">{oneDecimal(r.fillersPerMin)}</td>
-                    <td className="py-1.5 pr-2">{oneDecimal(r.pausesPerMin)}</td>
-                    {hasGoals(goals) && <td className="py-1.5">{r.goalsJudged ? `${r.goalsMet} of ${r.goalsJudged}` : "–"}</td>}
+            {/* 8 columns are wider than a phone: the table scrolls sideways there (focusable, for the keyboard) */}
+            <div role="region" aria-label="Every run, table" tabIndex={0} className="overflow-x-auto rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none print:overflow-visible">
+              <table className="w-full text-left text-sm tabular-nums">
+                <thead className="text-muted-foreground">
+                  <tr>
+                    <th className="pb-1 pr-2 font-medium">Day</th><th className="pb-1 pr-2 font-medium">Name</th><th className="pb-1 pr-2 font-medium">Kind</th>
+                    <th className="pb-1 pr-2 font-medium">Length</th><th className="pb-1 pr-2 font-medium">Pace</th><th className="pb-1 pr-2 font-medium">Fillers/min</th>
+                    <th className="pb-1 pr-2 font-medium">Pauses/min</th>{hasGoals(goals) && <th className="pb-1 font-medium">Goals met</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {report.rows.map((r) => (
+                    <tr key={r.take.id} className="break-inside-avoid border-t align-top">
+                      <td className="py-1.5 pr-2 whitespace-nowrap">{day(keyOf(r.take))}</td>
+                      <td className="py-1.5 pr-2"><span className="block min-w-28 wrap-anywhere">{r.take.name}</span></td>
+                      <td className="py-1.5 pr-2" title={KIND_TITLES[r.take.kind]}>{KIND_SHORT[r.take.kind]}</td>
+                      <td className="py-1.5 pr-2">{clock(r.take.durationMs)}</td>
+                      <td className="py-1.5 pr-2">{r.take.metrics.wordsPerMinute}</td>
+                      <td className="py-1.5 pr-2">{oneDecimal(r.fillersPerMin)}</td>
+                      <td className="py-1.5 pr-2">{oneDecimal(r.pausesPerMin)}</td>
+                      {hasGoals(goals) && <td className="py-1.5">{r.goalsJudged ? `${r.goalsMet} of ${r.goalsJudged}` : "–"}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="mt-2 text-xs text-muted-foreground">Only finished runs of 15 seconds or more; the same audio uploaded twice is counted once.</p>
           </Section>
         )}

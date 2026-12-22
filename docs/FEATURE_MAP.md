@@ -160,7 +160,7 @@ takes from before it ("not counted last time").
 
 - **Take report**: "Print report" on a results page opens `/history/<id>/report`: date, length, kind and
   topic, the coach's summary, the three numbers with their rating and what they're judged against (and how
-  they're measured), personal goals, filler words by word, the timeline (SVG in fixed print colours), what went
+  they're measured), personal goals, filler words by word, the timeline (SVG), what went
   well and what to work on, and the transcript on its own page (untick "Include the full transcript" to leave
   it out). Fits one Letter/A4 page with long feedback.
 - **Week report**: "Print a weekly report" on Progress opens `/progress/report`: the last 7 days in the
@@ -187,8 +187,8 @@ One function for the rate, so the results card, Progress, goals, drills, redo co
 printed reports agree. Minutes = the speaking span (first word's start to last word's end), so silence before
 and after the speech doesn't lower the rate; pauses in the middle still count. New recordings save it as
 `metrics.speakingMs` (inside the existing metrics JSON, no migration); older ones use their full length, so a
-recording shows the same rate on every page. One decimal, no trailing ".0". Under 30 seconds no rate is shown
-(only the count) and a filler goal says "Too short to judge"; for the rating and comparisons a short take
+recording shows the same rate on every page. One decimal, no trailing ".0". Under 30 seconds no rate is printed
+(the card says "Under 30 seconds, so rated as 30") and a filler goal says "Too short to judge"; for the rating and comparisons a short take
 counts as 30 seconds, so 2 fillers in 20 seconds rates as 4 a minute, not 6. Bands: up to 2 "Few fillers",
 up to 5 "Some fillers", more "Lots of fillers". Long pauses still use the full length.
 

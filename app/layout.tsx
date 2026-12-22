@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Lexend } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieConsent from "@/components/cookie-consent";
 import SessionTimeout from "@/components/auth/session-timeout";
 import UiSounds from "@/components/ui-sounds";
 import "./globals.css";
 
-// one typeface for everything. Archivo is a variable font: besides weight it has a width axis
+// Lexend for everything: wide, open letters made to be easy to read. Archivo is only for the pace slider: it has a width axis
 // ("wdth"), which the home page uses to squeeze and stretch the example speech with its pace
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], preload: false });
+const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   // pages set a short title ("History") and the template adds the name: "History | Learn2Speech"
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // so React would otherwise warn that the server's <html> and the browser's don't match
     <html
       lang="en"
-      className={`${archivo.variable} h-full antialiased`}
+      className={`${lexend.variable} ${archivo.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

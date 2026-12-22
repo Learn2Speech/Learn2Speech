@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { slideIn } from "@/components/motion";
 import { useBarHeight } from "@/components/use-bar-height";
 
 const STEPS = [
@@ -21,6 +22,12 @@ export default function Tour() {
   const current = STEPS[step];
   const last = step === STEPS.length - 1;
   const bar = useRef<HTMLElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  // forward slides in from the right, back from the left
+  function go(direction: 1 | -1) {
+    setStep(step + direction);
+    slideIn(words.current, direction);
+  }
 
   useBarHeight(bar, "--tour-h");
 
@@ -40,7 +47,7 @@ export default function Tour() {
     <aside
       ref={bar}
       aria-label="Tutorial"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-foreground bg-background pb-[env(safe-area-inset-bottom)] print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 on-teal rounded-t-[2rem] bg-teal pb-[env(safe-area-inset-bottom)] print:hidden"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:gap-8">
         {/* aria-live: screen readers read the new step when it changes */}
@@ -48,17 +55,19 @@ export default function Tour() {
           {/* one segment per step, joined into a single bar so the steps read as one path */}
           <div aria-hidden="true" className="mb-2 flex max-w-48 gap-1">
             {STEPS.map((s, i) => (
-              <span key={s.target} className={`h-1 flex-1 rounded-full transition-colors ${i <= step ? "bg-primary" : "bg-foreground/20"}`} />
+              <span key={s.target} className={`h-1 flex-1 rounded-full transition-colors ${i <= step ? "bg-highlight" : "bg-foreground/20"}`} />
             ))}
           </div>
+          <div ref={words}>
           <p className="text-sm text-muted-foreground tabular-nums">
             Step {step + 1} of {STEPS.length}
           </p>
           <p className="text-lg font-semibold">{current.title}</p>
           <p className="text-muted-foreground">{current.text}</p>
+          </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <Button variant="outline" size="lg" disabled={step === 0} data-sound="tick" onClick={() => setStep(step - 1)}>
+          <Button variant="outline" size="lg" disabled={step === 0} data-sound="tick" onClick={() => go(-1)}>
             Back
           </Button>
           {last ? (
@@ -67,7 +76,7 @@ export default function Tour() {
               Upload your own
             </Link>
           ) : (
-            <Button size="lg" data-sound="tick" onClick={() => setStep(step + 1)}>
+            <Button size="lg" data-sound="tick" onClick={() => go(1)}>
               Next
             </Button>
           )}
