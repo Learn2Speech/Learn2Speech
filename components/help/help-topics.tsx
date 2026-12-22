@@ -172,7 +172,7 @@ const HELP = {
   trend: {
     title: "How we compare your takes",
     lead: "Your newest takes against the ones just before them.",
-    picture: <div className={BOX}><BarsPicture bars={[90, 85, 95, 60, 55, 50]} tones={(i) => (i > 2 ? "bg-teal-mark" : "bg-foreground/25")} /><p className="mt-3 flex justify-between text-sm"><span>before</span><span>newest</span></p></div>,
+    picture: <div className={BOX}><BarsPicture bars={[90, 85, 95, 60, 55, 50]} className="justify-between *:max-w-4" tones={(i) => (i > 2 ? "bg-teal-mark" : "bg-foreground/25")} /><p className="mt-3 flex justify-between text-sm"><span>before</span><span>newest</span></p></div>,
     points: [
       ["Up to 5 against 5,", "using the middle value, so one odd take can't change the answer."],
       ["Better pace", "means closer to your target, not just slower."],
