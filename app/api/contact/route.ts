@@ -30,14 +30,22 @@ export async function POST(request: Request) {
   if (problem) return fail(problem, 400);
 
   const admin = createAdminSupabase();
-  // shortcut: count-then-insert can let a 6th message through if two arrive at the same instant; fine for a contact form
+  // The row is added FIRST and then counted, so many messages sent at once can't all read "0 sent today" and each
+  // cost a Claude check and an email (same pattern as the analyze route's daily limit).
+  const { data: row, error } = await admin.from("feedback").insert({ user_id: user.id, kind, message }).select("id").single();
+  if (error || !row) return fail("Couldn't send it. Please try again, or email us.", 500);
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count } = await admin.from("feedback").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
-  if ((count ?? 0) >= DAILY_FEEDBACK_LIMIT) return fail("You've sent 5 messages today. Please try again tomorrow, or email us.", 429);
+  const { count, error: countError } = await admin.from("feedback").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
+  if (countError || count === null || count > DAILY_FEEDBACK_LIMIT) {
+    await admin.from("feedback").delete().eq("id", row.id);
+    return countError || count === null
+      ? fail("Couldn't send it. Please try again, or email us.", 500)
+      : fail("You've sent 5 messages today. Please try again tomorrow, or email us.", 429);
+  }
 
   const { junk, topic } = await sortFeedback(kind, message);
-  const { data: row, error } = await admin.from("feedback").insert({ user_id: user.id, kind, message, junk, topic }).select("id").single();
-  if (error || !row) return fail("Couldn't send it. Please try again, or email us.", 500);
+  const { error: sortError } = await admin.from("feedback").update({ junk, topic }).eq("id", row.id);
+  if (sortError) console.error(`Saving a message's topic failed: ${sortError.message}`); // the message itself is saved
   if (junk) return fail("That doesn't look like a message for our team. Tell us what you liked, what went wrong, or what you'd change.", 422);
 
   const { label } = TOPICS[topic];

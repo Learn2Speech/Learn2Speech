@@ -12,6 +12,7 @@ import {cleanScript, countWords} from "@/lib/script/compare-script"
 import {limitMessage} from "@/lib/limits"
 import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
 import {sameAudioResults} from "@/lib/same-audio"
+import {linkIsAudio} from "@/lib/looks-like-audio"
 export const maxDuration = 200;
 // A topic that can't be evaluated gets this status + code, so the page can show the "can't use that topic" popup.
 // The recording stays "uploaded", so the page can ask again (topic-free, or with a new topic) without re-uploading.
@@ -82,18 +83,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         const {data: original} = await supabase.from("recordings").select("id").eq("id", body.redoOf).eq("status", "done").maybeSingle()
         if (original) redoOf = original.id
     }
-    // The exact same audio uploaded again (a plain run, like the earlier one): give back the earlier results,
-    // free and identical, instead of a new paid analysis that would come out slightly different (lib/same-audio.ts).
-    // The status check makes it a claim, like the one below, so a parallel request can't also start an analysis.
-    if (!impromptu && !typedTopic && !script && !redoOf && (data.status === "uploaded" || data.status === "failed")) {
-        const copy = await sameAudioResults(supabase, data)
-        if (copy) {
-            const {data: saved, error: copyError} = await createAdminSupabase().from("recordings")
-                .update({...copy, status: "done", error_message: null})
-                .eq("id", id).eq("user_id", user.id).in("status", ["uploaded", "failed"]).select("id")
-            if (!copyError && saved?.length) return Response.json({ok: true, reused: true})
-        }
-    }
     // From here on, changes go through the admin client: users can't edit status or results themselves
     // (the ownership checks above already ran).
     const admin = createAdminSupabase();
@@ -115,6 +104,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         return countFailed
             ? Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
             : Response.json({error: overLimit}, {status: 429});
+    }
+    // The exact same audio uploaded again (a plain run, like the earlier one): give back the earlier results,
+    // free and identical, instead of a new paid analysis that would come out slightly different (lib/same-audio.ts).
+    // After the daily limit, because comparing downloads whole recordings; a reused result doesn't count toward it.
+    // The status check makes it a claim, like the one below, so a parallel request can't also start an analysis.
+    if (!impromptu && !typedTopic && !script && !redoOf && (data.status === "uploaded" || data.status === "failed")) {
+        const copy = await sameAudioResults(supabase, data)
+        if (copy) {
+            const {data: saved, error: copyError} = await admin.from("recordings")
+                .update({...copy, status: "done", error_message: null})
+                .eq("id", id).eq("user_id", user.id).in("status", ["uploaded", "failed"]).select("id")
+            if (!copyError && saved?.length) {
+                await admin.from("analysis_log").delete().eq("id", logRow.id)
+                return Response.json({ok: true, reused: true})
+            }
+        }
     }
     // The Claude topic check: after the daily limit (so it can't be called endlessly) and before the claim and
     // transcription (so a rejected topic never costs an AssemblyAI run). A rejection keeps its daily-limit
@@ -149,6 +154,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         // Takes the path of the file that has been chosen and converts it to link for Assembly AI
         const speechWork = (async () => {
             const link = await createAudioURL(data.file_path)
+            // the browser only checked the file's name and type; look at the real bytes before paying to transcribe it
+            if (!(await linkIsAudio(link))) throw new UserFacingError("That file isn't audio we can read. Please upload a different one.")
             // Uses the link and physically uses the path that has been cleared by the guards to send in that link and transcribe audio with the link
             const transcript = await transcribeAudio(link)
             // Uses that transcript and gets feedback (plus the impromptu or topic section, if any)
