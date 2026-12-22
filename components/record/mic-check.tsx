@@ -39,7 +39,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
 
     function onHeard() {
         setHeard(true);
-        playSound("tick", 1); // a soft high tick that sits on the check appearing (muted with the top-bar switch)
+        playSound("success"); // two rising notes that sit on the check appearing (muted with the top-bar switch)
     }
 
     function close() {
@@ -54,7 +54,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
             <DialogContent showCloseButton={false}
-                className="gap-6 rounded-lg p-6 ring-border duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none sm:max-w-md">
+                className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Check your microphone</DialogTitle>
                     <DialogDescription className="text-base">
@@ -67,7 +67,7 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
                         <p aria-live="polite">
                             {heard ? (
                                 // same success green as AuthMessage
-                                <span className="flex items-center gap-2 font-medium text-green-700 dark:text-green-400">
+                                <span className="flex items-center gap-2 font-medium text-green-800 dark:text-green-400">
                                     <CircleCheck className="pop-in size-6" /> You&apos;re good to go!
                                 </span>
                             ) : (

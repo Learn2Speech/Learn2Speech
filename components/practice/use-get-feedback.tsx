@@ -11,6 +11,8 @@
 // Every recording needs a name first (nameField). Before an audio upload we look for one of your recordings with
 // the exact same file size; a match opens "Already uploaded?" so the same audio isn't analyzed twice by mistake.
 import {useState} from "react";
+import {playSound} from "@/components/ui-sounds";
+import {usageChanged} from "@/components/usage/runs-left";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
@@ -93,11 +95,13 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
                 id = await uploadRecording(supabase, file, () => setMessage(ANALYZING_MESSAGE), impromptu, extras, name,
                     (fraction) => setProgress(Math.floor(fraction * 100)));
             }
+            playSound("done"); // people look away during the wait
             // stays "busy" (the waiting screen) while the results page opens
             router.push(`/history/${id}`);
         } catch (err) {
             setBusy(false);
             setProgress(null);
+            usageChanged(); // a refused run may mean the limit was just reached
             // saved but not analyzed: keep it, so the next press analyzes this one instead of uploading again
             if (err instanceof AnalyzeFailedError) setHeld({file, id: err.recordingId});
             if (err instanceof TopicRejectedError) {
@@ -148,7 +152,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-                        <Button variant="outline" onClick={() => setDuplicate(null)} className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+                        <Button variant="outline" onClick={() => setDuplicate(null)} className="h-12 px-6 text-base">Cancel</Button>
                         <Button onClick={() => { const again = duplicate; setDuplicate(null); getFeedback(again?.topic ?? null, true); }} className="h-12 px-6 text-base">Upload anyway</Button>
                     </div>
                 </DialogContent>

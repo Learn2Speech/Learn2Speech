@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Warm up" };
 
 export default function WarmUpPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12 max-sm:py-10">
+    <main className="w-full py-8 sm:py-10">
       <PageHeader title="Warm up" description="Five short steps before you speak, about three minutes. Nothing is saved." />
       <WarmUp />
     </main>

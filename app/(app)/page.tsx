@@ -1,11 +1,11 @@
-// Home page. The eye-catcher first, then the example speech playing back (what the app does),
-// then the three steps, one at a time with an example each (each slides in as you scroll to it), then common questions and the privacy promise.
+// Home page, built from speech bubbles: the product as a conversation, the giant "um" and the pace slider, the three
+// steps, common questions as a chat, and the privacy promise.
 // Anyone can see it; Upload and History need an account.
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import Waveform from "@/components/brand/waveform";
 import Hero from "@/components/home/hero";
-import LiveDemo from "@/components/home/live-demo";
+import PaceSpecimen from "@/components/home/pace-specimen";
 import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/home/sample-result";
 import Reveal from "@/components/reveal";
 import Welcome from "@/components/onboarding/welcome";
@@ -67,74 +67,79 @@ export default function Home() {
     <main className="flex-1">
       <Hero />
 
-      {/* the teal block (the 30): the example speech playing back on its timeline */}
-      <section className="on-teal bg-teal">
-        <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20">
-          <h2 className="text-4xl font-semibold sm:text-5xl">What you get back</h2>
-          <p className="mt-3 mb-10 text-muted-foreground">Example: an 18-second practice run about sleep, played back.</p>
-          <LiveDemo metrics={sampleMetrics} durationMs={sampleTranscript.durationMs} words={sampleTranscript.words} />
+      {/* the giant "um" said out loud, beside the pace slider: what a filler looks like, then what speed does */}
+      <section className="mx-auto grid max-w-7xl gap-14 overflow-x-clip px-6 py-20 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center lg:gap-20">
+        <Reveal>
+          {/* decoration. pointer-events-none: its tall line box would swallow clicks around it */}
+          <div aria-hidden="true" className="pointer-events-none relative isolate mx-auto w-full max-w-sm select-none">
+            {/* the sound rings (the um-wave rule in globals.css) */}
+            <span className="um-wave" />
+            <span className="um-wave" />
+            <span className="um-wave" />
+            <p className="bubble from-you bg-teal px-6 pt-10 pb-16 text-center text-[clamp(7rem,34vw,11rem)] leading-[0.8] font-extrabold tracking-[-0.05em] text-teal-foreground lg:text-[clamp(7rem,13vw,11rem)]">
+              <span className="um-in">um</span>
+            </p>
+          </div>
+        </Reveal>
+        <div>
+          <h2 className="text-3xl font-bold sm:text-4xl">See what your pace does.</h2>
+          <p className="mt-3 mb-6 max-w-[52ch] text-lg text-muted-foreground">Drag the slider. Fast speech squeezes the words together, slow speech lets them out.</p>
+          <PaceSpecimen metrics={sampleMetrics} words={sampleTranscript.words} />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
-        <h2 className="text-4xl font-semibold sm:text-5xl">How it works</h2>
-        {/* a real sequence, so numbered. Each step slides in on its own as you scroll to it. */}
-        <ol className="mt-10">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="border-t border-foreground py-10 sm:py-14">
-              <Reveal className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
-                <div className="grid grid-cols-[auto_1fr] items-start gap-x-6">
-                  <span aria-hidden="true" className="text-8xl leading-[0.8] font-black text-(--brand) tabular-nums">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-2xl font-semibold sm:text-3xl">{step.title}</h3>
-                    <p className="mt-2 max-w-[40ch] text-lg text-muted-foreground">{step.text}</p>
-                  </div>
-                </div>
-                <figure>
-                  <figcaption className="mb-3 text-sm text-muted-foreground">Example</figcaption>
-                  <div className="rounded-lg border p-5 sm:p-6">{step.example}</div>
+      <section className="mx-auto max-w-7xl px-6 pb-20 sm:pb-28">
+        <h2 className="text-4xl font-bold sm:text-5xl">How it works</h2>
+        {/* a real sequence, so numbered. The last step, the one you came for, gets the most room. */}
+        <Reveal className="mt-10">
+          <ol className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-10">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="flex flex-col">
+                <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-teal text-xl font-bold text-teal-foreground">{i + 1}</span>
+                <h3 className="mt-5 text-2xl font-semibold">{step.title}</h3>
+                <p className="mt-2 text-muted-foreground">{step.text}</p>
+                <figure className="pt-6">
+                  <figcaption className="mb-2 text-sm text-muted-foreground">Example</figcaption>
+                  <div className="bubble from-coach bg-accent p-6">{step.example}</div>
                 </figure>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </section>
 
-      {/* questions and answers; <details> is the browser's built-in open/close, so it needs no script */}
-      <section className="mx-auto grid max-w-7xl gap-8 px-6 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <h2 className="text-4xl font-semibold sm:text-5xl">Questions</h2>
-        <div className="divide-y border-y border-foreground">
+      {/* questions as a chat: you ask (teal), the answer comes back when you press it (pale).
+          <details> is the browser's built-in open/close, so it needs no script */}
+      <section className="mx-auto max-w-3xl px-6 pb-20 sm:pb-28">
+        <h2 className="text-4xl font-bold sm:text-5xl">Questions</h2>
+        <div className="mt-8 space-y-3">
           {FAQ.map((item) => (
-            <details key={item.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-semibold [&::-webkit-details-marker]:hidden">
+            <details key={item.q} className="group">
+              <summary data-sound="pop" className="bubble from-you ml-auto flex w-fit max-w-[92%] cursor-pointer list-none items-center gap-4 bg-teal px-6 py-4 text-lg font-medium text-teal-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-3 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <Plus aria-hidden="true" className="size-6 shrink-0 text-primary transition-transform duration-200 ease-out group-open:rotate-45" />
+                <Plus aria-hidden="true" className="size-5 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45" />
               </summary>
-              <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{item.a}</p>
+              <p className="bubble from-coach say w-fit max-w-[92%] bg-accent px-6 py-5 text-lg">{item.a}</p>
             </details>
           ))}
         </div>
+        <p className="mt-8 text-lg text-muted-foreground">
+          Something else? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Ask us</Link>.
+        </p>
       </section>
 
-      <section className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-20 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-xl">
-            <h2 className="text-4xl font-semibold sm:text-5xl">Your recordings stay yours.</h2>
-            <p className="mt-3 text-muted-foreground">
+      <section className="mx-auto max-w-7xl px-6 pb-16 sm:pb-24">
+        <div className="bubble from-coach grid gap-8 bg-accent p-8 sm:p-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div>
+            <h2 className="text-4xl font-bold sm:text-5xl">Your recordings stay yours.</h2>
+            <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
               Every recording, transcript and piece of feedback is locked to your account at the database level,
               so not even someone who guesses a link can see it.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/signup" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}>
-              Create a free account
-            </Link>
-            <Link href="/demo" className={buttonVariants({ size: "lg", variant: "outline", className: "h-12 border-foreground/30! px-6" })}>
-              Try the tutorial
-            </Link>
-          </div>
+          <Link href="/signup" className={buttonVariants({ size: "lg", className: "h-13 justify-self-start px-7" })}>
+            Create a free account
+          </Link>
         </div>
       </section>
       {/* first visit after signing up: the welcome (shows only for new accounts, once) */}

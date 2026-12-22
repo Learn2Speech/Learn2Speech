@@ -1,6 +1,6 @@
 ---
 name: Learn2Speech
-description: A speech coach set like a type specimen: one giant word, plain ink, teal fields, orange for anything you can press.
+description: A speech coach drawn as a conversation, your words in teal bubbles, the coach's in pale ones, orange for anything you can press.
 colors:
   neutral-bg: "#F3F5F4"
   ink: "#0E1314"
@@ -12,180 +12,214 @@ colors:
   orange: "#C4521C"
   orange-foreground: "#FFFFFF"
   destructive: "#B3261E"
+  tint: "#E1EBEB"
   dark-bg: "#0C0F10"
   dark-ink: "#E4EAE9"
+  dark-tint: "#123137"
   dark-teal: "#0D3A41"
   dark-teal-mark: "#4FB3BC"
   dark-orange: "#E8793F"
 typography:
-  specimen:
-    fontFamily: "Archivo, sans-serif"
-    fontSize: "clamp(11rem, 36vw, 31rem)"
-    fontWeight: 900
-    lineHeight: 0.62
-    letterSpacing: "-0.04em"
-  headline:
-    fontFamily: "Archivo, sans-serif"
+  display:
+    fontFamily: "Lexend, sans-serif"
     fontSize: "3rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.02
     letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Lexend, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.03em"
   title:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Lexend, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
-    lineHeight: 1.2
+    lineHeight: 1.25
     letterSpacing: "-0.03em"
+  number:
+    fontFamily: "Lexend, sans-serif"
+    fontSize: "4.5rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.04em"
   body:
-    fontFamily: "Archivo, sans-serif"
-    fontSize: "1.125rem"
+    fontFamily: "Lexend, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
   label:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Lexend, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.4
 rounded:
-  sm: "4px"
-  lg: "8px"
+  field: "16px"
+  inner: "20px"
+  bubble: "28px"
   full: "9999px"
 spacing:
   gutter: "24px"
-  block: "80px"
+  box: "36px"
+  block: "56px"
   block-lg: "112px"
 components:
   button-primary:
     backgroundColor: "{colors.orange}"
     textColor: "{colors.orange-foreground}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.full}"
     height: "48px"
     padding: "0 24px"
-  button-outline:
-    backgroundColor: "{colors.neutral-bg}"
+  button-quiet:
+    backgroundColor: "{colors.tint}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.full}"
     height: "48px"
     padding: "0 24px"
-  teal-block:
+  bubble-you:
     backgroundColor: "{colors.teal}"
     textColor: "{colors.teal-foreground}"
+    rounded: "{rounded.bubble}"
+  bubble-coach:
+    backgroundColor: "{colors.tint}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.bubble}"
 ---
 
 # Design System: Learn2Speech
 
+The practical version, with class names, components and a checklist, is `.claude/skills/l2s/SKILL.md`. If the two
+disagree, this file wins and the other should be fixed.
+
 ## Overview
 
-**Creative North Star: "Your voice as a typeface"**
+**Creative North Star: "A conversation with your coach"**
 
-Learn2Speech is laid out like a type foundry's specimen page. Each screen leads with one thing set very large (a filler word, a number) and lets plain ink on a quiet ground do the rest. The type itself carries the data: the example speech gets narrower when the pace goes up and wider when it slows, because the one typeface, Archivo, has a width axis.
+Our logo is a speech bubble with a waveform in it, and the site is built from that shape. What you said sits in a teal
+bubble, as if you sent it. What Learn2Speech says back sits in a pale bubble facing the other way. You always
+know who is talking.
 
-The system is flat. There are no shadows, gradients or decorative cards; structure comes from hairline rules, generous space and big changes in type size. Color follows a 50/30/20 split the product owner asked for: about half neutral, teal for fields and big marks, and orange kept for things you can press or drag.
+Everything is round, flat and roomy. There are no lines around things, no shadows and no gradients: a change of
+colour is enough to show where one thing stops and the next begins. The typeface, Lexend, was made to be easy to
+read. Motion and sound are small, and answer something you did.
 
-It has to work for a ninth grader and still look professional to an adult, so copy is short and literal, and every example is labeled as an example.
+It has to work for a ninth grader and still look professional to an adult, so copy is short and literal, and every
+example is labeled as an example.
 
 **Key Characteristics:**
-- One giant word or number per screen, in teal.
-- One typeface (Archivo), using weight and width for hierarchy and for data.
-- Flat surfaces, hairline rules, no shadows.
-- Orange means "you can press or drag this".
+- Speech bubbles for speech; the same rounded shape without a tail for everything else.
+- One typeface, Lexend.
+- Flat colour, no lines, no shadows.
+- Solid orange means "you can press or drag this".
 - Light and dark themes with the same roles.
 
 ## Colors
 
-A cool neutral ground, one deep teal and one burnt orange, each with a fixed job.
+The original palette: a cool neutral ground, one deep teal and one burnt orange, each with a fixed job.
 
 ### Primary
-- **Action Orange** (#C4521C, dark theme #E8793F): buttons, the slider handle, the tutorial outline, the open/close marks in Questions, and the small filler-word marks in transcripts and timelines.
+- **Action Orange** (#C4521C, dark theme #E8793F): buttons, the slider handle, the tutorial outline, and filler-word marks.
+- **Pair tint** (orange at 20%, 32% in dark): behind Record and Upload, a practice drill, and the daily-limit message.
 
 ### Secondary
-- **Specimen Teal** (#0F5E68, dark theme mark #4FB3BC): the giant word, large numerals, the waveform bars, and whole blocks (the demo on the home page, the timeline on results). On a teal block text is #E8F3F3.
+- **Teal** (#0F5E68, dark theme #0D3A41): your bubbles, the recording dial, the footer and the chosen item in a menu.
+  Text on it is #E8F3F3.
+- **Teal mark** (#1B8591, dark theme #4FB3BC): waveforms, bars and progress.
 
 ### Neutral
 - **Paper** (#F3F5F4, dark #0C0F10): the page.
-- **Ink** (#0E1314, dark #E4EAE9): text and the strong rules that open a section.
-- **Muted Ink** (#556062): secondary text.
-- **Line** (#D8DEDC): hairline dividers and quiet borders.
+- **Tint** (#E1EBEB, dark #123137): the coach's bubbles, boxes and quiet buttons. In the dark theme the coach's bubbles
+  turn grey, because the two teals would be too close to tell apart.
+- **Ink** (#0E1314, dark #E4EAE9) and **Muted Ink** (#556062, dark #8B979A): text.
 
 ### Named Rules
-**The 50/30/20 Rule.** About half of any screen is neutral, about a third teal, and the rest orange. Orange is never a background field.
+**The 50/30/20 Rule.** About half of any screen is neutral, about a third teal, and the rest orange. Solid orange is never
+a background.
 
-**The Press Rule.** If it is orange and bigger than a word, it can be pressed or dragged.
+**The Press Rule.** If it is solid orange and bigger than a word, it can be pressed or dragged.
 
 ## Typography
 
-**Display Font:** Archivo (variable: weight 100 to 900, width 62% to 125%), loaded with `next/font/google`
-**Body Font:** Archivo
-**Label/Mono Font:** system monospace, only for the time ruler under a timeline
-
-**Character:** A sturdy grotesk that can go from hairline to black and from condensed to extended, so one family can be the headline, the body and the chart.
+**Font:** Lexend for everything, loaded with `next/font/google`. Archivo is loaded only for the pace slider on the home
+page, whose letters squeeze and stretch with speed.
 
 ### Hierarchy
-- **Specimen** (900, clamp(11rem, 36vw, 31rem) on desktop and 55vw on phones, line-height 0.62): the one giant word or number per screen. Sized from the word's letter count on results pages.
-- **Headline** (600, 2.25rem to 3rem, line-height 1.02): page and section headings.
-- **Title** (600, 1.25rem to 1.875rem): step names, question text, list headings.
-- **Body** (400, 1.125rem, up to about 60ch): explanations.
-- **Label** (500, 0.875rem): captions such as "Example", slider readouts, metadata.
+- **Display** (700, 2.25 to 3rem): the h1 on public pages.
+- **Headline** (700, 1.875 to 2.25rem): the h1 on practice pages.
+- **Title** (600, 1.5rem): sections. Smaller parts use 1.125 to 1.25rem.
+- **Number** (700, 3 to 4.5rem, tabular): a result, a streak, the clock.
+- **Body** (400, 1 to 1.125rem, up to about 65 characters a line).
+- **Label** (500, 0.875rem): field names and captions, in sentence case.
 
 ### Named Rules
-**The Width Is Data Rule.** `font-stretch` only changes to show pace. Never use condensed or extended type for style alone.
+**The Sentence Case Rule.** No all-caps labels. The award line is the one exception.
 
-**The Thin Filler Rule.** A filler word inside large running text is set thin (weight 100) and orange; in small text it gets a soft orange highlight instead.
+**The Width Is Data Rule.** Letters only change width to show pace.
 
 ## Layout
 
-A single 80rem (max-w-7xl) column with 24px side gutters on every page, including the top bar. Wide sections split 7/5 or 5/7: the big element on one side, the words on the other. Sections are separated by 80 to 112px of space or by a full-width ink rule. On phones everything stacks in reading order and the giant word spans the width.
+One 80rem column with 24px gutters. Practice pages have a side menu on wide screens and a switch on phones. Results
+pair a wide column (timeline, words, transcript) with a narrow one (what to work on, what went well, drills). Sections
+are separated by space, not lines. On phones everything stacks in reading order.
 
 ## Elevation & Depth
 
-No shadows anywhere. Depth comes from the teal blocks, the rules, and scale.
-
-### Named Rules
-**The Flat Rule.** Nothing floats. The only layer above the page is the tutorial bar and dialogs, and those use a rule or the dialog's own backdrop, not a shadow.
+**The Flat Rule.** No shadows, gradients or glass. A box inside a tinted box is paper-coloured.
 
 ## Shapes
 
-Small radii only: 4px on marks and highlights, 8px on buttons, teal blocks and example boxes, full rounding on waveform bars and the slider handle. Dividers are 1px; a section's opening rule uses ink instead of the line color.
+Bubbles and boxes 28px, a box inside a box 20px, fields 16px, and a full pill for anything you press. A bubble's tail is
+the logo's sharp corner: bottom right when you speak, bottom left when the coach does.
+
+**The Tail Rule.** Only speech gets a tail. At most three on a screen, and never one inside another.
 
 ## Components
 
 ### Buttons
-- **Shape:** 8px radius, 48px tall for main actions.
-- **Primary:** Action Orange with white text (dark theme: lighter orange with near-black text).
-- **Outline:** page background, ink text, a 30% ink border. Used for the secondary action next to a primary.
-- **Hover / Focus:** background eases 150ms; press scales to 0.97; focus shows a teal ring.
+Pills, 48px tall for main actions. Primary is orange; the quiet one beside it is the tint (paper when it sits on a
+tint). Pressing squishes them slightly; focus shows a teal ring.
 
-### Cards / Containers
-- **Teal block:** full-bleed or 8px radius, teal background, light text, 24 to 40px padding. One per screen at most.
-- **Example box:** 1px line border, 8px radius, 20 to 24px padding, with a small "Example" caption above.
-- The older shadcn `Card` is still used on login and for the unfinished-recording notice.
-
-### Inputs / Fields
-- **File drop area:** 2px dashed border, 8px radius, turns teal on hover.
-- **Pace slider:** a 2px ink track with a 28px round orange handle; the input itself is 44px tall.
+### Choices
+A pill-shaped track. The chosen item is teal, and the teal slides to a new choice.
 
 ### Navigation
-- Solid page-colored bar, 56px tall, 1px bottom line, links in muted ink that turn ink on hover; the current page gets a soft neutral pill.
+Practice, History and Progress on the left; Help, sound, theme and account on the right. On the practice pages the
+side menu groups Record and Upload in one orange-tinted bubble.
 
-### Specimen (signature)
-The giant teal word with a short headline beside it. It grows from hairline to black once when the page loads.
+### Recording dial (signature)
+A round teal clock with the main button under it. Short lines around it, like sound coming off it, swell with your voice.
 
-### Tutorial bar (signature)
-A bar fixed to the bottom of `/demo` with the step count, a title, one sentence and Back/Next. The part being explained gets a 2px orange outline, 12px away from its edge.
+### Results (signature)
+The coach's summary types itself into a bubble. Three half-circle gauges show pace, fillers and pauses against their target
+ranges. The timeline is your bubble, facing the coach's advice.
 
-### Motion
-One ease, `cubic-bezier(0.23, 1, 0.32, 1)`. Entrances are 600ms; presses 150ms. Steps slide up as they scroll into view; the upload waiting bars loop. All of it is skipped or stilled under `prefers-reduced-motion`.
+### Runs left
+A sound wave with one bar for each of today's runs; used ones fade to grey. At the limit it becomes a message: why, when the next run opens,
+what still works, and how support helps.
+
+### Question marks
+A small "?" beside any word, number or limit people may not know. It opens a popup with one line, a picture and a few short
+points. The popup grows out of the "?" and goes back into it, so you never lose your place.
+
+### Reports
+Made for paper: plain, ruled, black on white. They do not follow the bubble look on purpose.
+
+### Motion and sound
+One ease, `cubic-bezier(0.23, 1, 0.32, 1)`. Answers to a press take under 300ms, one-time entrances up to 600ms, and all of
+it stops under `prefers-reduced-motion`. Sounds are quiet, can be muted, and stay silent while recording.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** lead each new screen with one very large teal word or number that comes from the data.
-- **Do** keep orange for things that can be pressed or dragged, plus the small filler marks.
+- **Do** ask who is speaking, and pick the bubble from that.
+- **Do** keep solid orange for things that can be pressed or dragged, plus filler marks.
 - **Do** label every made-up result as an example.
 - **Do** check both themes; every color has a light and a dark value in `app/globals.css`.
 
 ### Don't:
+- **Don't** separate sections with lines, or put a border around a box.
 - **Don't** add shadows, gradients or blurred glass.
-- **Don't** use orange as a section background.
+- **Don't** put a small label above every heading.
 - **Don't** add testimonials, user counts or prices that are not real.
-- **Don't** add a second typeface.
+- **Don't** add another typeface.

@@ -2,7 +2,9 @@
 // Copies the plain transcript text, for pasting into notes or sending to a teacher.
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { playSound } from "@/components/ui-sounds";
 import { Button } from "@/components/ui/button";
+import IconSwap from "@/components/ui/icon-swap";
 
 export default function CopyTranscriptButton({ text }: { text: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -10,6 +12,7 @@ export default function CopyTranscriptButton({ text }: { text: string }) {
     try {
       await navigator.clipboard.writeText(text);
       setState("copied");
+      playSound("success");
     } catch {
       // clipboard blocked (old browser or no permission): say so; the text can still be selected by hand
       setState("failed");
@@ -18,7 +21,7 @@ export default function CopyTranscriptButton({ text }: { text: string }) {
   }
   return (
     <Button variant="outline" onClick={copy} className="print:hidden">
-      {state === "copied" ? <Check /> : <Copy />}
+      <IconSwap swapped={state === "copied"} from={Copy} to={Check} />
       {/* aria-live: screen readers hear the result when it changes */}
       <span aria-live="polite">
         {state === "copied" ? "Copied" : state === "failed" ? "Couldn't copy, select the text instead" : "Copy transcript"}

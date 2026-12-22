@@ -16,3 +16,21 @@ export function limitMessage(used: { user: number; today: number; month: number 
   if (used.month > fromEnv(env.APP_MONTHLY_LIMIT, 1500)) return "Learn2Speech has reached its free limit for this month. Please try again in a few days.";
   return null;
 }
+
+export type UsageLeft = {
+  limit: number;
+  left: number; // this person's runs left
+  blocked: "you" | "app-day" | "app-month" | null; // which limit stops the next run
+  nextAt: string | null; // "you" only: when the oldest run turns 24 hours old and frees a place
+};
+
+// What the next run would hit (components/usage/runs-left.tsx). The counts are what's used so far, so unlike
+// limitMessage they don't include a request being made: 20 used means 0 left.
+export function usageLeft(used: { user: number; today: number; month: number }, oldest: string | null, env = process.env): UsageLeft {
+  const left = Math.max(0, USER_DAILY_LIMIT - used.user);
+  const blocked = left === 0 ? "you"
+    : used.month >= fromEnv(env.APP_MONTHLY_LIMIT, 1500) ? "app-month"
+    : used.today >= fromEnv(env.APP_DAILY_LIMIT, 200) ? "app-day" : null;
+  const nextAt = blocked === "you" && oldest ? new Date(new Date(oldest).getTime() + 24 * 60 * 60 * 1000).toISOString() : null;
+  return { limit: USER_DAILY_LIMIT, left, blocked, nextAt };
+}

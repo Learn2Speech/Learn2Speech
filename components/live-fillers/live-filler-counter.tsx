@@ -11,7 +11,7 @@ export default function LiveFillerCounter({live, recording}: {live: LiveFillers;
     return (
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="flex items-baseline gap-2">
-                <span className="text-5xl leading-none font-black tracking-[-0.04em] text-(--brand) tabular-nums">{live.total}</span>
+                <span className="text-5xl leading-none font-bold tracking-[-0.04em] text-(--brand) tabular-nums">{live.total}</span>
                 <span className="text-muted-foreground">
                     {live.total === 1 ? "filler" : "fillers"} {recording ? "so far (live)" : "counted live"}
                 </span>

@@ -42,7 +42,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
 export default function TakeReportPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="mx-auto w-full max-w-7xl px-6 py-12 print:p-0">
-      <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-3xl rounded-lg" />}>
+      <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-3xl rounded-[1.75rem]" />}>
         <Report params={params} />
       </Suspense>
     </main>

@@ -11,7 +11,7 @@ import { BREATH, BREATH_TOTAL_MS, breathAt } from "@/lib/warm-up/warm-up";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 const subscribe = (cb: () => void) => { const m = window.matchMedia(reducedQuery); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
-const SMALL = 0.55;
+const SMALL = 0.7; // still wide enough for the words inside it
 
 export default function Breathing({ onDone }: { onDone: () => void }) {
   const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(reducedQuery).matches, () => true);
@@ -54,12 +54,12 @@ export default function Breathing({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
       <div className="relative flex size-48 shrink-0 items-center justify-center sm:size-64" aria-hidden="true">
-        <div className="absolute inset-0 rounded-full border border-(--brand)/40" />
-        <div className="absolute inset-0 rounded-full bg-(--brand)/15"
-          style={reduced ? { transform: "scale(0.8)" } : { transform: `scale(${scale})`, transition: running ? "transform 50ms linear" : undefined }} />
-        <div className="relative text-center">
-          <p className="text-2xl font-semibold">{word}</p>
-          {started && !finished && <p className="mt-1 text-5xl font-black text-(--brand) tabular-nums">{state.secondsLeft}</p>}
+        <div className="absolute inset-0 rounded-full bg-background" />
+        <div className="absolute inset-0 rounded-full bg-teal"
+          style={reduced ? { transform: "scale(0.9)" } : { transform: `scale(${scale})`, transition: running ? "transform 50ms linear" : undefined }} />
+        <div className="on-teal relative text-center text-teal-foreground">
+          <p className="text-lg font-semibold sm:text-xl">{word}</p>
+          {started && !finished && <p className="mt-1 text-5xl font-bold tabular-nums">{state.secondsLeft}</p>}
         </div>
       </div>
       <div className="space-y-4">

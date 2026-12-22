@@ -57,7 +57,7 @@ export default function ChartReset({ chartStart, hiddenCount }: { chartStart: st
           </DialogHeader>
           {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={saving} className="h-12 px-6 text-base">Cancel</Button>
             <Button onClick={() => save(new Date().toISOString())} disabled={saving} className="h-12 px-6 text-base">
               {saving ? "Saving..." : "Start fresh"}
             </Button>

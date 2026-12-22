@@ -1,8 +1,9 @@
+import EmptyPicture from "@/components/empty-picture";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mic, Upload } from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase-server"
 import PageHeader from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -36,17 +37,17 @@ async function RecordingsList() {
     // The Supabase client doesn't know our table's shape, so we tell TypeScript what came back
     const data = (rows ?? []) as Row[]
     if (error) {
-        return <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">We encountered an error with the display. Please try refreshing.</p>
+        return <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">We encountered an error with the display. Please try refreshing.</p>
     }
     if (data.length === 0) {
         return (
-            <div className="border-y border-foreground py-14">
+            <div className="flex flex-col items-center bubble from-coach bg-accent px-6 py-16 text-center">
+                <EmptyPicture kind="talk" />
                 <p className="text-3xl font-semibold">No recordings yet</p>
-                <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">Record a practice run right here in your browser, about anything, and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
-                {/* recording in the browser is the shortest way to a first result (no file needed) */}
-                <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href="/record" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}>Record your first run</Link>
-                    <Link href="/upload" className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 border-foreground/30! px-6" })}>Upload a file instead</Link>
+                <p className="mt-2 text-lg text-muted-foreground">Record or upload a practice run and it will show up here. Want to see what you get first? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link href="/record" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}><Mic /> Record a speech</Link>
+                    <Link href="/upload" className={buttonVariants({ size: "lg", variant: "outline", className: "h-12 bg-background px-6" })}><Upload /> Upload a file</Link>
                 </div>
             </div>
         );
@@ -71,7 +72,7 @@ async function RecordingsList() {
         <PracticeStreak times={practiceTimes(data)} savedGoal={readGoal(user?.user_metadata?.weekly_goal)} />
         <PinnableChart canPin={points.length >= 2}
             toolbar={<div className="flex flex-wrap items-center gap-x-2">
-                <Link href="/progress" className="inline-flex h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+                <Link href="/progress" className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50">
                     See your progress <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 {(chartStart || allFinished.length >= 2) && <ChartReset chartStart={chartStart} hiddenCount={allFinished.length - finished.length} />}
@@ -100,15 +101,15 @@ function listRow({ metrics, feedback, ...row }: Row): HistoryRow {
 function ListSkeleton() {
     return (
         <div className="space-y-3">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-md" />)}
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-[1.75rem]" />)}
         </div>
     );
 }
 
 export default function HistoryPage() {
     return (
-        <main className="mx-auto w-full max-w-7xl px-6 py-12">
-            <PageHeader title="Your recordings" description="Every speech you've uploaded, newest first." />
+        <main className="w-full py-8 sm:py-10">
+            <PageHeader title="Your recordings" description="Every speech you've recorded or uploaded, newest first." />
             <Suspense fallback={<ListSkeleton />}>
                 <RecordingsList />
             </Suspense>

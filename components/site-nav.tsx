@@ -1,99 +1,104 @@
 "use client"; // needs usePathname to mark the page you're on
-// Top bar on every main page: logo on the left, page links (a Practice menu with Upload / Record / Impromptu,
-// History, Progress, Tutorial, About), then sound, theme and account on the right.
+// Top bar on every main page: the logo, Practice (menu), History and Progress on the left; Help (menu), sound, theme and account on the right.
+// They are the same on every page and at every width, also where the side menu repeats them
+// (components/workspace-menu.tsx), so people never have to go home to find their way.
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/app/auth-button";
 import Logo, { LogoMark } from "@/components/brand/logo";
+import { HELP, OTHER_WAYS, OWN_SPEECH, YOURS, type NavItem } from "@/components/nav-links";
 import ThemeToggle from "@/components/theme-toggle";
 import { SoundToggle } from "@/components/ui-sounds";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-// needsLogin: the page guard sends logged-out visitors to /login, so we don't let Next.js
-// pre-load it. A pre-load made while logged out saves the "go to login" answer, and clicking
-// the link right after logging in would replay it (until a refresh).
-// The ways to practice, in the "Practice" menu. Video is shelved for now (see docs/VIDEO_ARCHIVE.md): its
-// menu item below is a plain, unclickable note.
-const PRACTICE = [
-  { title: "Upload", href: "/upload" },
-  { title: "Record", href: "/record" },
-  { title: "Impromptu", href: "/impromptu", isNew: true }, // a "New" tag invites people to try it
-  { title: "Warm up", href: "/warm-up" }, // a short routine before speaking (app/(app)/warm-up)
-];
-// main: the app's own pages (Practice, History) are full ink so they stand out; Tutorial and About stay muted
-const PAGES = [
-  { title: "History", href: "/history", needsLogin: true, main: true, className: "" },
-  // below 768px it's in the account menu and linked from History instead, so the top bar fits
-  { title: "Progress", href: "/progress", needsLogin: true, main: true, className: "max-md:hidden" },
-  { title: "Tutorial", href: "/demo", needsLogin: false, main: false, className: "max-[359px]:hidden" }, // also linked on the home page
-  // in the footer too; on phones only there, so the top bar fits
-  { title: "About", href: "/about", needsLogin: false, main: false, className: "max-sm:hidden" },
-];
+const LINK = "flex items-center gap-1 rounded-full px-1.5 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:h-11 max-sm:text-[0.8rem] max-sm:tracking-tight sm:gap-1.5 sm:px-4 sm:py-2";
 
-const LINK = "flex items-center gap-1 rounded-md px-1 text-sm sm:gap-1.5 font-medium max-sm:h-11 sm:px-3 sm:py-1.5 transition-colors hover:text-foreground";
-
-// the same orange-tinted tag as the Impromptu badge on History
-function NewTag() {
-  return <span className="rounded-full border border-orange/40 bg-orange/10 px-1.5 text-[0.6875rem] leading-4 font-semibold text-foreground">New</span>;
+// the orange-tinted tag on the newest mode
+export function NewTag({ className }: { className?: string }) {
+  return <span className={cn("rounded-full border border-orange/40 bg-orange/10 px-1.5 text-[0.6875rem] leading-4 font-semibold", className)}>New</span>;
 }
 
-function NavLink({ href, title, active, main, prefetch, className }: {
-  href: string; title: string; active: boolean; main: boolean; prefetch: boolean; className?: string;
-}) {
+// One row in a menu: icon, name and a few words on what it's for.
+// prefetch is off: a page that needs a login, pre-loaded while logged out, saves the "go to login" answer, and
+// clicking the link right after logging in would replay it (until a refresh).
+function MenuRow({ item: { title, href, Icon, hint, isNew }, active, className }: { item: NavItem; active: boolean; className?: string }) {
   return (
-    <Link href={href} prefetch={prefetch} aria-current={active ? "page" : undefined}
-      className={cn(LINK, active ? "bg-secondary text-foreground" : main ? "font-semibold text-foreground" : "text-muted-foreground", className)}>
-      {title}
-    </Link>
+    <DropdownMenuItem data-sound="select" className={cn("cursor-pointer gap-3 rounded-2xl px-3 py-2 text-base", className)}
+      render={<Link href={href} prefetch={false} aria-current={active ? "page" : undefined} />}>
+      <Icon aria-hidden="true" className="size-5 text-brand" />
+      <span className="min-w-0">
+        <span className="flex items-center gap-2 font-medium">{title}{isNew && <NewTag />}</span>
+        <span className="block text-sm text-muted-foreground">{hint}</span>
+      </span>
+    </DropdownMenuItem>
+  );
+}
+
+function Menu({ label, active, align = "start", children }: { label: string; active: boolean; align?: "start" | "end"; children: React.ReactNode }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger data-sound="pop" className={cn(LINK, "group", active && "bg-accent")}>
+        {label}
+        <ChevronDown aria-hidden="true" className="size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180 max-sm:hidden" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align={align} sideOffset={8} className="w-76 rounded-3xl p-2">{children}</DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
 // activePath is the page you're on, or null while unknown.
 function NavLinks({ activePath }: { activePath: string | null }) {
   const isActive = (href: string) => !!activePath?.startsWith(href);
-  const onPractice = PRACTICE.some((p) => isActive(p.href));
+  const row = (item: NavItem) => <MenuRow key={item.href} item={item} active={isActive(item.href)} />;
   return (
-    <nav aria-label="Main" className="flex items-center sm:gap-1">
-      <DropdownMenu>
-        <DropdownMenuTrigger className={cn(LINK, "group font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50", onPractice && "bg-secondary")}>
-          Practice
-          {/* a small orange dot = something new inside (the tag itself is in the menu) */}
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-          <span className="sr-only">(new: Impromptu)</span>
-          <ChevronDown aria-hidden="true" className="size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-popup-open:rotate-180 max-sm:hidden" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-48">
-          {PRACTICE.map((p) => (
-            <DropdownMenuItem key={p.href} render={<Link href={p.href} prefetch={false} aria-current={isActive(p.href) ? "page" : undefined} />}>
-              {p.title}{p.isNew && <NewTag />}
-            </DropdownMenuItem>
-          ))}
-          {/* not a link: the video feature is shelved. Kept at full strength (not the usual dimmed look) so it stays readable. */}
-          <DropdownMenuItem disabled className="text-muted-foreground data-disabled:opacity-100">
-            Video feature incoming!
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {PAGES.map((page) => (
-        <NavLink key={page.href} href={page.href} title={page.title} active={isActive(page.href)} main={page.main} prefetch={!page.needsLogin} className={page.className} />
+    <nav aria-label="Main" className="flex items-center sm:mr-auto sm:gap-1">
+      <Menu label="Practice" active={[...OWN_SPEECH, ...OTHER_WAYS].some((p) => isActive(p.href))}>
+        <div className="mb-1 rounded-[1.25rem] bg-pair p-1">
+          <p className="px-3 pt-1.5 text-sm font-medium">Your own speech</p>
+          {OWN_SPEECH.map((item) => <MenuRow key={item.href} item={item} active={isActive(item.href)} className="focus:bg-background [&_.text-muted-foreground]:text-foreground/80" />)}
+        </div>
+        {OTHER_WAYS.map(row)}
+        {/* not a link: the video feature is shelved (docs/VIDEO_ARCHIVE.md) */}
+        <p className="px-3 pt-1 pb-2 text-sm text-muted-foreground">Video feature incoming!</p>
+      </Menu>
+      {/* phones have no room for Progress: it's in the account menu and linked from History */}
+      {YOURS.map(({ title, href }) => (
+        <Link key={href} href={href} prefetch={false} data-sound="select" aria-current={isActive(href) ? "page" : undefined}
+          className={cn(LINK, href === "/progress" && "max-md:hidden", isActive(href) && "bg-accent")}>
+          {title}
+        </Link>
       ))}
     </nav>
   );
 }
 
-// Reads the address bar; needs <Suspense> on pages whose address is only known when visited.
+function HelpMenu({ activePath }: { activePath: string | null }) {
+  const isActive = (href: string) => !!activePath?.startsWith(href);
+  return (
+    <nav aria-label="Help">
+      <Menu label="Help" align="end" active={HELP.some((p) => isActive(p.href))}>
+        {HELP.map((item) => <MenuRow key={item.href} item={item} active={isActive(item.href)} />)}
+      </Menu>
+    </nav>
+  );
+}
+
+// These read the address bar; they need <Suspense> on pages whose address is only known when visited.
 function NavLinksWithActive() {
   return <NavLinks activePath={usePathname()} />;
+}
+function HelpMenuWithActive() {
+  return <HelpMenu activePath={usePathname()} />;
 }
 
 export default function SiteNav() {
   return (
-    <header className="sticky top-0 z-20 border-b bg-background print:hidden">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-1 px-2 sm:gap-4 sm:px-6">
-        <Link href="/" aria-label="Learn2Speech home" className="mr-auto text-lg font-medium">
+    <header className="sticky top-0 z-20 bg-background print:hidden">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-2 sm:gap-4 sm:px-6">
+        <Link href="/" aria-label="Learn2Speech home" className="mr-auto text-lg font-medium sm:mr-4">
           {/* just the bubble on phones, so the links and buttons fit */}
           <Logo className="text-lg max-sm:hidden" />
           <LogoMark className="h-7 w-auto sm:hidden" />
@@ -101,10 +106,14 @@ export default function SiteNav() {
         <Suspense fallback={<NavLinks activePath={null} />}>
           <NavLinksWithActive />
         </Suspense>
-        {/* on phones the icon buttons are 36px wide (still 44px tall), so "Log in" fits at 375px */}
-        <div className="flex items-center max-sm:[&>button]:w-9 sm:gap-1">
+        {/* on phones the icon buttons are 32px wide (still 44px tall), so "Log in" fits at 375px */}
+        <div className="flex items-center max-sm:[&>button]:w-8 max-sm:[&>a]:px-2.5 sm:gap-1">
+          <Suspense fallback={<HelpMenu activePath={null} />}>
+            <HelpMenuWithActive />
+          </Suspense>
           <SoundToggle />
-          <ThemeToggle />
+          {/* the smallest phones have no room for it; the site follows the phone's own light or dark setting there */}
+          <span className="contents max-[359px]:hidden [&>button]:max-sm:w-8"><ThemeToggle /></span>
           <AuthButton />
         </div>
       </div>

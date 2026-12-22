@@ -14,7 +14,7 @@ import { speechTypeInfo } from "@/lib/topic/speech-types";
 import RedoCompare from "@/components/redo/redo-compare";
 import SinceLastTime from "@/components/results/since-last-time";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { LimitNotice } from "@/components/usage/runs-left";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { isStuck, type Recording } from "@/lib/recording-types";
@@ -25,6 +25,7 @@ import { readGoals } from "@/lib/goals/goals";
 // Tab title = the recording's file name, or "Page not found" when the row doesn't exist or isn't yours
 // (Row Level Security hides other people's). One small extra query; the page below already loads at request time.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await connection(); // the Supabase client reads the clock, which Next only allows at request time
   const { id } = await params;
   const supabase = await createServerSupabase();
   const { data } = await supabase.from("recordings").select("original_name").eq("id", id).maybeSingle();
@@ -112,7 +113,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     );
     // a one-page printable summary for a teacher or coach (app/(app)/history/[id]/report)
     const report = (
-      <Link href={`/history/${recording.id}/report`} className={buttonVariants({ variant: "outline", className: "border-foreground/30!" })}>
+      <Link href={`/history/${recording.id}/report`} className={buttonVariants({ variant: "outline"})}>
         <Printer /> Print report
       </Link>
     );
@@ -128,6 +129,11 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         )}
         <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
           createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name} />
+        {/* the moment people have an opinion about the feedback, so ask here */}
+        <p className="mt-14 text-muted-foreground print:hidden">
+          Does this feedback look right? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Tell us</Link>, or{" "}
+          <Link href="/support" className="font-medium text-foreground underline underline-offset-4">help keep Learn2Speech free</Link>.
+        </p>
       </>
     );
   }
@@ -138,8 +144,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   return (
     <>
       {renderHeader()}
-      <Card className="items-center py-10 text-center">
-        <CardContent className="flex flex-col items-center gap-3">
+      <div className="bubble from-coach flex flex-col items-center gap-4 bg-accent px-6 py-14 text-center text-lg">
           {recording.status === "failed" ? (
             <p className="text-destructive">Analysis failed: {recording.error_message ?? "unknown reason"}</p>
           ) : stuck ? (
@@ -158,8 +163,9 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
           ) : (
             <Link href="/upload" className={buttonVariants({ variant: "outline" })}>Upload another speech</Link>
           )}
-        </CardContent>
-      </Card>
+      </div>
+      {/* at the limit "Try again" can't work yet: say when it will */}
+      {recording.status !== "analyzing" || stuck ? <LimitNotice /> : null}
     </>
   );
 }
@@ -170,17 +176,17 @@ function ResultsSkeleton() {
     <div className="space-y-6">
       <Skeleton className="h-9 w-2/3" />
       <div className="grid gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-lg" />)}
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-[1.75rem]" />)}
       </div>
-      <Skeleton className="h-28 rounded-lg" />
-      <Skeleton className="h-64 rounded-lg" />
+      <Skeleton className="h-28 rounded-[1.75rem]" />
+      <Skeleton className="h-64 rounded-[1.75rem]" />
     </div>
   );
 }
 
 export default function RecordingPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12">
+    <main className="w-full py-8">
       <Link href="/history" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> All recordings
       </Link>

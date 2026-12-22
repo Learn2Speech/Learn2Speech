@@ -13,8 +13,8 @@ export default function DemoPage() {
   return (
     // room for the guide bar fixed to the bottom is added to <body> in globals.css (sized to the bar)
     <main className="mx-auto w-full max-w-7xl px-6 py-12">
-      <h1 className="text-4xl font-semibold sm:text-5xl">Tutorial: reading your results</h1>
-      <p className="mt-3 mb-12 max-w-[60ch] text-lg text-muted-foreground">
+      <h1 className="text-3xl font-semibold sm:text-4xl">Tutorial: reading your results</h1>
+      <p className="mt-2 mb-10 max-w-[70ch] text-lg text-muted-foreground">
         This is a made-up example: an 18-second practice run about sleep. Nothing is uploaded and you don&apos;t need
         an account. Use Next at the bottom to walk through it.
       </p>

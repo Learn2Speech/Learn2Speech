@@ -10,7 +10,7 @@ import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import {cleanTopic, MAX_TOPIC_LENGTH} from "@/lib/topic/check-topic";
 
-export const DIALOG_CLASS = "gap-6 rounded-lg p-6 ring-border duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none sm:max-w-md";
+export const DIALOG_CLASS = "gap-6 rounded-[1.75rem] p-6 sm:p-8 ring-border sm:max-w-md";
 
 export default function TopicDialog({open, initial, retrying, onChoose, onDismiss}: {
     open: boolean;
@@ -55,7 +55,7 @@ function TopicForm({initial, retrying, onChoose}: {initial: string; retrying: bo
                 <p id="speech-topic-count" className="text-sm text-muted-foreground tabular-nums">{draft.length} of {MAX_TOPIC_LENGTH} characters</p>
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button type="button" variant="outline" onClick={() => onChoose(null)} className="h-12 border-foreground/30! px-6 text-base">
+                <Button type="button" variant="outline" onClick={() => onChoose(null)} className="h-12 px-6 text-base">
                     Go topic-free
                 </Button>
                 <Button type="submit" disabled={!cleaned} className="h-12 px-6 text-base">

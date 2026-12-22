@@ -8,7 +8,7 @@ import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} fro
 import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
-import {Accessibility, LifeBuoy, LogOut, Trash2, TrendingUp} from "lucide-react";
+import {Accessibility, LogOut, MessageCircle, Trash2, TrendingUp} from "lucide-react";
 import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 export default function AuthButton() {
     const [user, setUser]=useState<User | null>(null);
@@ -47,8 +47,8 @@ export default function AuthButton() {
             <>
                 {/* account menu: a round button with your first letter; shows who's signed in, since phones have no hover tooltips */}
                 <DropdownMenu>
-                    <DropdownMenuTrigger aria-label="Account menu" className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-9">
-                        <span className="flex size-8 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white uppercase">{user.email?.[0] ?? "?"}</span>
+                    <DropdownMenuTrigger aria-label="Account menu" data-sound="pop" className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-9">
+                        <span className="flex size-8 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground uppercase dark:bg-teal-mark dark:text-background">{user.email?.[0] ?? "?"}</span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-60">
                         <DropdownMenuGroup>
@@ -60,8 +60,7 @@ export default function AuthButton() {
                         {/* the top bar hides Progress on phones, so it's here for everyone */}
                         <DropdownMenuItem render={<Link href="/progress" prefetch={false} />}><TrendingUp /> Your progress</DropdownMenuItem>
                         <DropdownMenuItem render={<Link href="/accessibility" />}><Accessibility /> Accessibility</DropdownMenuItem>
-                        {/* opens their email app with our address filled in */}
-                        <DropdownMenuItem render={<a href="mailto:learn2speechteam@gmail.com?subject=Learn2Speech%20help" />}><LifeBuoy /> Help</DropdownMenuItem>
+                        <DropdownMenuItem render={<Link href="/contact" />}><MessageCircle /> Contact us</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" onClick={() => setShowConfirm(true)}><LogOut /> Log out</DropdownMenuItem>
                         <DropdownMenuItem variant="destructive" onClick={() => setShowDelete(true)}><Trash2 /> Delete account</DropdownMenuItem>
@@ -80,7 +79,7 @@ export default function AuthButton() {
                             </DialogDescription>
                         </DialogHeader>
                         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                            <Button onClick={() => setShowConfirm(false)} variant="outline" className="h-12 border-foreground/30! px-6 text-base">Cancel</Button>
+                            <Button onClick={() => setShowConfirm(false)} variant="outline" className="h-12 px-6 text-base">Cancel</Button>
                             <Button onClick={() => { setShowConfirm(false); Logout(); }} variant="destructive" className="h-12 px-6 text-base">Yes, log out</Button>
                         </div>
                     </DialogContent>

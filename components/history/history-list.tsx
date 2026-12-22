@@ -3,9 +3,10 @@
 // Delete on every row so people don't have to open a recording to tidy up. Filtering and paging happen in the
 // browser: the page already loaded every row (newest first), so there's nothing to fetch. 6 per page.
 // Duplicates (the same audio uploaded again, lib/duplicates.ts) get an orange "Duplicate" tag.
+import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Mic, Search, Shuffle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import formatSize from "@/lib/format-size";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import DeleteRecordingButton from "@/components/results/delete-recording-button";
 import DeleteFailedButton from "@/components/history/delete-failed-button";
+import { EASE, reducedMotion, slideIn, useMovingRows } from "@/components/motion";
+import Segments from "@/components/ui/segments";
 import SwitchToggle from "@/components/ui/switch-toggle";
 import RenameRecordingButton from "@/components/history/rename-recording-button";
 import { impromptuFromRow } from "@/lib/impromptu/topics";
@@ -38,6 +41,8 @@ const localDay = (iso: string) => {
 const topicOf = (row: HistoryRow) => impromptuFromRow(row)?.topic ?? row.typedTopic ?? "";
 
 const PER_PAGE = 6;
+// the row and the header share these columns: name, then the three numbers
+const COLUMNS = "block gap-x-4 md:grid md:grid-cols-[minmax(0,1fr)_5.5rem_4rem_4rem] md:items-start";
 // Impromptu = a run from /impromptu; Practice = everything else (recorded or uploaded)
 type Type = "all" | "impromptu" | "practice";
 const TYPES: [Type, string][] = [["all", "All"], ["impromptu", "Impromptu"], ["practice", "Practice"]];
@@ -51,13 +56,14 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   const [type, setType] = useState<Type>("all");
   const topRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  // Type, Hide duplicates and deleting move rows: they glide to their new places. Typing in the search doesn't (too often).
+  const listRef = useMovingRows<HTMLUListElement>(`${type} ${hideDuplicates} ${rows.length}`);
   // a deleted row takes the focused button with it: keep keyboard users at the list, not the page top
   const rowCount = useRef(rows.length);
   useEffect(() => {
     if (rows.length < rowCount.current) listRef.current?.focus();
     rowCount.current = rows.length;
-  }, [rows.length]);
+  }, [rows.length, listRef]);
   const q = query.trim().toLowerCase();
   const shown = rows.filter((row) => {
     if (hideDuplicates && duplicates.includes(row.id)) return false;
@@ -76,8 +82,14 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   const filter = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => { set(e.target.value); setPage(1); };
   function goTo(n: number) {
     setPage(n);
+    slideIn(listRef.current, n > page ? 1 : -1); // a later page comes in from the right, an earlier one from the left
     listRef.current?.focus({ preventScroll: true }); // the next Tab is the new page's first row
     topRef.current?.scrollIntoView({ block: "start" });
+  }
+
+  // a deleted row slides out and stays out until the refreshed list arrives and closes the gap
+  function leave(id: string) {
+    listRef.current?.querySelector(`[data-row="${id}"]`)?.animate({ opacity: 0, transform: reducedMotion() ? "none" : "translateX(2.5rem)" }, { duration: 200, easing: EASE, fill: "forwards" });
   }
 
   return (
@@ -94,15 +106,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           </div>
           <div className="grid gap-1.5">
             <span id="history-type" className="text-sm leading-none font-medium select-none">Type</span>
-            <div role="group" aria-labelledby="history-type" className="inline-flex h-11 rounded-lg border bg-secondary p-1">
-              {TYPES.map(([value, label]) => (
-                <button key={value} type="button" aria-pressed={type === value} onClick={() => { setType(value); setPage(1); }}
-                  className={cn("rounded-md px-3 text-sm font-medium transition-colors",
-                    type === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-                  {label}
-                </button>
-              ))}
-            </div>
+            <Segments options={TYPES} value={type} onChange={(v) => { setType(v); setPage(1); }} labelledBy="history-type" className="inline-flex h-11 rounded-full bg-accent p-1" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="history-from">From</Label>
@@ -114,6 +118,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           </div>
           {/* always shown, so the filter doesn't vanish when the last duplicate is deleted */}
           <SwitchToggle on={hideDuplicates} onChange={(on) => { setHideDuplicates(on); setPage(1); }} label="Hide duplicates" />
+          <HelpTip topic="duplicates" className="-ml-2" />
           {/* only when some analyses failed: clears them all at once */}
           {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
           {filtering && (
@@ -129,55 +134,67 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
       </div>
 
       {shown.length === 0 ? (
-        <p className="border-y border-foreground py-10 text-lg text-muted-foreground">No recordings match. Try a different word or dates.</p>
+        <p className="rounded-[1.75rem] bg-accent px-7 py-10 text-lg text-muted-foreground">No recordings match. Try a different word or dates.</p>
       ) : (
-        <ul ref={listRef} tabIndex={-1} aria-label="Recordings" className="divide-y border-y border-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <div className="-mx-4">
+        {/* column names for the eye only: each number says its unit to screen readers */}
+        <div aria-hidden="true" className={cn(COLUMNS, "pb-2 pr-28 pl-4 text-sm text-muted-foreground max-md:hidden")}>
+          <span>Recording</span><span className="text-right">Words/min</span><span className="text-right">Fillers</span><span className="text-right">Pauses</span>
+        </div>
+        <ul ref={listRef} tabIndex={-1} aria-label="Recordings" className="relative space-y-1 rounded-[1.75rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           {onPage.map((row) => {
             const impromptu = impromptuFromRow(row);
             return (
-              <li key={row.id} className="relative">
+              <li key={row.id} data-row={row.id} className="relative">
                 {/* the row is a link to the full results; the buttons sit on top of it at the right, outside the link */}
-                <Link href={`/history/${row.id}`} className="block py-6 pr-24 transition-colors duration-150 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:-mx-3 sm:rounded-md sm:px-3 sm:pr-28">
-                  <p className="truncate text-xl font-semibold sm:text-2xl" title={row.original_name}>{row.original_name}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {/* solid orange so it can't be missed: this one isn't counted in the charts */}
-                    {duplicates.includes(row.id) && <Badge className="border-transparent bg-primary text-primary-foreground">Duplicate</Badge>}
-                    {impromptu && <Badge variant="outline" className="border-orange/40 bg-orange/10 text-foreground">Impromptu</Badge>}
-                    {/* a redo of an earlier take (components/redo) */}
-                    {row.redo && <Badge variant="outline">Redo</Badge>}
-                    {/* practiced from a pasted script (components/script) */}
-                    {row.script && <Badge variant="outline">Script</Badge>}
-                    <StatusBadge status={row.status} />
-                  </div>
-                  {impromptu && <p className="mt-2 text-foreground">Topic: {impromptu.topic}</p>}
-                  {/* a topic the speaker typed lives in the feedback (topic mode) */}
-                  {!impromptu && row.typedTopic && <p className="mt-2 break-words text-foreground">Topic: {row.typedTopic}</p>}
-                  <p className="text-sm text-muted-foreground">
-                    {formatSize(row.size_bytes)} · {new Date(row.created_at).toLocaleDateString()}
-                  </p>
-                  {/* What we show depends on where the recording is in the analysis */}
-                  {row.status === "analyzing" && <p className="mt-2 text-sm text-muted-foreground">Analyzing... refresh in a few minutes.</p>}
-                  {row.status === "uploaded" && <p className="mt-2 text-sm text-muted-foreground">Waiting to be analyzed.</p>}
-                  {row.status === "failed" && <p className="mt-2 text-sm text-destructive">Analysis failed: {row.error_message ?? "unknown reason"}</p>}
-                  {row.status === "done" && row.scores && (
-                    <div className="mt-4 space-y-3">
-                      <p className="flex flex-wrap items-baseline gap-x-8 gap-y-1 tabular-nums">
-                        <span><span className="text-3xl font-black text-(--brand)">{row.scores.wordsPerMinute || "–"}</span> <span className="text-muted-foreground">words/min</span></span>
-                        <span><span className="text-3xl font-black text-(--brand)">{row.scores.fillerCount}</span> <span className="text-muted-foreground">fillers</span></span>
-                        <span><span className="text-3xl font-black text-(--brand)">{row.scores.pauses}</span> <span className="text-muted-foreground">long pauses</span></span>
-                      </p>
-                      {row.summary && <p className="line-clamp-2 max-w-[75ch] text-muted-foreground">{row.summary}</p>}
+                <Link href={`/history/${row.id}`} className={cn(COLUMNS, "py-4 pr-24 pl-4 md:pr-28 rounded-[1.75rem] transition-colors duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset")}>
+                  <div className="flex min-w-0 gap-4">
+                    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal text-teal-foreground max-sm:hidden">
+                      {impromptu ? <Shuffle className="size-5" /> : <Mic className="size-5" />}
+                    </span>
+                    <div className="min-w-0">
+                    <p className="truncate text-lg font-semibold" title={row.original_name}>{row.original_name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {new Date(row.created_at).toLocaleDateString()} · {formatSize(row.size_bytes)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {/* solid orange so it can't be missed: this one isn't counted in the charts */}
+                      {duplicates.includes(row.id) && <Badge className="border-transparent bg-primary text-primary-foreground">Duplicate</Badge>}
+                      {impromptu && <Badge variant="outline" className="border-orange/40 bg-orange/10 text-foreground">Impromptu</Badge>}
+                      {/* a redo of an earlier take (components/redo) */}
+                      {row.redo && <Badge variant="outline">Redo</Badge>}
+                      {/* practiced from a pasted script (components/script) */}
+                      {row.script && <Badge variant="outline">Script</Badge>}
+                      <StatusBadge status={row.status} />
                     </div>
+                    {impromptu && <p className="mt-2 text-foreground">Topic: {impromptu.topic}</p>}
+                    {/* a topic the speaker typed lives in the feedback (topic mode) */}
+                    {!impromptu && row.typedTopic && <p className="mt-2 break-words text-foreground">Topic: {row.typedTopic}</p>}
+                    {/* What we show depends on where the recording is in the analysis */}
+                    {row.status === "analyzing" && <p className="mt-2 text-sm text-muted-foreground">Analyzing... refresh in a few minutes.</p>}
+                    {row.status === "uploaded" && <p className="mt-2 text-sm text-muted-foreground">Waiting to be analyzed.</p>}
+                    {row.status === "failed" && <p className="mt-2 text-sm text-destructive">Analysis failed: {row.error_message ?? "unknown reason"}</p>}
+                    {row.status === "done" && row.scores && row.summary && <p className="mt-2 line-clamp-2 text-muted-foreground">{row.summary}</p>}
+                    </div>
+                  </div>
+                  {/* the numbers line up in columns so runs are easy to compare; phones get them on one line with units */}
+                  {row.status === "done" && row.scores && (
+                    <p className="flex flex-wrap gap-x-4 tabular-nums max-md:mt-3 max-md:-mr-20 md:contents">
+                      {([[row.scores.wordsPerMinute || "–", "words/min"], [row.scores.fillerCount, "fillers"], [row.scores.pauses, "pauses"]] as const).map(([value, unit]) => (
+                        <span key={unit} className="md:text-right"><span className="text-2xl leading-none font-bold text-(--brand)">{value}</span> <span className="text-sm text-muted-foreground md:sr-only">{unit}</span></span>
+                      ))}
+                    </p>
                   )}
                 </Link>
-                <div className="absolute top-5 right-0 flex gap-1">
+                <div className="absolute top-3 right-2 flex gap-1 rounded-full hover:bg-accent focus-within:bg-accent">
                   <RenameRecordingButton id={row.id} name={row.original_name} compact />
-                  <DeleteRecordingButton id={row.id} filePath={row.file_path} videoPaths={[row.video_path, row.pose_path]} name={row.original_name} compact />
+                  <DeleteRecordingButton id={row.id} filePath={row.file_path} videoPaths={[row.video_path, row.pose_path]} name={row.original_name} compact onDeleted={() => leave(row.id)} />
                 </div>
               </li>
             );
           })}
         </ul>
+        </div>
       )}
 
       {pageCount > 1 && (
@@ -187,7 +204,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           </Button>
           {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
             <Button key={n} variant="ghost" onClick={() => goTo(n)} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined}
-              className={cn("size-11 tabular-nums", n === page && "bg-secondary font-semibold")}>
+              className={cn("size-11 tabular-nums", n === page && "bg-accent font-semibold")}>
               {n}
             </Button>
           ))}
@@ -206,7 +223,7 @@ function StatusBadge({ status }: { status: Recording["status"] }) {
   const colors: Record<Recording["status"], string> = {
     uploaded: "",
     analyzing: "border-brand/30 bg-accent text-accent-foreground",
-    done: "border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400",
+    done: "border-green-600/30 bg-green-600/10 text-green-800 dark:text-green-400",
     failed: "border-destructive/30 bg-destructive/10 text-destructive",
   };
   return <Badge variant="outline" className={`shrink-0 ${colors[status]}`}>{labels[status]}</Badge>;

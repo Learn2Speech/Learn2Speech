@@ -1,7 +1,7 @@
 // Results page: "Pace across the take". The answer in a sentence ("You sped up: about 135 words a minute in the
 // first half, about 190 in the second."), then a small line with a dot and a number for each part, over the
 // target pace as a faint teal band. All the math is in lib/metrics/pace-consistency.ts. Shown under the three
-// numbers, in the 5/7 split; left out when the take is too short to compare parts.
+// numbers, in a tinted box beside the coaching; left out when the take is too short to compare parts.
 import { paceConsistency } from "@/lib/metrics/pace-consistency";
 import type { TranscriptWord } from "@/lib/transcription/types";
 import { DEFAULT_PACE, type PaceRange, type SpeechType } from "@/lib/topic/speech-types";
@@ -26,17 +26,17 @@ export default function PaceConsistency({ words, durationMs, pace = DEFAULT_PACE
   const points = measured.map((p) => ({ part: p, left: x((p.startMs + p.endMs) / 2), top: y(p.wpm) }));
 
   return (
-    <section aria-labelledby="pace-consistency" className="grid gap-8 border-t border-foreground pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <section aria-labelledby="pace-consistency" className="rounded-[1.75rem] bg-accent p-6 sm:p-9">
       <div>
         <h2 id="pace-consistency" className="text-2xl font-semibold">Pace across the take</h2>
-        <p className="mt-3 text-lg font-medium">{c.rating.label}</p>
-        <p className="mt-1 max-w-[45ch] text-lg leading-relaxed">{c.headline}</p>
-        <p className="mt-3 max-w-[50ch] text-base text-muted-foreground">{c.detail}</p>
+        <p className="mt-3 text-lg font-semibold">{c.rating.label}</p>
+        <p className="mt-1 max-w-[60ch]">{c.headline}</p>
+        <p className="mt-2 max-w-[60ch] text-muted-foreground">{c.detail}</p>
       </div>
 
       <div>
         {/* the line: the band and line are SVG stretched to the box; dots and numbers are HTML so they stay round and readable */}
-        <div aria-hidden="true" className="relative mt-6 mb-7 h-32 sm:h-36">
+        <div aria-hidden="true" className="relative mt-10 mb-7 h-32 sm:h-36">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible text-(--brand)">
             <rect x={0} width={100} y={y(pace.high)} height={y(pace.low) - y(pace.high)} className="fill-current opacity-15" />
             <polyline points={points.map((p) => `${p.left},${p.top}`).join(" ")} fill="none" stroke="currentColor" strokeWidth={2}
@@ -47,7 +47,7 @@ export default function PaceConsistency({ words, durationMs, pace = DEFAULT_PACE
             const low = [points[i - 1], points[i + 1]].every((n) => !n || n.part.wpm > part.wpm);
             return (
             <span key={part.startMs} className="absolute" style={{ left: `${left}%`, top: `${top}%` }}>
-              <span className="absolute size-2.5 -translate-1/2 rounded-full border-2 border-background bg-(--brand) box-content" />
+              <span className="absolute size-2.5 -translate-1/2 rounded-full border-2 border-accent bg-(--brand) box-content" />
               <span className={`absolute -translate-x-1/2 text-sm font-medium tabular-nums ${low ? "translate-y-2.5" : "-translate-y-[calc(100%+10px)]"}`}>{part.wpm}</span>
             </span>
             );

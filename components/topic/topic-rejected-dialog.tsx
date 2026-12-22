@@ -23,14 +23,14 @@ export default function TopicRejectedDialog({open, topic, reason, onTopicFree, o
                 </DialogHeader>
                 {topic && (
                     // shakes once (the same error shake as form errors; off with reduced motion)
-                    <p className="shake rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3">
+                    <p className="shake rounded-2xl bg-destructive/10 px-4 py-3">
                         <span className="block text-sm text-muted-foreground">Your topic</span>
                         <span className="block font-medium break-words">{topic}</span>
                     </p>
                 )}
                 <p className="text-muted-foreground">Go topic-free to remove it and get general feedback now, or change it.</p>
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <Button variant="outline" onClick={onChangeTopic} className="h-12 border-foreground/30! px-6 text-base">Change topic</Button>
+                    <Button variant="outline" onClick={onChangeTopic} className="h-12 px-6 text-base">Change topic</Button>
                     <Button onClick={onTopicFree} className="h-12 px-6 text-base">Go topic-free</Button>
                 </div>
             </DialogContent>

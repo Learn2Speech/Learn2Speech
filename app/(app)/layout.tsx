@@ -20,7 +20,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* id="main" is where the skip link lands; tabIndex -1 lets it take focus without joining the Tab order */}
       <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</div>
       {/* Terms and Privacy Policy live here */}
-      <SiteFooter className="border-t" />
+      <SiteFooter />
     </>
   );
 }
