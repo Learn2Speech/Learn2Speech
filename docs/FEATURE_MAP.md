@@ -160,7 +160,7 @@ takes from before it ("not counted last time").
 
 - **Take report**: "Print report" on a results page opens `/history/<id>/report`: date, length, kind and
   topic, the coach's summary, the three numbers with their rating and what they're judged against (and how
-  they're measured), personal goals, filler words by word, the timeline (SVG in fixed print colours), what went
+  they're measured), personal goals, filler words by word, the timeline (SVG), what went
   well and what to work on, and the transcript on its own page (untick "Include the full transcript" to leave
   it out). Fits one Letter/A4 page with long feedback.
 - **Week report**: "Print a weekly report" on Progress opens `/progress/report`: the last 7 days in the
