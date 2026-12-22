@@ -134,6 +134,7 @@ const HELP = {
     points: [
       ["Look for groups.", "Fillers close together usually mean you weren't sure what came next. Practice that part."],
       ["The bars", "show where you were speaking, not how loud you were."],
+      ["The lighter band", "is your longest stretch with no filler word and no long pause: your best moment."],
     ],
   },
   streak: {

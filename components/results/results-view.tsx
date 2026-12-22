@@ -15,6 +15,7 @@ import FillerBreakdown from "@/components/results/filler-breakdown";
 import PaceConsistency from "@/components/results/pace-consistency";
 import type { Previous } from "@/lib/metrics/filler-breakdown";
 import SpeechTimeline from "@/components/results/speech-timeline";
+import { longestCleanStretch } from "@/lib/metrics/clean-stretch";
 import TopicReview from "@/components/topic/topic-review";
 import ScriptReview from "@/components/script/script-review";
 import TranscriptView from "@/components/results/transcript-view";
@@ -45,6 +46,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
   const drills = pickDrills({ metrics, words: transcript.words, durationMs: transcript.durationMs, mode: drillMode,
     pace: topicType?.pace, speechType: feedback.topic?.speechType, sections: feedback.script?.sections });
   const drillHref = drillMode === "impromptu" ? "/impromptu" : drillMode === "script" && recordingId ? `/record?redo=${recordingId}` : "/record";
+  const clean = longestCleanStretch(metrics, transcript.words);
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
     <div className="space-y-12">
@@ -82,7 +84,13 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
       <div className="grid gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr]">
         <section data-tour="timeline" className="bubble from-you on-teal self-start bg-teal p-6 sm:p-9">
           <div className="mb-6 flex items-center gap-1.5"><h2 className="text-2xl font-semibold">Where it happened</h2><HelpTip topic="timeline" /></div>
-          <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} />
+          {/* the best moment first: the longest run with no filler or long pause, shaded on the timeline */}
+          {clean && (
+            <p className="-mt-2 mb-6 max-w-[60ch]">
+              <span className="font-semibold">{clean.headline}</span> <span className="text-muted-foreground">{clean.detail}</span>
+            </p>
+          )}
+          <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} clean={clean} />
         </section>
 
         <div className="space-y-12 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start">

@@ -181,6 +181,24 @@ takes from before it ("not counted last time").
 | Printed timeline | `components/report/print-timeline.tsx` |
 | Tests | `tests/report.test.ts` |
 
+## Longest clean stretch (results page and report)
+
+"Your longest stretch with no filler or long pause was 47 seconds." Code only, nothing saved, works on old
+recordings. Fillers (start to the end of their word in the transcript) and long pauses (start to start + length)
+become intervals, are sorted and merged, and the biggest gap wins, counting before the first and after the last.
+The edges are the first word's start and the last word's end, so silence before and after isn't "clean". No
+interruptions at all: "Clean all the way through". No fillers but some pauses: says so. Under 5 seconds of speech:
+nothing shown. The sentence opens the "Where it happened" bubble and the stretch is a lighter band on the timeline
+(and a pale band on the printed report's timeline), with a legend entry and a line in the timeline's help popup.
+
+| Piece | File |
+|---|---|
+| Intervals, gap, wording | `lib/metrics/clean-stretch.ts` |
+| Sentence | `components/results/results-view.tsx` |
+| Band on the timeline | `components/results/speech-timeline.tsx`, `components/report/print-timeline.tsx` |
+| Report sentence | `components/report/take-report.tsx` |
+| Tests | `tests/clean-stretch.test.ts` |
+
 ## Filler words a minute (everywhere a filler rate appears)
 
 One function for the rate, so the results card, Progress, goals, drills, redo comparison, share card and
