@@ -5,7 +5,8 @@
 // - Four rules: pace off target (fast or slow), filler words, long pauses, uneven pace.
 // - A rule only fires when the matching card on the results page also says it's off ("A bit fast", "Some
 //   fillers", "Some long pauses"; lib/metrics/describe.ts), so a drill never disagrees with the numbers above it.
-//   Uneven pace has no card, so its numbers are spelled out in the drill.
+//   Uneven pace uses the "Pace across the take" line (lib/metrics/pace-consistency.ts), with its numbers
+//   spelled out in the drill.
 // - Each rule measures its gap on one scale: 0 = just past "good", 1 = where the card turns to its worst label.
 //   The biggest gap wins. A second drill only shows when its gap is at least SECOND_DRILL_GAP, and never a
 //   second pace drill (fast/slow and uneven are both about pace).
@@ -17,6 +18,7 @@ import type { TranscriptWord } from "@/lib/transcription/types";
 import type { ScriptSection } from "@/lib/script/types";
 import { describeFillers, describePace, describePauses, PACE_MARGIN } from "@/lib/metrics/describe";
 import { DEFAULT_PACE, type PaceRange, type SpeechType } from "@/lib/topic/speech-types";
+import { paceConsistency, STEADY_MAX, UNEVEN_MIN } from "@/lib/metrics/pace-consistency";
 
 export type DrillKind = "fast" | "slow" | "fillers" | "pauses" | "uneven";
 export type DrillMode = "practice" | "script" | "impromptu";
@@ -42,7 +44,6 @@ export const MIN_DRILL_MS = 15_000; // the same minimum as the streak and Progre
 export const SECOND_DRILL_GAP = 0.5;
 const FILLERS_GOOD = 2, FILLERS_BAD = 5; // per minute, as in describeFillers
 const PAUSES_GOOD = 4, PAUSES_BAD = 8;   // per minute, as in describePauses
-export const UNEVEN_OK = 0.2, UNEVEN_BAD = 0.3; // spread of the pace between stretches (standard deviation / average)
 const WINDOW_MS = 20_000;
 
 // --- measuring ---------------------------------------------------------------------------------------------
@@ -69,14 +70,6 @@ export function stretches(words: TranscriptWord[]): Stretch[] {
     if (count >= 15 && speaking >= 10_000) out.push({ startMs: words[first].start, firstWord: first, wpm: Math.round(count / (speaking / 60_000)) });
   }
   return out;
-}
-
-// How uneven the pace was: 0 = the same in every stretch. Null with fewer than 3 stretches to compare.
-export function paceSpread(list: Stretch[]): number | null {
-  if (list.length < 3) return null;
-  const mean = list.reduce((sum, s) => sum + s.wpm, 0) / list.length;
-  const sd = Math.sqrt(list.reduce((sum, s) => sum + (s.wpm - mean) ** 2, 0) / list.length);
-  return mean ? sd / mean : null;
 }
 
 // The 30 seconds with the most of something (filler starts, pause starts): the time it begins.
@@ -193,17 +186,19 @@ export function pickDrills(input: DrillInput): Drill[] {
     }) });
   }
 
-  // 4. uneven pace between stretches (not for poems and dramatic readings: changing pace is the point)
-  const spread = paceSpread(list);
-  if (!expressive && spread !== null && spread > UNEVEN_OK && fastest && slowest) {
+  // 4. uneven pace across the take (not for poems and dramatic readings: changing pace is the point)
+  const steady = expressive ? null : paceConsistency(words, durationMs, input.speechType);
+  if (steady && steady.rating.tone !== "good") {
+    const parts = steady.parts.filter((p): p is typeof p & { wpm: number; firstWordMs: number } => p.wpm !== null && p.firstWordMs !== null);
     // the part furthest from the aim gets practised, at the pace of the part closest to it
     const off = (n: number) => Math.abs(n - aim);
     const [worst, best] = mode === "script" && measured.length >= 2
       ? [measured.reduce((a, b) => (off(b.wpm) > off(a.wpm) ? b : a)), measured.reduce((a, b) => (off(b.wpm) < off(a.wpm) ? b : a))].map((x) => sectionQuote(x.label))
-      : [list.reduce((a, b) => (off(b.wpm) > off(a.wpm) ? b : a)), list.reduce((a, b) => (off(b.wpm) < off(a.wpm) ? b : a))].map((x) => quoteAt(words, x.startMs));
-    candidates.push({ kind: "uneven", gap: (spread - UNEVEN_OK) / (UNEVEN_BAD - UNEVEN_OK), make: () => ({
+      : [parts.reduce((a, b) => (off(b.wpm) > off(a.wpm) ? b : a)), parts.reduce((a, b) => (off(b.wpm) < off(a.wpm) ? b : a))].map((x) => quoteAt(words, x.firstWordMs));
+    const { slowest, fastest } = steady;
+    candidates.push({ kind: "uneven", gap: (steady.score - STEADY_MAX) / (UNEVEN_MIN - STEADY_MAX), make: () => ({
       kind: "uneven", title: "Hold a steady pace", seconds: mode === "impromptu" ? 60 : 30,
-      measured: `Your pace went from ${slowest.wpm} words a minute (around ${clock(slowest.startMs)}) to ${fastest.wpm} (around ${clock(fastest.startMs)}). Aim to keep every part close to ${aim}.`,
+      measured: `Your pace went from ${slowest.wpm} words a minute (around ${clock(slowest.firstWordMs ?? slowest.startMs)}) to ${fastest.wpm} (around ${clock(fastest.firstWordMs ?? fastest.startMs)}). Aim to keep every part close to ${aim}.`,
       exercise: mode === "impromptu"
         ? "Draw a new topic and speak for 60 seconds. Keep your last sentence at the same pace as your first: no rushing to the finish."
         : worst !== best

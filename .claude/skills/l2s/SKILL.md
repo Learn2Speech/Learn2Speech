@@ -246,6 +246,14 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-22: Pace across the take.** A ruled 5/7 section under the three numbers: the rating word, the
+  answer in one sentence ("You sped up: about 135 words a minute in the first half, about 190 in the
+  second."), then a small line on the right with a dot and number per part over the faint teal target band.
+  The band and line are an SVG stretched to the box (`vector-effect: non-scaling-stroke`); the dots and
+  numbers are HTML on top, so they stay round and readable at any width. Screen readers get a list of the
+  parts in words. Hidden when the take is too short to compare. `components/results/pace-consistency.tsx`,
+  `lib/metrics/pace-consistency.ts`.
+
 - **2026-12-21: Warm-up page.** `/warm-up` in the 5/7 split: a ruled, numbered step list on the left (current
   step in ink and bold, a teal tick disc when done), the current step on the right (eyebrow "Step N of 5",
   title, one muted lead line, large tick boxes that strike through when ticked, Back ghost + Next). The

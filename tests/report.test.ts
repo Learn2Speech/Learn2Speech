@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { metricLines, weekReport, weekSentences } from "@/lib/report/report";
+import { paceConsistency } from "@/lib/metrics/pace-consistency";
 import { NO_GOALS } from "@/lib/goals/goals";
 import { DEFAULT_PACE } from "@/lib/topic/speech-types";
 import type { Take } from "@/lib/progress/progress";
@@ -20,6 +21,12 @@ test("metric lines say the result, the rating and what it's judged against", () 
   assert.deepEqual(lines.map((l) => l.rating), ["Good pace", "Few fillers", "Steady flow"]);
   assert.equal(lines[0].target, "Target 120–160");
   assert.equal(metricLines(take("b", "2026-12-21", 0, 0, 0, 4000).metrics, 4000, DEFAULT_PACE)[0].value, "Too short to measure");
+  // pace across the take: a fourth line when it could be measured, with the same rounded halves as the results page
+  const words = Array.from({ length: 140 }, (_, i) => { const t = i < 68 ? i * 444 : 30_000 + (i - 68) * 316; return { text: "w", start: t, end: t + 250, confidence: 1 }; });
+  const across = metricLines(take("c", "2026-12-21", 160, 0, 0).metrics, MIN, DEFAULT_PACE, paceConsistency(words, MIN))[3];
+  assert.equal(across.label, "Pace across the take");
+  assert.match(across.value, /^Sped up, about 1\d5|^Sped up, about 1\d0/);
+  assert.equal(across.target, "Fastest and slowest part within 25% of the average");
 });
 
 test("a week counts only its own 7 days and compares with the 7 before", () => {

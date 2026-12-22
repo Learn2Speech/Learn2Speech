@@ -10,6 +10,7 @@ import { MIN_DRILL_MS, pickDrills } from "@/lib/drills/drills";
 import ImpromptuReview from "@/components/results/impromptu-review";
 import MetricsCards from "@/components/results/metrics-cards";
 import FillerBreakdown from "@/components/results/filler-breakdown";
+import PaceConsistency from "@/components/results/pace-consistency";
 import type { Previous } from "@/lib/metrics/filler-breakdown";
 import SpeechTimeline from "@/components/results/speech-timeline";
 import TopicReview from "@/components/topic/topic-review";
@@ -71,6 +72,9 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
         <MetricsCards metrics={metrics} durationMs={transcript.durationMs}
           pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)} />
       </section>
+
+      {/* did the pace hold, or speed up or slow down */}
+      <PaceConsistency words={transcript.words} durationMs={transcript.durationMs} pace={topicType?.pace} speechType={feedback.topic?.speechType} />
 
       {/* which filler words, and how that changed since the last take */}
       <FillerBreakdown fillers={metrics.fillers} createdAt={createdAt} durationMs={transcript.durationMs} previous={previous} />
