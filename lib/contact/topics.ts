@@ -1,9 +1,7 @@
-// Every topic a Contact message can be sorted into. reply: "auto" gets a fixed template from the team Gmail
-// (docs/gmail-auto-reply.gs, which must hold one template per "auto" topic; a test checks this).
+// Every topic a Contact message can be sorted into. reply: "auto" gets a fixed template
+// (replies.ts), sent by app/api/contact.
 // reply: "person" gets no automatic reply: it reaches the inbox as ACTION NEEDED.
 // about: what the topic covers, shown to Claude, which only picks a topic and never writes a reply.
-import { createHmac } from "node:crypto";
-
 export const TOPICS = {
   praise: { label: "Praise", reply: "auto", about: "thanks or likes the app, asks for nothing" },
   idea: { label: "Feature idea", reply: "auto", about: "asks for something new or changed" },
@@ -43,12 +41,4 @@ export function routeTopic(kind: string, message: string, picked: unknown): Topi
   if (kind === "Sponsoring") return "sponsoring";
   const topic = isTopic(picked) ? picked : "other";
   return TOPICS[topic].reply === "auto" && SENSITIVE.test(message) ? "other" : topic;
-}
-
-// Proves to the Gmail script that our server chose this topic for this address, so a forged email can't make the
-// team Gmail write to strangers. null (nothing is auto-answered) until FEEDBACK_REPLY_SECRET is set, 32+ characters.
-export function signReply(id: string, topic: Topic, email: string): string | null {
-  const secret = process.env.FEEDBACK_REPLY_SECRET;
-  if (!secret || secret.length < 32) return null;
-  return createHmac("sha256", secret).update(`${id}|${topic}|${email.toLowerCase()}`).digest("base64");
 }
