@@ -1,0 +1,77 @@
+"use client"; // the breathing timer
+// Three slow breaths (lib/warm-up/warm-up.ts: in 4 s, out 6 s). A teal circle grows while you breathe in and
+// shrinks while you breathe out, with the words and seconds inside it. It only starts when Start is pressed.
+// With reduced motion the circle stays still and only the words and seconds change. Screen readers hear
+// "Breathe in" / "Breathe out" once per change, not every second.
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BREATH, breathAt } from "@/lib/warm-up/warm-up";
+
+const reducedQuery = "(prefers-reduced-motion: reduce)";
+const subscribe = (cb: () => void) => { const m = window.matchMedia(reducedQuery); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
+const SMALL = 0.55;
+
+export default function Breathing({ onDone }: { onDone: () => void }) {
+  const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(reducedQuery).matches, () => true);
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const startedAt = useRef(0);
+  const doneOnce = useRef(false);
+
+  // tick while running (it stops on pause, when finished, and when the step is left)
+  useEffect(() => {
+    if (!running) return;
+    startedAt.current = performance.now() - elapsed;
+    // 50 ms steps, smoothed by a matching short transition: steady to the eye, and the clock keeps the right time
+    const timer = setInterval(() => setElapsed(performance.now() - startedAt.current), 50);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- elapsed is read once, when (re)starting
+  }, [running]);
+
+  const state = breathAt(elapsed);
+  const finished = state.phase === "done";
+  useEffect(() => {
+    if (finished && !doneOnce.current) { doneOnce.current = true; queueMicrotask(() => { setRunning(false); onDone(); }); }
+  }, [finished, onDone]);
+
+  const started = running || elapsed > 0;
+  const word = finished ? "Done" : !started ? "Ready" : state.phase === "in" ? "Breathe in" : "Breathe out";
+  // the circle's target size for this phase; the transition takes the whole phase to get there
+  // the size follows the timer directly (eased in and out), so pausing holds it exactly where it is
+  const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
+  const scale = !started || state.phase === "done" ? SMALL
+    : state.phase === "in" ? SMALL + (1 - SMALL) * ease(state.progress) : 1 - (1 - SMALL) * ease(state.progress);
+
+  return (
+    <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
+      <div className="relative flex size-48 shrink-0 items-center justify-center sm:size-64" aria-hidden="true">
+        <div className="absolute inset-0 rounded-full border border-(--brand)/40" />
+        <div className="absolute inset-0 rounded-full bg-(--brand)/15"
+          style={reduced ? { transform: "scale(0.8)" } : { transform: `scale(${scale})`, transition: running ? "transform 50ms linear" : undefined }} />
+        <div className="relative text-center">
+          <p className="text-2xl font-semibold">{word}</p>
+          {started && !finished && <p className="mt-1 text-5xl font-black text-(--brand) tabular-nums">{state.secondsLeft}</p>}
+        </div>
+      </div>
+      <div className="space-y-4">
+        {/* announced on each change of words, not each second */}
+        <p aria-live="polite" className="text-lg">
+          {finished ? "Three breaths done." : started ? <>{word}. <span className="text-muted-foreground">Breath {state.round} of {BREATH.rounds}.</span></> : "Takes 30 seconds."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {!finished && (
+            <Button type="button" onClick={() => setRunning((r) => !r)} className="h-12 px-6 text-base">
+              {running ? <><Pause /> Pause</> : started ? <><Play /> Carry on</> : <><Play /> Start</>}
+            </Button>
+          )}
+          {started && (
+            <Button type="button" variant="ghost" onClick={() => { setRunning(false); setElapsed(0); }} className="h-12 px-4 text-base">
+              <RotateCcw /> Start over
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

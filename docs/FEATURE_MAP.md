@@ -136,6 +136,26 @@ takes from before it ("not counted last time").
 | Picks the take to compare with | `app/(app)/history/[id]/page.tsx` |
 | Tests | `tests/filler-breakdown.test.ts` |
 
+## Warm-up (pre-speech checklist)
+
+- `/warm-up` (Practice menu "Warm up"; "Warm up first" line under Start on Record and Impromptu). Open to
+  everyone, no login. Five steps: Breathe, Warm up your voice, Check your time, Set up, Go. A numbered list of
+  the steps on wide screens (jump to any; a tick when done), "Step N of 5" on phones; Back / Next always work,
+  ticking is optional. Go leads to Record or Impromptu.
+- Breathing: press Start, three breaths of in 4 s / out 6 s (30 s). A teal circle grows and shrinks with the
+  timer (50 ms steps, eased), with the words and seconds inside; Pause holds it, Start over resets. With
+  reduced motion the circle stays still and only the words and seconds change. Screen readers hear each
+  "Breathe in / out" once.
+- Nothing is saved (ticks reset on leaving), so no privacy change. No health or anxiety advice; a test checks
+  the copy for those words and for short items.
+
+| Piece | File |
+|---|---|
+| Steps and timer (pure) | `lib/warm-up/warm-up.ts` |
+| Page | `app/(app)/warm-up/page.tsx`, `components/warm-up/warm-up.tsx`, `components/warm-up/breathing.tsx` |
+| Links | `components/site-nav.tsx`, `components/record/practice-recorder.tsx` |
+| Tests | `tests/warm-up.test.ts` |
+
 ## Printable reports (take and week)
 
 - **Take report**: "Print report" on a results page opens `/history/<id>/report`: date, length, kind and

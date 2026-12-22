@@ -246,6 +246,13 @@ W3C SC 1.4.2, Deque no-autoplay-audio, htmlburger micro-interactions.
 
 Newest first. One entry per big design change: date, what changed, why, where.
 
+- **2026-12-21: Warm-up page.** `/warm-up` in the 5/7 split: a ruled, numbered step list on the left (current
+  step in ink and bold, a teal tick disc when done), the current step on the right (eyebrow "Step N of 5",
+  title, one muted lead line, large tick boxes that strike through when ticked, Back ghost + Next). The
+  breathing circle is the page's one motion moment: a soft teal disc inside a hairline ring that follows the
+  timer, words and a giant teal count inside; still for reduced motion. Practice menu gained "Warm up".
+  **Rule: a routine step can always be skipped; ticking is a help, never a gate.** `components/warm-up/*`.
+
 - **2026-12-21: Printable reports.** A take report and a week report laid out as a plain document: small
   caps eyebrow, a title, then ruled sections (ink rule, small bold heading) with tables and short lists;
   the timeline is an SVG in fixed print colours (teal bars, orange filler bars with a dot so they read in black

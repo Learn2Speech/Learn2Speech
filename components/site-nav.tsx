@@ -21,6 +21,7 @@ const PRACTICE = [
   { title: "Upload", href: "/upload" },
   { title: "Record", href: "/record" },
   { title: "Impromptu", href: "/impromptu", isNew: true }, // a "New" tag invites people to try it
+  { title: "Warm up", href: "/warm-up" }, // a short routine before speaking (app/(app)/warm-up)
 ];
 // main: the app's own pages (Practice, History) are full ink so they stand out; Tutorial and About stay muted
 const PAGES = [

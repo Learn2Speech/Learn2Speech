@@ -18,6 +18,7 @@
 //   components/live-fillers - the optional live filler counter while recording (both modes)
 //   components/redo        - /record?redo=<id>: record an earlier speech again, then compare the two takes
 //   components/practice    - the shared "Get feedback" step that sends all of the above
+import Link from "next/link";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
@@ -368,6 +369,11 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                     </div>
                                     <MicPermissionNote state={micPermission} />
                                     {!file && <SpaceHint enabled={space.enabled} onChange={space.setEnabled} />}
+                                    {!file && (
+                                        <p className="text-sm text-muted-foreground">
+                                            <Link href="/warm-up" className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Warm up first</Link>: breathe, voice and a time check, about three minutes.
+                                        </p>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
