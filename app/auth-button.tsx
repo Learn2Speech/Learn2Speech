@@ -48,7 +48,7 @@ export default function AuthButton() {
                 {/* account menu: a round button with your first letter; shows who's signed in, since phones have no hover tooltips */}
                 <DropdownMenu>
                     <DropdownMenuTrigger aria-label="Account menu" data-sound="pop" className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-9">
-                        <span className="flex size-8 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white uppercase">{user.email?.[0] ?? "?"}</span>
+                        <span className="flex size-8 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground uppercase dark:bg-teal-mark dark:text-background">{user.email?.[0] ?? "?"}</span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-60">
                         <DropdownMenuGroup>
