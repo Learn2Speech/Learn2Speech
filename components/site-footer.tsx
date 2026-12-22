@@ -1,13 +1,14 @@
 // Footer shown under every main page: the name on the left, links sorted into columns on the right.
 // Login and sign-up use compact: one line with just the legal links.
 import Link from "next/link";
+import Waveform from "@/components/brand/waveform";
 
 const COLUMNS = [
   { title: "Practice", links: [
+    { title: "Warm up", href: "/warm-up", needsLogin: false },
     { title: "Record", href: "/record", needsLogin: true },
     { title: "Upload", href: "/upload", needsLogin: true },
     { title: "Impromptu", href: "/impromptu", needsLogin: true },
-    { title: "Warm up", href: "/warm-up", needsLogin: false },
   ] },
   { title: "Learn2Speech", links: [
     { title: "Tutorial", href: "/demo" },
@@ -38,6 +39,7 @@ export default function SiteFooter({ compact = false }: { compact?: boolean }) {
         <div>
           <p className="text-2xl font-semibold text-foreground">Learn2Speech</p>
           <p className="mt-3 text-sm">© 2026 Learn2Speech</p>
+          <Waveform className="mt-10 h-20 max-w-sm items-center justify-start max-lg:hidden" barClassName="rounded-full bg-teal-foreground/30" />
         </div>
         <div className="grid grid-cols-2 gap-x-16 gap-y-8 sm:grid-cols-3">
           {COLUMNS.map((column) => (

@@ -3,6 +3,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, Play } from "lucide-react";
+import Waveform from "@/components/brand/waveform";
+import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/home/sample-result";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -28,10 +30,6 @@ const SECTIONS: { heading: string; body?: string; points?: string[] }[] = [
     ],
   },
   {
-    heading: "How it works",
-    body: "The app is built with Next.js and TypeScript and runs on Vercel. Supabase handles logins and stores each recording privately, with database rules so you only ever see your own data. AssemblyAI turns your speech into text with a timestamp for every word. Our own code uses those timestamps to measure your pace, filler words and pauses, and Claude, by Anthropic, turns those numbers into coaching feedback.",
-  },
-  {
     heading: "The data you get back",
     points: [
       "A transcript of everything you said, with your filler words highlighted.",
@@ -52,7 +50,21 @@ const SECTIONS: { heading: string; body?: string; points?: string[] }[] = [
   },
 ];
 
-// Centered opening with the video, the problem as two circles drawn to scale, then short sections in two columns.
+// what happens to a recording, drawn with the home page's example speech
+const STAGES = [
+  { title: "You speak", picture: <Waveform className="h-20 w-full items-center" barClassName="rounded-full bg-teal-foreground" /> },
+  { title: "Every word gets a time", picture: (
+    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-lg font-medium">
+      {sampleTranscript.words.slice(0, 4).map((word) => (
+        <li key={word.start}>{word.text}<span className="block text-sm font-normal text-muted-foreground tabular-nums">{(word.start / 1000).toFixed(1)}s</span></li>
+      ))}
+    </ul>
+  ) },
+  { title: "Our code counts", picture: <p className="text-7xl leading-none font-bold tracking-[-0.04em] tabular-nums">{sampleMetrics.wordsPerMinute}<span className="mt-2 block text-sm font-normal tracking-normal text-muted-foreground">words a minute</span></p> },
+  { title: "Claude coaches", picture: <p className="text-lg leading-snug font-medium">{sampleFeedback.improvements[0].tip}</p> },
+];
+
+// Centered opening with the video, the problem as two circles drawn to scale, how it works as four pictures, then short sections in two columns.
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-6 py-12 sm:py-20">
@@ -94,10 +106,26 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section aria-labelledby="how" className="on-teal mt-16 rounded-[1.75rem] bg-teal p-7 sm:mt-24 sm:p-12">
+        <h2 id="how" className="text-3xl font-bold sm:text-4xl">How it works</h2>
+        <p className="mt-2 text-muted-foreground">Example: an 18-second practice run.</p>
+        <ol className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+          {STAGES.map((stage) => (
+            <li key={stage.title} className="flex flex-col gap-5">
+              <div className="flex items-end sm:h-24">{stage.picture}</div>
+              <h3 className="text-xl font-semibold">{stage.title}</h3>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-10 max-w-[75ch] leading-relaxed text-muted-foreground">
+          The app is built with Next.js and TypeScript and runs on Vercel. Supabase handles logins and stores each recording privately, with database rules so you only ever see your own data. AssemblyAI turns your speech into text with a timestamp for every word. Our own code uses those timestamps to measure your pace, filler words and pauses, and Claude, by Anthropic, turns those numbers into coaching feedback.
+        </p>
+      </section>
+
       <div className="mt-16 gap-x-20 sm:mt-24 lg:columns-2">
         {SECTIONS.map((section) => (
           <section key={section.heading} className="mb-14 break-inside-avoid">
-            <h2 className="bubble from-coach w-fit bg-teal px-6 py-3 text-xl leading-tight font-semibold text-teal-foreground">{section.heading}</h2>
+            <h2 className="text-2xl font-semibold">{section.heading}</h2>
             <div className="mt-3 leading-relaxed text-muted-foreground">
               {section.body && <p>{section.body}</p>}
               {section.points && (

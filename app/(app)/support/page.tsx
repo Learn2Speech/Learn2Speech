@@ -5,13 +5,15 @@
 import type { Metadata } from "next";
 import { buttonVariants } from "@/components/ui/button";
 import { DONATE_URL } from "@/lib/donate";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Support us" };
 
 const SPONSORS: { name: string; url: string }[] = [];
 const EMAIL = "learn2speechteam@gmail.com";
 
-const BODY = "mt-3 space-y-4 leading-relaxed text-muted-foreground";
+const BOX = "rounded-[1.75rem] bg-accent p-7 sm:p-9";
+const BODY = "mt-3 max-w-[60ch] space-y-4 text-lg leading-relaxed text-muted-foreground";
 
 export default function SupportPage() {
   return (
@@ -31,8 +33,8 @@ export default function SupportPage() {
         </section>
       </div>
 
-      <div className="mt-16 grid gap-12 sm:mt-20 lg:gap-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,4fr)]">
-        <section aria-labelledby="sponsor">
+      <div className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-2">
+        <section aria-labelledby="sponsor" className={cn(BOX, "lg:row-span-2")}>
           <h2 id="sponsor" className="text-2xl leading-tight font-semibold">Sponsor us</h2>
           <div className={BODY}>
             <p>For schools, parent groups, speech and debate boosters, civic clubs and local businesses. Learn2Speech is built by students and won 3rd place in the 2026 Congressional App Challenge.</p>
@@ -40,13 +42,13 @@ export default function SupportPage() {
           </div>
         </section>
 
-        <section aria-labelledby="donate">
+        <section aria-labelledby="donate" className={BOX}>
           <h2 id="donate" className="text-2xl leading-tight font-semibold">Donate</h2>
           <div className={BODY}>
             {DONATE_URL ? (
               <>
                 <p>Any amount pays for more practice runs. If you&apos;re under 18, ask a parent first.</p>
-                <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 px-6 text-foreground" })}>
+                <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 bg-background px-6 text-foreground" })}>
                   Donate<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </>
@@ -56,7 +58,7 @@ export default function SupportPage() {
           </div>
         </section>
 
-        <section aria-labelledby="sponsors">
+        <section aria-labelledby="sponsors" className={BOX}>
           <h2 id="sponsors" className="text-2xl leading-tight font-semibold">Our sponsors</h2>
           <div className={BODY}>
             {SPONSORS.length > 0 ? (

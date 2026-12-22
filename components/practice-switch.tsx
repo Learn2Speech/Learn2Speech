@@ -1,8 +1,8 @@
-// The "Record + Upload | Impromptu" switch at the top of the practice pages. Hidden on wide screens, where the
+// The "Warm up | Record + Upload | Impromptu" switch at the top of the practice pages. Hidden on wide screens, where the
 // side menu does this job. They stay real pages (so links, the back button and the login guard all keep working);
 // this just makes them feel like one. Record and Upload sit together on the orange tint, like in the menus.
 import Link from "next/link";
-import { OTHER_WAYS, OWN_SPEECH, type NavItem } from "@/components/nav-links";
+import { OTHER_WAYS, OWN_SPEECH, WARM_UP, type NavItem } from "@/components/nav-links";
 import { cn } from "@/lib/utils";
 
 export default function PracticeSwitch({ current }: { current: "/record" | "/impromptu" | "/upload" }) {
@@ -18,6 +18,7 @@ export default function PracticeSwitch({ current }: { current: "/record" | "/imp
   );
   return (
     <nav aria-label="How to practice" className="mb-6 flex w-full items-center justify-between sm:mb-8 sm:w-fit sm:gap-2 lg:hidden">
+      {option(WARM_UP)}
       <div role="group" aria-label="Your own speech" className="flex rounded-full bg-pair p-1">{OWN_SPEECH.map(option)}</div>
       {OTHER_WAYS.map(option)}
     </nav>
