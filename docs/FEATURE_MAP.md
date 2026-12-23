@@ -402,6 +402,22 @@ words box. No new data, no AI, no migration; works on old recordings.
 - `components/help/help-topics.tsx`: the fillers popup explains when it shows.
 - Tests: `tests/top-filler.test.ts`.
 
+## Time vs target (impromptu and script runs)
+
+How close the run was to the length it was meant to be: "42 seconds under", "on time". Free practice has no
+target, so nothing shows. No AI, no migration; old runs get it.
+
+- `lib/metrics/time-target.ts`: `impromptuTime(actual, target)` and `scriptTime(actual, scriptWords, coverage, pace)`.
+  Impromptu: on time within 10% of the run's own target (custom lengths from migration 0010 included). The Use of
+  time rating is NOT recomputed or duplicated: it stays the saved `rateTimeUse` (15% Strong band) and the gap
+  is written beside it, so 13% under can read "Strong" next to "16 seconds under".
+  Script: no saved target, so the script's words at the run's pace range (120 to 160, or the typed topic's) give a
+  window; inside is on time, outside is measured to the nearest end. Scripts under 30 words get nothing; running
+  short with under 90% of the script said adds "You skipped part of it".
+- `components/results/impromptu-review.tsx`: the Use of time row's detail ("1:18 of 2:00, 42 seconds under").
+- `components/script/script-review.tsx`: a "Length:" line under the word count (needs `durationMs` from results-view).
+- `components/report/take-report.tsx`: a "Length:" line in the header.
+- Tests: `tests/time-target.test.ts`.
 ## Unclear words (results page, transcript)
 
 "Words the transcriber found unclear": up to 5 words speech recognition was least sure of, each with "Hear it"

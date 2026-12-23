@@ -126,7 +126,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
 
       {!impromptu && feedback.script && (
         <section aria-label="Script comparison">
-          <ScriptReview review={feedback.script} pace={topicType?.pace} />
+          <ScriptReview review={feedback.script} pace={topicType?.pace} durationMs={transcript.durationMs} />
         </section>
       )}
     </div>
