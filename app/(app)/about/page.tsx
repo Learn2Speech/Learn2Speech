@@ -88,6 +88,9 @@ export default function AboutPage() {
           <ExternalLink aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           <span className="sr-only">(opens in a new tab)</span>
         </a>
+        <p className="mt-4 text-muted-foreground">
+          You can also look around <a href="https://learn2speech.vercel.app" className="font-medium text-foreground underline underline-offset-4">our first version</a>, the one we entered in the competition.
+        </p>
       </div>
 
       {/* the circles are drawn to scale: their areas compare 77 with 8 (8% of that 77%, about 6 in 100) */}
@@ -141,7 +144,6 @@ export default function AboutPage() {
         Want to try it without an account? Open the <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Tutorial</Link>.
         {" "}More detail in our <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4">Privacy Policy</Link>.
         {" "}Questions: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
-        {" "}You can also look around <a href="https://learn2speech.vercel.app" className="font-medium text-foreground underline underline-offset-4">our first version</a>, the one we entered in the competition.
       </p>
     </main>
   );
