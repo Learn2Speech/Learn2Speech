@@ -4,6 +4,7 @@ import { useState } from "react";
 import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 import { AuthMessage } from "@/components/auth/auth-card";
 import PasswordInput from "@/components/auth/password-input";
+import { leaveNow } from "@/components/leave-page";
 import { BOX, ROW } from "@/components/settings/preferences";
 import { finishSaving } from "@/components/settings/use-setting";
 import { DIALOG_CLASS } from "@/components/topic/topic-dialog";
@@ -130,8 +131,7 @@ function EverywhereDialog({ onClose }: { onClose: () => void }) {
       setBusy(false);
       return setErrorMessage("Couldn't log you out everywhere. Please try again.");
     }
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/"); // full reload, so no page keeps the account's data
+    leaveNow("/"); // full reload, so no page keeps the account's data
   }
   return (
     <Dialog open onOpenChange={() => { if (!busy) onClose(); }}>

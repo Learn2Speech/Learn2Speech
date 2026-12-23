@@ -100,7 +100,7 @@ export default function SiteNav() {
   return (
     <header className="group/bar sticky top-0 z-20 bg-background print:hidden">
       {/* wraps onto a second line instead of running off the side when someone uses very large text */}
-      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-1 px-2 sm:gap-2 sm:px-6 md:gap-4">
+      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-1 px-2 max-[374px]:gap-x-0 sm:gap-2 sm:px-6 md:gap-4">
         <Link href="/" aria-label="Learn2Speech home" className="mr-auto text-lg font-medium sm:mr-1 md:mr-4">
           {/* just the bubble on phones, so the links and buttons fit */}
           <Logo className="text-lg max-sm:hidden" />

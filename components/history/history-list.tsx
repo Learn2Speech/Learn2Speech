@@ -3,6 +3,7 @@
 // Delete on every row so people don't have to open a recording to tidy up. Filtering and paging happen in the
 // browser: the page already loaded every row (newest first), so there's nothing to fetch. 6 per page.
 // Duplicates (the same audio uploaded again, lib/duplicates.ts) get an orange "Duplicate" tag.
+import LocalDate from "@/components/local-date";
 import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -156,7 +157,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                     <div className="min-w-0">
                     <p dir="auto" className="truncate text-left text-lg font-semibold" title={row.original_name}>{row.original_name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(row.created_at).toLocaleDateString()} · {formatSize(row.size_bytes)}
+                      <LocalDate iso={row.created_at} /> · {formatSize(row.size_bytes)}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {/* solid orange so it can't be missed: this one isn't counted in the charts */}
