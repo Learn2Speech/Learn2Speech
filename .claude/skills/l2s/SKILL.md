@@ -302,15 +302,15 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
-- **2026-12-22: Settings follow the account.** Light or dark, sounds and the practice and History switches are saved with
-  the account and come back at login; logging out goes to light mode. **Rule: a new switch people expect to be
-  remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
-
 - **2026-12-22: Warm up first, and fuller pages.** Warm up moved above Record and Upload in every menu, because it's what
   you do first. Its circle fills the right half of the panel and stays on every step, growing with each tick. Home: one
   question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps
   line up. About: "How it works" is four pictures of one example, and the section labels are plain headings. Support: tinted
   boxes. The footer got a sound wave. `components/warm-up/*`, `app/(app)/page.tsx`, `app/(app)/about/page.tsx`.
+- **2026-12-22: Settings follow the account.** Light or dark, sounds and the practice and History switches are saved with
+  the account and come back at login; logging out goes to light mode. **Rule: a new switch people expect to be
+  remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
+
 - **2026-12-22: Redesign: a conversation.** The old look felt generic. The type-specimen look (hairline rules,
   a giant word per page, small caps labels, 8px boxes, Archivo) made way for speech bubbles, the shape of the logo.
   Same colours, by the product owner's choice. Lexend for everything; gauges instead of big numbers on results; a side menu on
