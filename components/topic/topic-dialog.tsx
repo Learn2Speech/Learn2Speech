@@ -1,6 +1,6 @@
 "use client";
 // Topic mode: the popup that asks what the speech is about, with a "Go topic-free" way out.
-// Opens when the Upload page loads, and on Record (free practice) right after the microphone check.
+// Opens from the Topic row on Record and Upload, never by itself.
 // Styled like the mic check (components/record/mic-check.tsx): flat frame, 8px radius, 48px buttons, house ease.
 // No checking happens here on purpose: the topic is checked when the speaker presses "Get feedback".
 import {useState} from "react";
@@ -22,8 +22,7 @@ export default function TopicDialog({open, initial, retrying, onChoose, onDismis
 }) {
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) onDismiss(); }}>
-            {/* it can open on page load with no button behind it: on close, put keyboard focus on the topic row
-                (where the topic can be changed later) instead of dropping it at the top of the page */}
+            {/* choosing a topic swaps the button that opened this, so on close put keyboard focus on the row's new one */}
             <DialogContent showCloseButton={false} className={DIALOG_CLASS}
                 finalFocus={() => document.querySelector<HTMLElement>("[data-topic-button]") ?? true}>
                 {/* its own component, so the typed text starts fresh each time the popup opens */}

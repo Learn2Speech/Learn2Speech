@@ -1,6 +1,6 @@
 "use client";
-// Upload an audio file and get feedback. A popup asks for the speech's topic when the page opens (or
-// "Go topic-free"); a topic tunes the pace target and adds tips for that topic (components/topic).
+// Upload an audio file and get feedback. Adding a topic is optional: it
+// tunes the pace target and adds tips for that topic (components/topic).
 // An optional pasted script is compared with what was said (components/script). The shared "Get feedback"
 // step that sends it all lives in components/practice.
 import VoiceRays from "@/components/voice-rays";
@@ -29,7 +29,7 @@ export default function UploadPage() {
     const usage = useUsage(); // runs left today (components/usage)
     // the topic, its popups, and the upload + analyze step (opens the results page when it's done)
     const scriptFlow = useScript();
-    const topicFlow = useGetFeedback({file, script: scriptFlow.script, askOnStart: true, setBusy, setMessage, onSent: () => setFile(null)});
+    const topicFlow = useGetFeedback({file, script: scriptFlow.script, setBusy, setMessage, onSent: () => setFile(null)});
 
     function choose(chosen: File | null) {
         setMessage("");

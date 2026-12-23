@@ -5,8 +5,8 @@
 // validateAudio and the storage bucket (WebM needs migration 0006).
 //
 // The recorder behind two pages (one component, so recording, clock and upload behave the same on both):
-//   /record     Free practice - say whatever you want, the clock counts up. After the mic check a popup asks for your topic
-//                   (or "Go topic-free"); a topic tunes the pace target and adds topic tips (components/topic).
+//   /record     Free practice - say whatever you want, the clock counts up. Adding a topic is optional: it
+//                   tunes the pace target and adds topic tips (components/topic).
 //   /impromptu  Impromptu     - get a random topic from our built-in list, pick a length (0:30 to 5:00), optionally take
 //                   30 seconds to think (recording starts by itself after), then the clock counts DOWN and
 //                   warns you near the end. The topic and length are saved with the recording (migration 0008)
@@ -111,8 +111,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const topicFlow = useGetFeedback({
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
         redoTopic: earlier && !earlier.impromptu ? earlier.topic : undefined,
-        // free practice asks for the topic when the page opens, like Upload (a redo brings its own topic)
-        askOnStart: mode === "free", holdTopicPopup: redoFlow.loading || !!redoFlow.redo, setBusy, setMessage, onSent: clearTake,
+        setBusy, setMessage, onSent: clearTake,
     });
     // impromptu: the "how it works" popup, shown once per device and again from its button
     // closing it (with a click, so the reel's ticks can play) draws the first topic

@@ -5,7 +5,7 @@ Shared plumbing is listed at the bottom.
 
 ## Topic mode (type what your speech is about)
 
-A popup asks for your topic, or you can choose "Go topic-free". Get feedback rejects keysmash topics. An
+Optional: "Add" in the Topic row opens a popup for it (it never opens by itself). Get feedback rejects keysmash topics. An
 accepted topic sets the pace target for that kind of speech and adds tips for that topic.
 
 | Piece | File |

@@ -28,14 +28,12 @@ import {quickTopicProblem} from "@/lib/topic/check-topic";
 
 export const ANALYZING_MESSAGE = "Analyzing...this can take a few minutes.";
 
-export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage, onSent}: {
+export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, setBusy, setMessage, onSent}: {
     file: File | null;
     impromptu?: ImpromptuInfo | null; // impromptu runs already have a topic, so a typed topic and script are ignored
     script?: string | null; // the pasted script, if any
     redoOf?: string | null; // the earlier recording this take redoes, if any
     redoTopic?: string | null; // that take's typed topic (undefined when not redoing); used until the speaker changes it
-    askOnStart: boolean; // open the topic popup as soon as the page loads
-    holdTopicPopup?: boolean; // keep the topic popup shut (a redo is loading its own topic)
     setBusy: (busy: boolean) => void;
     setMessage: (message: string) => void;
     onSent: () => void; // the feedback is ready: forget this take
@@ -44,9 +42,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     const router = useRouter();
     const [ownTopic, setTopic] = useState<string | null | undefined>(undefined); // undefined = not touched yet
     const topic = ownTopic !== undefined ? ownTopic : redoTopic ?? null;
-    const [answered, setDecided] = useState(false); // answered the topic popup at least once
-    const decided = answered || redoTopic !== undefined; // a redo brings its own topic (or none)
-    const [asking, setAsking] = useState(askOnStart);
+    const [asking, setAsking] = useState(false);
     const [retrying, setRetrying] = useState(false); // topic popup opened from the "can't evaluate" popup
     const [rejection, setRejection] = useState<string | null>(null);
     // a recording that was uploaded but held back because of its topic; only reused for the same file
@@ -142,7 +138,6 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
 
     function choose(next: string | null) {
         setTopic(next);
-        setDecided(true);
         setAsking(false);
         if (retrying) {
             setRetrying(false);
@@ -157,13 +152,12 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
 
     function removeTopic() {
         setTopic(null);
-        setDecided(true);
     }
 
     const dialogs = (
         <>
-            <TopicDialog open={asking && !holdTopicPopup} initial={topic ?? ""} retrying={retrying} onChoose={choose}
-                onDismiss={() => { setAsking(false); setRetrying(false); setDecided(true); }} />
+            <TopicDialog open={asking} initial={topic ?? ""} retrying={retrying} onChoose={choose}
+                onDismiss={() => { setAsking(false); setRetrying(false); }} />
             <TopicRejectedDialog open={rejection !== null} topic={topic} reason={rejection ?? ""}
                 onTopicFree={() => { setRejection(null); removeTopic(); getFeedback(null); }}
                 onChangeTopic={() => { setRejection(null); setRetrying(true); setAsking(true); }}
@@ -195,5 +189,5 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
         </div>
     );
 
-    return {topic, decided, ask, removeTopic, getFeedback, dialogs, nameField, progress};
+    return {topic, ask, removeTopic, getFeedback, dialogs, nameField, progress};
 }
