@@ -57,3 +57,8 @@ test("no interruptions: the whole speech, with its own message; silence at the e
   assert.equal(run(speech(0, 3)), null); // under 5 seconds: nothing to say
   assert.equal(run([]), null);
 });
+
+test("quoted words drop their own full stop, so the sentence doesn't end in two", () => {
+  const words = ["um", "This", "is", "my", "main", "point."].map((text, i) => ({ text, start: i * 1100, end: i * 1100 + 300, confidence: 1 }));
+  assert.match(run(words)!.detail, /starting “This is my main point”\.$/);
+});

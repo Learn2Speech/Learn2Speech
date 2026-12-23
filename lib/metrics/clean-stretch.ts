@@ -69,7 +69,7 @@ export function longestCleanStretch(metrics: Pick<SpeechMetrics, "fillers" | "pa
   const ms = best.endMs - best.startMs;
   const inside = words.filter((w) => w.start >= best.startMs && w.end <= best.endMs);
   const picked = inside.slice(0, 6).map((w) => w.text);
-  const firstWords = picked.length ? `${picked.join(" ").replace(/[,;:]$/, "")}${inside.length > 6 ? "…" : ""}` : "";
+  const firstWords = picked.length ? `${picked.join(" ").replace(/[.,;:]$/, "")}${inside.length > 6 ? "…" : ""}` : "";
   const whole = merged.length === 0;
   const noFillers = metrics.fillers.length === 0;
 
