@@ -17,6 +17,7 @@ import DeleteRecordingButton from "@/components/results/delete-recording-button"
 import DeleteFailedButton from "@/components/history/delete-failed-button";
 import { EASE, reducedMotion, slideIn, useMovingRows } from "@/components/motion";
 import Segments from "@/components/ui/segments";
+import { setSetting, useSetting } from "@/components/settings/use-setting";
 import SwitchToggle from "@/components/ui/switch-toggle";
 import RenameRecordingButton from "@/components/history/rename-recording-button";
 import { impromptuFromRow } from "@/lib/impromptu/topics";
@@ -52,7 +53,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [pickedPage, setPage] = useState(1);
-  const [hideDuplicates, setHideDuplicates] = useState(false); // only hides them here; nothing is deleted
+  const hideDuplicates = useSetting("hide_duplicates") === "on"; // only hides them here; nothing is deleted
   const [type, setType] = useState<Type>("all");
   const topRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -117,7 +118,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
             <Input id="history-to" type="date" value={to} min={from || undefined} onChange={filter(setTo)} className="h-11 w-auto text-base md:text-base" />
           </div>
           {/* always shown, so the filter doesn't vanish when the last duplicate is deleted */}
-          <SwitchToggle on={hideDuplicates} onChange={(on) => { setHideDuplicates(on); setPage(1); }} label="Hide duplicates" />
+          <SwitchToggle on={hideDuplicates} onChange={(on) => { setSetting("hide_duplicates", on ? "on" : "off"); setPage(1); }} label="Hide duplicates" />
           <HelpTip topic="duplicates" className="-ml-2" />
           {/* only when some analyses failed: clears them all at once */}
           {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}

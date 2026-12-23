@@ -3,50 +3,24 @@
 // Two ingredients: note() is a soft tone, click() is a tiny burst of filtered noise, which is what makes a wheel or a
 // switch sound like a real object. Every sound sits on something you can see happen (a press, the topic wheel
 // passing a topic, a message appearing), so nothing depends on hearing it. Never on hover, typing or scrolling.
-// On by default (the product owner's call); the speaker button in the top bar mutes them, remembered on this device.
+// On by default (the product owner's call); the speaker button in the top bar mutes them, and the choice follows your account (lib/settings/settings.ts).
 // A button or link can ask for a sound with data-sound="..." ("none" for silence); other buttons get "tap", and
 // on/off switches a rising or falling pair. data-pitch (0 to 1) makes a "tick" higher.
 // While the microphone is recording everything is silent (holdSounds), so no sound ends up in someone's speech.
 // Browsers only allow sound after a click or tap, which is when these play.
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { readSetting, setSetting, useSetting } from "@/components/settings/use-setting";
 import { Button } from "@/components/ui/button";
 import IconSwap from "@/components/ui/icon-swap";
 
-const KEY = "l2s-sound";
 type Sound = "tap" | "tick" | "start" | "stop" | "select" | "pop" | "on" | "off" | "wheel" | "land" | "drop" | "success" | "done" | "error";
 
 let ctx: AudioContext | null = null;
 let held = false; // true while recording
 let noise: AudioBuffer | null = null;
-let fallbackOn = true; // used when localStorage is blocked (private mode), so muting still works this visit
-const listeners = new Set<() => void>();
 
-function soundOn() {
-  try {
-    return localStorage.getItem(KEY) !== "off";
-  } catch {
-    return fallbackOn;
-  }
-}
-
-function setSoundOn(on: boolean) {
-  fallbackOn = on;
-  try {
-    localStorage.setItem(KEY, on ? "on" : "off");
-  } catch {}
-  listeners.forEach((listener) => listener());
-}
-
-// lets the toggle re-render when the setting changes here or in another tab
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
+const soundOn = () => readSetting("sound") !== "off";
 
 // one short note: frequency glides from `from` to `to`, volume rises in 4 ms and fades out by `length`
 function note(at: number, from: number, to: number, length: number, volume: number, type: OscillatorType = "sine") {
@@ -163,10 +137,9 @@ export default function UiSounds() {
 
 // The speaker button in the top bar
 export function SoundToggle() {
-  // server render assumes "on"; the browser then reads the saved choice
-  const on = useSyncExternalStore(subscribe, soundOn, () => true);
+  const on = useSetting("sound") !== "off"; // the server draws "on"; the browser then reads the saved choice
   function toggle() {
-    setSoundOn(!on);
+    setSetting("sound", on ? "off" : "on");
     if (!on) playSound("tap"); // the press happened while muted, so confirm "sound is on" now
   }
   return (

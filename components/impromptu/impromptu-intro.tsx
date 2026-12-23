@@ -1,30 +1,17 @@
-"use client"; // remembers on this device that the intro was seen
+"use client"; // remembers that the intro was seen
 // Impromptu: the "How impromptu works" popup. Opens by itself once per visit to /impromptu until someone
-// presses "Don't show again" (remembered on this device under "l2s-impromptu-intro"), and always from the
+// presses "Don't show again" (remembered with your account, lib/settings/settings.ts), and always from the
 // "How impromptu works" button.
 // Closing it draws the first topic.
 // Styled like the other popups (DIALOG_CLASS): flat frame, 8px radius, 48px button, house ease.
 import {useRef, useState, useSyncExternalStore} from "react";
+import {announceSettings, readSetting, setSetting, subscribeSettings} from "@/components/settings/use-setting";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 
-const KEY = "l2s-impromptu-intro";
-const listeners = new Set<() => void>();
-let seenThisVisit = false; // when browser storage is blocked, at least don't show it twice in one visit
-
-function seen() {
-    try {
-        return localStorage.getItem(KEY) === "seen" || seenThisVisit;
-    } catch {
-        return seenThisVisit;
-    }
-}
-
-function subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-}
+let seenThisVisit = false; // closed with "Got it": not again until the next visit
+const seen = () => readSetting("impromptu_intro") === "seen" || seenThisVisit;
 
 const STEPS = [
     {title: "Get a topic", text: "A random question to speak about. Don't like it? Press New topic."},
@@ -35,20 +22,16 @@ const STEPS = [
 
 export function useImpromptuIntro(onClose?: () => void) {
     // null on the server (we can't know yet), so nothing pops up until the browser has checked
-    const wasSeen = useSyncExternalStore(subscribe, seen, () => null);
+    const wasSeen = useSyncExternalStore(subscribeSettings, seen, () => null);
     const [reopened, setReopened] = useState(false);
     const gotIt = useRef<HTMLButtonElement>(null);
     const open = wasSeen === false || reopened;
 
     function close(forever = false) {
         seenThisVisit = true;
-        if (forever) {
-            try {
-                localStorage.setItem(KEY, "seen");
-            } catch {}
-        }
+        if (forever) setSetting("impromptu_intro", "seen");
         setReopened(false);
-        listeners.forEach((listener) => listener());
+        announceSettings();
         onClose?.();
     }
 

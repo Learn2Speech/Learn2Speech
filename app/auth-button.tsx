@@ -9,6 +9,7 @@ import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import {Accessibility, LogOut, MessageCircle, Trash2, TrendingUp} from "lucide-react";
+import {finishSaving} from "@/components/settings/use-setting";
 import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 export default function AuthButton() {
     const [user, setUser]=useState<User | null>(null);
@@ -27,6 +28,7 @@ export default function AuthButton() {
         check();
     }, [supabase]);
     async function Logout() {
+        await finishSaving() // a setting changed a moment ago still reaches the account
         const {error} = await supabase.auth.signOut()
         if (error) {
             setErrorMessage(error.message)

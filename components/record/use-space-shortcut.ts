@@ -1,20 +1,13 @@
 "use client";
-// Space to start and stop recording (rules in lib/space-shortcut.ts), and the on/off setting saved in this
-// browser. The page says it exists right under the Start button, with a button to turn it off or on.
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { isSpaceShortcut, SPACE_KEY } from "@/lib/space-shortcut";
-
-const CHANGED = "l2s-space-shortcut-changed";
-const subscribe = (fn: () => void) => {
-  window.addEventListener("storage", fn);
-  window.addEventListener(CHANGED, fn);
-  return () => { window.removeEventListener("storage", fn); window.removeEventListener(CHANGED, fn); };
-};
-const read = () => { try { return localStorage.getItem(SPACE_KEY) !== "off"; } catch { return true; } };
+// Space to start and stop recording (rules in lib/space-shortcut.ts), and the on/off setting, which
+// follows your account. The page says it exists right under the Start button, with a button to turn it off or on.
+import { useCallback, useEffect, useRef } from "react";
+import { setSetting, useSetting } from "@/components/settings/use-setting";
+import { isSpaceShortcut } from "@/lib/space-shortcut";
 
 export function useSpaceShortcut(onSpace: () => boolean) {
   // on by default; the server draws "on" too, so the hint doesn't jump
-  const enabled = useSyncExternalStore(subscribe, read, () => true);
+  const enabled = useSetting("space_shortcut") !== "off";
   const handler = useRef(onSpace);
   useEffect(() => { handler.current = onSpace; });
 
@@ -34,9 +27,6 @@ export function useSpaceShortcut(onSpace: () => boolean) {
     return () => window.removeEventListener("keydown", onKey);
   }, [enabled]);
 
-  const setEnabled = useCallback((on: boolean) => {
-    try { if (on) localStorage.removeItem(SPACE_KEY); else localStorage.setItem(SPACE_KEY, "off"); } catch { /* storage blocked */ }
-    window.dispatchEvent(new Event(CHANGED));
-  }, []);
+  const setEnabled = useCallback((on: boolean) => setSetting("space_shortcut", on ? "on" : "off"), []);
   return { enabled, setEnabled };
 }
