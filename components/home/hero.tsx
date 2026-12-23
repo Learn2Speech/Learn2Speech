@@ -12,7 +12,7 @@ export default function Hero() {
     <section className="mx-auto grid w-full max-w-7xl gap-12 px-6 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
       <div>
         <h1 className="text-4xl leading-[1.05] font-bold text-balance sm:text-5xl">
-          <span className="block">Practice your speech.</span> <span className="block">Get feedback in minutes.</span>
+          <span className="block">Practice your speech.</span> <span className="block">Get feedback in seconds.</span>
         </h1>
         <p className="mt-6 max-w-[42ch] text-lg text-muted-foreground">
           Learn2Speech is a public speaking coach in your browser. Record or upload a speech, and it counts your filler words and
