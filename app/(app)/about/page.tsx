@@ -141,6 +141,7 @@ export default function AboutPage() {
         Want to try it without an account? Open the <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Tutorial</Link>.
         {" "}More detail in our <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4">Privacy Policy</Link>.
         {" "}Questions: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
+        {" "}You can also look around <a href="https://learn2speech.vercel.app" className="font-medium text-foreground underline underline-offset-4">our first version</a>, the one we entered in the competition.
       </p>
     </main>
   );
