@@ -17,6 +17,7 @@ export const SETTINGS = {
   live_fillers_free: { key: "l2s-live-fillers-free", valid: onOff },
   live_fillers_impromptu: { key: "l2s-live-fillers-impromptu", valid: onOff },
   hide_duplicates: { key: "l2s-hide-duplicates", valid: onOff },
+  side_menu: { key: "l2s-side-menu", valid: onOff }, // off = tucked away; app/layout.tsx reads the key too
   pin_chart: { key: "l2s-pin-chart", valid: onOff },
 } as const;
 export type SettingName = keyof typeof SETTINGS;

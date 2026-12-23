@@ -185,7 +185,7 @@ A pill-shaped track. The chosen item is teal, and the teal slides to a new choic
 
 ### Navigation
 Practice, History and Progress on the left; Help, sound, theme and account on the right. On the practice pages the
-side menu groups Record and Upload in one orange-tinted bubble.
+side menu groups Record and Upload in one orange-tinted bubble, and its top button hides it.
 
 ### Recording dial (signature)
 A round teal clock with the main button under it. Short lines around it, like sound coming off it, swell with your voice.
