@@ -4,7 +4,7 @@
 import { useLayoutEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { OTHER_WAYS, OWN_SPEECH, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
 import { slideIn, useSlidingPill } from "@/components/motion";
 import { readSetting, setSetting, useSetting } from "@/components/settings/use-setting";
@@ -39,9 +39,12 @@ export default function WorkspaceMenu() {
     <nav ref={ref} aria-label="Workspace" className="sticky top-16 py-6">
       {/* one button for both, so it stays in the same place and keeps keyboard focus */}
       <button type="button" onClick={toggle} aria-expanded={!hidden} aria-controls="side-menu" title={hidden ? "Show menu" : undefined}
-        className={cn("mb-2 flex h-11 items-center gap-3 rounded-full px-3.5 text-sm text-muted-foreground transition-colors hover:bg-foreground/7 hover:text-foreground", FOCUS)}>
-        <PanelLeft aria-hidden="true" className="size-4" />
-        <span className="in-data-menu-hidden:hidden">Hide menu</span>
+        className={cn("mb-3 flex h-11 items-center gap-2.5 rounded-full bg-accent px-3 font-medium transition-colors hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_10%)]",
+          // closed, only the icon is left: solid teal, so it can't be missed
+          "in-data-menu-hidden:bg-teal in-data-menu-hidden:text-teal-foreground in-data-menu-hidden:hover:bg-teal/85 dark:in-data-menu-hidden:bg-teal-mark dark:in-data-menu-hidden:text-background dark:in-data-menu-hidden:hover:bg-teal-mark/85", FOCUS)}>
+        <PanelLeftClose aria-hidden="true" className="size-5 text-brand in-data-menu-hidden:hidden" />
+        <PanelLeftOpen aria-hidden="true" className="size-5 not-in-data-menu-hidden:hidden" />
+        <span className="pr-2 in-data-menu-hidden:hidden">Hide menu</span>
         <span className="sr-only not-in-data-menu-hidden:hidden">Show menu</span>
       </button>
       <div id="side-menu" className="in-data-menu-hidden:hidden">
