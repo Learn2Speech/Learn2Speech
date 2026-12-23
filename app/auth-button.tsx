@@ -91,7 +91,7 @@ export default function AuthButton() {
             <Link href="/login" className={buttonVariants({className: "max-sm:h-11"})}>Log in</Link>
             {/* Teal, so it can't be mistaken for Log in. On narrow screens it takes History's place (components/site-nav.tsx);
                 the smallest have no room for it, and the login page links to it. */}
-            <Link href="/signup" data-sign-up className={buttonVariants({className: "max-sm:ml-0.5 max-[359px]:hidden bg-teal text-teal-foreground hover:bg-teal/85 max-sm:h-11 dark:bg-teal-mark dark:text-background dark:hover:bg-teal-mark/85"})}>Sign up</Link>
+            <Link href="/signup" data-sign-up className={buttonVariants({className: "max-sm:ml-0.5 max-[360px]:hidden bg-teal text-teal-foreground hover:bg-teal/85 max-sm:h-11 dark:bg-teal-mark dark:text-background dark:hover:bg-teal-mark/85"})}>Sign up</Link>
         </>
     );
 }
