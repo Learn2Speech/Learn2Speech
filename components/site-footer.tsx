@@ -15,6 +15,8 @@ const COLUMNS = [
     { title: "About", href: "/about" },
     { title: "Support us", href: "/support" },
     { title: "Contact us", href: "/contact" },
+    // memorial demo of the version we entered in the competition
+    { title: "Our first version", href: "https://learn2speech.vercel.app" },
   ] },
   { title: "Legal", links: [
     { title: "Terms and Conditions", href: "/terms" },
