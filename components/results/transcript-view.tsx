@@ -8,6 +8,7 @@
 // word, Enter or Space plays from there, Home/End jump to the ends. Screen readers hear the focused word, but
 // the playing highlight is silent: it would otherwise announce every word.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { pauseQuality, type PauseKind } from "@/lib/metrics/pause-quality";
 import { ChevronDown, ChevronUp, Download, Pause, Play, Search } from "lucide-react";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import CopyTranscriptButton from "@/components/results/copy-transcript-button";
@@ -99,6 +100,9 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
   // A filler's startMs is the start time of the word it came from; a pause starts where the word before it ends
   const fillerStarts = new Set(metrics.fillers.map((filler) => filler.startMs));
   const pausesAfter = new Map(metrics.pauses.map((pause) => [pause.startMs, pause.durationMs]));
+  // where each pause fell (lib/metrics/pause-quality.ts); null when the transcript has no punctuation to go on
+  const quality = pauseQuality(metrics.pauses, transcript.words);
+  const kindAt = new Map(quality ? metrics.pauses.map((pause, i) => [pause.startMs, quality.kinds[i]]) : []);
   const duration = Number.isFinite(audioLength) && audioLength > 0 ? audioLength : 0;
 
   return (
@@ -113,9 +117,16 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
           <span className="flex items-center gap-1.5">
             <mark className="rounded bg-highlight/30 px-1 text-foreground">um</mark> filler word
           </span>
-          <span className="flex items-center gap-1.5">
-            <PauseMarker durationMs={1500} /> long pause
-          </span>
+          {quality ? (
+            <>
+              <span className="flex items-center gap-1.5"><PauseMarker durationMs={1500} kind="sentence" legend /> pause at a sentence end or comma</span>
+              <span className="flex items-center gap-1.5"><PauseMarker durationMs={1500} kind="mid" legend /> mid-sentence pause</span>
+            </>
+          ) : (
+            <span className="flex items-center gap-1.5">
+              <PauseMarker durationMs={1500} /> long pause
+            </span>
+          )}
         </p>
       </div>
 
@@ -214,7 +225,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
                   ) : (
                     <span data-w={i} className={cn("rounded-sm", matchClass)}>{text}</span>
                   )}
-                  {pause !== undefined && <PauseMarker durationMs={pause} />}{" "}
+                  {pause !== undefined && <PauseMarker durationMs={pause} kind={kindAt.get(word.end)} />}{" "}
                 </span>
               );
             })}
@@ -223,11 +234,16 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
   );
 }
 
-// A small pill like "2.1s" showing how long a silence lasted.
-function PauseMarker({ durationMs }: { durationMs: number }) {
+const KIND_WORDS: Record<PauseKind, string> = { sentence: "at a sentence end", clause: "after a comma", mid: "mid-sentence" };
+
+// A small pill like "2.1s" showing how long a silence lasted. Mid-sentence: solid outline and ink text; at a
+// sentence end or comma: dashed and muted. Screen readers hear where it fell (not in the legend, which says it).
+function PauseMarker({ durationMs, kind, legend = false }: { durationMs: number; kind?: PauseKind; legend?: boolean }) {
   return (
-    <span className="mx-1 inline-flex items-center gap-1 rounded-full border border-dashed border-muted-foreground/60 px-2 align-middle text-xs leading-5 text-muted-foreground">
+    <span className={cn("mx-1 inline-flex items-center gap-1 rounded-full border px-2 align-middle text-xs leading-5",
+      kind === "mid" ? "border-foreground/60 text-foreground" : "border-dashed border-muted-foreground/60 text-muted-foreground")}>
       <Pause aria-hidden="true" className="size-3" /> {(durationMs / 1000).toFixed(1)}s
+      {kind && !legend && <span className="sr-only"> pause, {KIND_WORDS[kind]}</span>}
     </span>
   );
 }

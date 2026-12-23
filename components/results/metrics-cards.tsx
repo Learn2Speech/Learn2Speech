@@ -11,6 +11,8 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { checkGoals, hasGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
 import { cn } from "@/lib/utils";
+import { pauseQuality } from "@/lib/metrics/pause-quality";
+import type { TranscriptWord } from "@/lib/transcription/types";
 import { topFiller } from "@/lib/metrics/filler-breakdown";
 import { FILLERS_GOOD, FILLERS_HIGH, fillerScore, fillersPerMinute, formatRate, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
@@ -60,9 +62,10 @@ type ReadoutProps = {
   gauge?: { value: number; min: number; max: number; bands: Band[] }; // left out when there's nothing to place
   goal?: GoalCheck | null; // the user's own goal for this number (lib/goals), judged now, not when it was saved
   note?: string | null; // one extra fact under the target (fillers: the most-used word)
+  aside?: string | null; // a muted line under the note: what it tends to mean, and where it came from
 };
 
-function Readout({ help, label, value, unit, rating, target, gauge, goal, note }: ReadoutProps) {
+function Readout({ help, label, value, unit, rating, target, gauge, goal, note, aside }: ReadoutProps) {
   return (
     <div className="text-center">
       <div className="mb-4 flex items-center justify-center gap-1 pl-9"><p className="text-lg font-semibold">{label}</p><HelpTip topic={help} /></div>
@@ -79,6 +82,7 @@ function Readout({ help, label, value, unit, rating, target, gauge, goal, note }
       {/* the goal: one size up from a caption so it gets read, still muted so the number stays the star */}
       <p className="mt-0.5 text-base text-muted-foreground">{target}</p>
       {note && <p className="mx-auto mt-2 max-w-[28ch] text-base text-pretty">{note}</p>}
+      {aside && <p className="mx-auto mt-1 max-w-[34ch] text-sm text-pretty text-muted-foreground">{aside}</p>}
       {/* the personal goal sits beside the coaching target: hit or miss in words, with an icon, never colour alone */}
       {goal && (
         <p className="mt-2 flex items-start justify-center gap-1.5 text-base">
@@ -104,18 +108,22 @@ const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toString();
 // with paceLabel naming it ("Persuasive speech"). Without a topic it's the usual comfortable 120 to 160.
 // goals: the user's own goals (results page only; the tutorial leaves it out). The gauges and ratings keep the
 // coaching targets above, because Claude's written feedback was judged against those; the goal is its own line.
-export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE, paceLabel = "Comfortable", goals, typedTopic = false }: {
+export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE, paceLabel = "Comfortable", goals, typedTopic = false, words, dramatic = false }: {
   metrics: SpeechMetrics;
   durationMs: number;
   pace?: PaceRange;
   paceLabel?: string;
   goals?: Goals;
   typedTopic?: boolean; // the speaker typed a topic: that kind of speech's pace target wins over a personal one
+  words?: TranscriptWord[]; // the transcript's words: where each long pause fell (lib/metrics/pause-quality.ts)
+  dramatic?: boolean; // a dramatic reading, where a mid-sentence pause can be on purpose
 }) {
   // fillers a minute over the speaking span (lib/metrics/filler-rate.ts); none shown under 30 seconds
   const fillerMs = rateMs(metrics, durationMs);
   const fillerRate = fillersPerMinute(metrics.fillerCount, fillerMs);
   const pauseRate = perMinute(metrics.pauses.length, durationMs);
+  // beside the pause count, never instead of it, so History still compares the same number
+  const pauseSplit = words ? pauseQuality(metrics.pauses, words, dramatic) : null;
   const checks = goals ? checkGoals(metrics, durationMs, goals, typedTopic) : null;
   return (
     <>
@@ -157,6 +165,8 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         target={`${oneDecimal(pauseRate)} per minute. Steady: 4 or less`}
         gauge={{ value: pauseRate, min: 0, max: 12, bands: PAUSE_BANDS }}
         goal={checks?.pauses}
+        note={pauseSplit?.summary}
+        aside={pauseSplit?.detail}
       />
     </div>
     {goals && (

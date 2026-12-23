@@ -121,6 +121,7 @@ const HELP = {
     points: [
       ["Some are good:", "a pause after a big point lets it sink in. 4 or fewer a minute is steady."],
       ["Too many", "can sound like you lost your place."],
+      ["Where they fell:", "at a sentence end (usually fine, if not too long), after a comma, or mid-sentence (can sound like hesitation). Read from the transcript's punctuation, which can be wrong."],
     ],
   },
   timeline: {

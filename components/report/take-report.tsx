@@ -11,6 +11,7 @@ import { fillerBreakdown, topFiller } from "@/lib/metrics/filler-breakdown";
 import { DEFAULT_PACE, speechTypeInfo } from "@/lib/topic/speech-types";
 import { AI_NOTE, clock, METHOD_NOTE, metricLines } from "@/lib/report/report";
 import { paceConsistency } from "@/lib/metrics/pace-consistency";
+import { pauseQuality } from "@/lib/metrics/pause-quality";
 import { longestCleanStretch } from "@/lib/metrics/clean-stretch";
 
 type Done = Recording & { metrics: NonNullable<Recording["metrics"]>; feedback: NonNullable<Recording["feedback"]>; transcript: NonNullable<Recording["transcript"]> };
@@ -41,6 +42,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
   const kind = impromptu ? `Impromptu, ${formatClock(impromptu.targetSeconds)} target` : feedback.script ? "Practice with a script" : typedTopic ? `Practice: ${typeInfo!.label.toLowerCase()}` : "Free practice";
   const topic = impromptu?.topic ?? typedTopic?.topic ?? null;
   const clean = longestCleanStretch(metrics, transcript.words);
+  const pauseSplit = pauseQuality(metrics.pauses, transcript.words, typedTopic?.speechType === "dramatic");
   const top = topFiller(metrics.fillers);
 
   const transcriptSection = (
@@ -81,6 +83,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
               ))}
             </tbody>
           </table>
+          {pauseSplit && <p className="mt-2 text-sm"><span className="font-medium">{pauseSplit.summary}</span> <span className="text-muted-foreground">{pauseSplit.detail}</span></p>}
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{METHOD_NOTE} {AI_NOTE}</p>
         </Section>
 
