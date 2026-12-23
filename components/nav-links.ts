@@ -25,3 +25,16 @@ export const HELP: NavItem[] = [
   { title: "Support us", href: "/support", Icon: Heart, hint: "Help keep Learn2Speech free" },
   { title: "About", href: "/about", Icon: Info, hint: "Why we built this" },
 ];
+
+// each tips page, listed under "Speaking tips" in the Help menu. Written out here so the top bar doesn't ship the
+// whole text of lib/tips/tips.ts to the browser; tests/tips.test.ts fails if the two drift apart.
+export const TIP_PAGES = [
+  { title: "Class talks", href: "/tips/class-presentation" },
+  { title: "Debate", href: "/tips/debate" },
+  { title: "Model UN", href: "/tips/model-un" },
+  { title: "Interviews", href: "/tips/job-interview" },
+  { title: "Impromptu", href: "/tips/impromptu" },
+  { title: "Pace", href: "/tips/speaking-pace" },
+  { title: "Pauses", href: "/tips/pauses" },
+  { title: "Filler words", href: "/how-to-stop-saying-um" },
+];
