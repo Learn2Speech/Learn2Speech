@@ -7,7 +7,7 @@ import PrintTimeline from "@/components/report/print-timeline";
 import type { Recording } from "@/lib/recording-types";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
 import { checkGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
-import { fillerBreakdown } from "@/lib/metrics/filler-breakdown";
+import { fillerBreakdown, topFiller } from "@/lib/metrics/filler-breakdown";
 import { DEFAULT_PACE, speechTypeInfo } from "@/lib/topic/speech-types";
 import { AI_NOTE, clock, METHOD_NOTE, metricLines } from "@/lib/report/report";
 import { paceConsistency } from "@/lib/metrics/pace-consistency";
@@ -41,6 +41,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
   const kind = impromptu ? `Impromptu, ${formatClock(impromptu.targetSeconds)} target` : feedback.script ? "Practice with a script" : typedTopic ? `Practice: ${typeInfo!.label.toLowerCase()}` : "Free practice";
   const topic = impromptu?.topic ?? typedTopic?.topic ?? null;
   const clean = longestCleanStretch(metrics, transcript.words);
+  const top = topFiller(metrics.fillers);
 
   const transcriptSection = (
     <Section title="Transcript">
@@ -96,6 +97,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
           )}
 
           <Section title="Filler words">
+            {top && <p className="mb-1 text-sm font-medium">{top.sentence}</p>}
             {fillers.length ? (
               <p className="text-sm">
                 {fillers.map((r, i) => (
