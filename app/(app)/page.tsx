@@ -74,7 +74,7 @@ const STEPS = [
 const FAQ = [
   { q: "What kind of file can I upload?", a: "An mp3, wav or m4a recording, up to 50 MB. A voice memo from your phone works. The first 10 minutes are analyzed." },
   { q: "Who can see my recordings?", a: "Only you. Each recording, transcript and piece of feedback is locked to your account, and you can delete any of them." },
-  { q: "How long does it take?", a: "Usually a few minutes. Shorter recordings come back faster, and the result is saved to your History either way." },
+  { q: "How long does it take?", a: "Often just seconds for a short speech. Longer recordings can take a few minutes, and the result is saved to your History either way." },
   { q: "Where does the feedback come from?", a: "Our own code measures your pace, filler words and pauses from the timed transcript. An AI model (Claude) then reads those numbers and your words and writes the coaching." },
   { q: "Do I need an account to look around?", a: "No. The tutorial walks through a sample result with no account. You need a free account to upload your own recording." },
 ];
