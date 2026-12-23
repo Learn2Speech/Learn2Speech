@@ -3,6 +3,7 @@ import { Archivo, Lexend } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieConsent from "@/components/cookie-consent";
 import SessionTimeout from "@/components/auth/session-timeout";
+import SettingsSync from "@/components/settings/settings-sync";
 import UiSounds from "@/components/ui-sounds";
 import "./globals.css";
 
@@ -12,9 +13,10 @@ const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: 
 const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.learn2speech.com"),
   // pages set a short title ("History") and the template adds the name: "History | Learn2Speech"
   title: { default: "Learn2Speech", template: "%s | Learn2Speech" },
-  description: "Upload a speech and get coaching on your pace, filler words and pauses.",
+  description: "Practice public speaking: record or upload a speech and get coaching on your pace, filler words and pauses.",
 };
 
 // phone status bar matches the page color in each theme; viewport-fit lets pages use the notch area
@@ -44,6 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <UiSounds />
           {/* logs you out after 30 minutes away (shared and school computers) */}
           <SessionTimeout />
+          {/* your settings follow your account; logging out goes back to light mode */}
+          <SettingsSync />
         </ThemeProvider>
       </body>
     </html>

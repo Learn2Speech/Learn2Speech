@@ -9,6 +9,7 @@
 // shortcut: checked in the browser, so a page opened after a long time away can show for a moment before
 // the redirect; enforce in proxy.ts (with a server-set time) if that ever matters.
 import { useEffect } from "react";
+import { leaveNow } from "@/components/leave-page";
 import { createClient } from "@/lib/supabase";
 import { PAGE_NAMES } from "@/lib/page-names";
 
@@ -23,7 +24,7 @@ const read = (): [number, string] => {
 };
 const write = (value: string) => { try { localStorage.setItem(KEY, value); } catch {} };
 // the login's id inside its access token (it stays the same when the token is refreshed)
-function sessionId(accessToken: string): string {
+export function sessionId(accessToken: string): string {
   try {
     const part = accessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return String(JSON.parse(atob(part)).session_id ?? "");
@@ -52,7 +53,7 @@ export default function SessionTimeout() {
         await supabase.auth.signOut({ scope: "local" });
         const page = window.location.pathname.split("/")[1];
         // ?from= brings them back to the page they were on after logging in again (only pages we know)
-        window.location.replace(`/login?expired=1${Object.hasOwn(PAGE_NAMES, page) ? `&from=${page}` : ""}`);
+        leaveNow(`/login?expired=1${Object.hasOwn(PAGE_NAMES, page) ? `&from=${page}` : ""}`);
         return;
       }
       // a new login (different id) always starts its clock; otherwise save at most once a minute

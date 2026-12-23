@@ -1,12 +1,13 @@
 // One take's printable report (app/(app)/history/[id]/report): date, length, the three numbers with what they're
 // judged against, personal goals, which filler words, the timeline, the coach's summary, strengths and things to
 // work on, and (unless unticked) the transcript on its own page. Display only; the page loads the data.
+import LocalDate from "@/components/local-date";
 import ReportFrame from "@/components/report/report-frame";
 import PrintTimeline from "@/components/report/print-timeline";
 import type { Recording } from "@/lib/recording-types";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
 import { checkGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
-import { fillerBreakdown } from "@/lib/metrics/filler-breakdown";
+import { fillerBreakdown, topFiller } from "@/lib/metrics/filler-breakdown";
 import { DEFAULT_PACE, speechTypeInfo } from "@/lib/topic/speech-types";
 import { AI_NOTE, clock, METHOD_NOTE, metricLines } from "@/lib/report/report";
 import { paceConsistency } from "@/lib/metrics/pace-consistency";
@@ -40,6 +41,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
   const kind = impromptu ? `Impromptu, ${formatClock(impromptu.targetSeconds)} target` : feedback.script ? "Practice with a script" : typedTopic ? `Practice: ${typeInfo!.label.toLowerCase()}` : "Free practice";
   const topic = impromptu?.topic ?? typedTopic?.topic ?? null;
   const clean = longestCleanStretch(metrics, transcript.words);
+  const top = topFiller(metrics.fillers);
 
   const transcriptSection = (
     <Section title="Transcript">
@@ -55,7 +57,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
         <p className="text-sm font-medium text-muted-foreground">Speaking practice report · Learn2Speech</p>
         <h1 className="mt-1 text-3xl leading-tight font-semibold wrap-break-word">{recording.original_name}</h1>
         <p className="mt-1 text-muted-foreground">
-          {new Date(recording.created_at).toLocaleDateString(undefined, { dateStyle: "long" })} · {clock(durationMs)} long · {kind}
+          <LocalDate iso={recording.created_at} dateStyle="long" /> · {clock(durationMs)} long · {kind}
         </p>
         {topic && <p className="mt-2"><span className="text-muted-foreground">Topic: </span>{topic}</p>}
       </header>
@@ -95,6 +97,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
           )}
 
           <Section title="Filler words">
+            {top && <p className="mb-1 text-sm font-medium">{top.sentence}</p>}
             {fillers.length ? (
               <p className="text-sm">
                 {fillers.map((r, i) => (

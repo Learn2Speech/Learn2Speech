@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import Segments from "@/components/ui/segments";
 import { playSound } from "@/components/ui-sounds";
 import { AuthMessage } from "@/components/auth/auth-card";
+import CharacterCount from "@/components/ui/character-count";
+import { OFFLINE } from "@/lib/form-checks";
 import { createClient } from "@/lib/supabase";
 import { FEEDBACK_KINDS, MAX_MESSAGE_LENGTH, quickFeedbackProblem, type FeedbackKind } from "@/lib/contact/quick-check";
 
@@ -50,7 +52,7 @@ export default function ContactForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, message }),
-      });
+      }).catch(() => { throw new Error(OFFLINE); });
       const result = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(result.error || "Couldn't send it. Please try again, or email us.");
       setSent(true);
@@ -81,7 +83,7 @@ export default function ContactForm() {
           <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-800 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">Thanks for the feedback!</p>
           <p className="mt-2 text-lg text-muted-foreground">It&apos;s been sent to our team. If it needs an answer, we&apos;ll reply to the email on your account.</p>
-          <Button variant="outline" onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>
+          <Button onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>
         </div>
       ) : (
         <form onSubmit={send} className="grid gap-6">
@@ -93,9 +95,10 @@ export default function ContactForm() {
 
           <div className="grid gap-2">
             <Label htmlFor="contact-message">Your message</Label>
-            <textarea id="contact-message" required maxLength={MAX_MESSAGE_LENGTH} rows={6} value={message}
+            <textarea id="contact-message" required rows={6} dir="auto" aria-describedby="contact-count" value={message}
               onChange={(e) => { setMessage(e.target.value); setError(""); }} placeholder={HINTS[kind]}
               className="w-full rounded-2xl border-2 border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
+            <CharacterCount id="contact-count" length={message.trim().length} max={MAX_MESSAGE_LENGTH} />
           </div>
 
           {error && <AuthMessage kind="error">{error}</AuthMessage>}
@@ -106,7 +109,7 @@ export default function ContactForm() {
               <p className="text-sm text-muted-foreground">Sending from this page needs an account, so we know who to reply to. Or email us below.</p>
             </div>
           ) : (
-            <Button type="submit" size="lg" disabled={sending || signedIn === null} className="h-12 w-fit px-6">
+            <Button type="submit" size="lg" disabled={sending || signedIn === null || message.trim().length > MAX_MESSAGE_LENGTH} className="h-12 w-fit px-6">
               {sending ? "Sending..." : "Send"}
             </Button>
           )}

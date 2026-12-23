@@ -302,6 +302,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-22: Home says what the app is for.** A new visitor couldn't tell from "3 filler words in 18 seconds." The
+  headline now says what you do and what you get, and the example is labelled "You give your speech" / "You get
+  feedback", with a tip. "How it works" moved up, right under it. **Rule: the first screen says what the app does in
+  plain words; the clever example comes second.** `components/home/hero.tsx`, `components/home/live-demo.tsx`.
+
 - **2026-12-22: Longest clean stretch.** The best moment, said first: one sentence opens the "Where it happened" bubble
   and the stretch is a lighter band (`bg-muted`, which `.on-teal` turns into a pale wash) behind the timeline bars,
   with a legend entry. The printed report gets a pale band in its SVG. `lib/metrics/clean-stretch.ts`,
@@ -311,6 +316,16 @@ old look, so take the reasons from them, not the styling.
   question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps
   line up. About: "How it works" is four pictures of one example, and the section labels are plain headings. Support: tinted
   boxes. The footer got a sound wave. `components/warm-up/*`, `app/(app)/page.tsx`, `app/(app)/about/page.tsx`.
+- **2026-12-22: Settings follow the account.** Light or dark, sounds and the practice and History switches are saved with
+  the account and come back at login; logging out goes to light mode. **Rule: a new switch people expect to be
+  remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
+  `/settings` (account menu) lists them all, plus goals, reminders, a download of your data, password and logging out everywhere; add new ones there too.
+
+- **2026-12-22: Trying to break it.** From a reel's list of 19 tests. **Rules: a page you leave stays in memory
+  (Next.js), so stop microphones and timers in the effect cleanup and make file links when the player appears
+  (`FilePreview`). Unsaved work gets `useLeaveWarning`; logging out uses `leaveNow`. Dates in server components use
+  `LocalDate`. No `maxLength` on boxes people paste into: show `CharacterCount`. Text people wrote gets `dir="auto"`.
+  Rows of controls wrap, so very large text fits.**
 - **2026-12-22: Redesign: a conversation.** The old look felt generic. The type-specimen look (hairline rules,
   a giant word per page, small caps labels, 8px boxes, Archivo) made way for speech bubbles, the shape of the logo.
   Same colours, by the product owner's choice. Lexend for everything; gauges instead of big numbers on results; a side menu on

@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     ? await sendEmail(user.email, reply.subject, reply.text, TEAM_INBOX, { "Auto-Submitted": "auto-replied" })
     : false;
   const sent = await sendEmail(TEAM_INBOX, `${answered ? "AUTO-ANSWER" : "ACTION NEEDED"}: Learn2Speech ${label} #${row.id.slice(0, 8)}`,
-    `${message}\n\n---\nType: ${kind}\nTopic: ${label}\nFrom: ${user.email ?? "unknown"}\nSent: ${new Date().toUTCString()}\nReply to this email to answer them.\n${siteUrl()}`,
+    `${message}\n\n---\nType: ${kind}\nTopic: ${label}\nFrom: ${user.email ?? "unknown"}\nSent: ${new Date().toUTCString()}\nReply to this email to answer them.\n${siteUrl()}${answered ? `\n\n--- Automatic reply sent to them ---\n\n${reply?.text}` : ""}`,
     user.email);
   // An everyday message nobody answered now needs a person, so the weekly summary leaves it alone too
   const { error: updateError } = await admin.from("feedback").update({ emailed: sent, ...(reply && !answered ? { topic: "other" } : {}) }).eq("id", row.id);

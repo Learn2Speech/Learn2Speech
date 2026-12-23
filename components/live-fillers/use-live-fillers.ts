@@ -7,6 +7,7 @@
 // the filler words in what it hears. It's an estimate: browsers sometimes leave "um" out of their text.
 // The exact count still comes from the full analysis afterwards.
 import {useEffect, useState} from "react";
+import {setSetting, useSetting} from "@/components/settings/use-setting";
 import {addCounts, countFillers, totalOf, type FillerCounts} from "@/lib/live-fillers/count-fillers";
 import {checkLiveSupport, createRecognition, installOnDevice, type LiveSupport} from "@/lib/live-fillers/speech-recognition";
 
@@ -21,11 +22,16 @@ const FATAL: Record<string, string> = {
 
 // listening: recording right now. presetOn: this mode starts with the counter on. mode: which mode the
 // speaker's own choice belongs to (switching Impromptu off doesn't switch free practice off, and the other way).
-export function useLiveFillers(listening: boolean, {presetOn, mode}: {presetOn: boolean; mode: string}) {
+export function useLiveFillers(listening: boolean, {presetOn, mode}: {presetOn: boolean; mode: "free" | "impromptu"}) {
     const [support, setSupport] = useState<LiveSupport | null>(null); // null while checking
     const [choices, setChoices] = useState<Record<string, boolean>>({}); // the speaker's own on/off, per mode
-    const enabled = choices[mode] ?? (presetOn && support === "on-device");
-    const setEnabled = (on: boolean) => setChoices((c) => ({...c, [mode]: on}));
+    const saved = useSetting(`live_fillers_${mode}`); // last visit's choice
+    // a saved "on" counts like a preset one: it never starts sending audio to a speech service by itself
+    const enabled = choices[mode] ?? (saved !== "off" && (saved === "on" || presetOn) && support === "on-device");
+    const setEnabled = (on: boolean) => {
+        setChoices((c) => ({...c, [mode]: on}));
+        setSetting(`live_fillers_${mode}`, on ? "on" : "off");
+    };
     const [preparing, setPreparing] = useState(false); // downloading the on-device language pack
     const [finalCounts, setFinalCounts] = useState<FillerCounts>({});
     const [interimCounts, setInterimCounts] = useState<FillerCounts>({});

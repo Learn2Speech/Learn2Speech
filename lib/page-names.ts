@@ -8,6 +8,7 @@ export const PAGE_NAMES: Record<string, string> = {
   history: "History",
   progress: "Progress",
   contact: "Contact us",
+  settings: "Settings",
 };
 
 // hasOwn: so "constructor" (a built-in object key) doesn't count as a page

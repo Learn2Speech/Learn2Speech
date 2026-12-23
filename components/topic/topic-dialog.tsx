@@ -7,6 +7,7 @@ import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
+import CharacterCount from "@/components/ui/character-count";
 import {Label} from "@/components/ui/label";
 import {cleanTopic, MAX_TOPIC_LENGTH} from "@/lib/topic/check-topic";
 
@@ -35,8 +36,9 @@ export default function TopicDialog({open, initial, retrying, onChoose, onDismis
 function TopicForm({initial, retrying, onChoose}: {initial: string; retrying: boolean; onChoose: (topic: string | null) => void}) {
     const [draft, setDraft] = useState(initial);
     const cleaned = cleanTopic(draft);
+    const fits = Boolean(cleaned) && draft.length <= MAX_TOPIC_LENGTH;
     return (
-        <form onSubmit={(e) => { e.preventDefault(); if (cleaned) onChoose(cleaned); }} className="grid gap-6">
+        <form onSubmit={(e) => { e.preventDefault(); if (fits) onChoose(cleaned); }} className="grid gap-6">
             <DialogHeader>
                 <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">
                     {retrying ? "Try a different topic" : "What's your speech about?"}
@@ -49,16 +51,16 @@ function TopicForm({initial, retrying, onChoose}: {initial: string; retrying: bo
             </DialogHeader>
             <div className="grid gap-2">
                 <Label htmlFor="speech-topic" className="text-sm font-medium">Topic</Label>
-                <Input id="speech-topic" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={MAX_TOPIC_LENGTH}
+                <Input id="speech-topic" value={draft} onChange={(e) => setDraft(e.target.value)} dir="auto"
                     autoComplete="off" placeholder="Example: Why our school should start later"
                     aria-describedby="speech-topic-count" className="h-12 px-3 text-base md:text-base" />
-                <p id="speech-topic-count" className="text-sm text-muted-foreground tabular-nums">{draft.length} of {MAX_TOPIC_LENGTH} characters</p>
+                <CharacterCount id="speech-topic-count" length={draft.length} max={MAX_TOPIC_LENGTH} />
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button type="button" variant="outline" onClick={() => onChoose(null)} className="h-12 px-6 text-base">
                     Go topic-free
                 </Button>
-                <Button type="submit" disabled={!cleaned} className="h-12 px-6 text-base">
+                <Button type="submit" disabled={!fits} className="h-12 px-6 text-base">
                     {retrying ? "Use this topic and get feedback" : "Use this topic"}
                 </Button>
             </div>

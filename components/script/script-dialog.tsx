@@ -4,6 +4,7 @@
 import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import CharacterCount from "@/components/ui/character-count";
 import {Label} from "@/components/ui/label";
 import {cleanScript, countWords} from "@/lib/script/compare-script";
 import {MAX_SCRIPT_LENGTH} from "@/lib/script/types";
@@ -28,7 +29,7 @@ export default function ScriptDialog({open, initial, onSave, onDismiss}: {
 function ScriptForm({initial, onSave, onCancel}: {initial: string; onSave: (script: string | null) => void; onCancel: () => void}) {
     const [draft, setDraft] = useState(initial);
     const words = countWords(draft);
-    const enough = words >= 5;
+    const enough = words >= 5 && draft.length <= MAX_SCRIPT_LENGTH;
     return (
         <form onSubmit={(e) => { e.preventDefault(); if (enough) onSave(cleanScript(draft)); }} className="grid gap-6">
             <DialogHeader>
@@ -39,13 +40,11 @@ function ScriptForm({initial, onSave, onCancel}: {initial: string; onSave: (scri
             </DialogHeader>
             <div className="grid gap-2">
                 <Label htmlFor="speech-script" className="text-sm font-medium">Script</Label>
-                <textarea id="speech-script" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={MAX_SCRIPT_LENGTH}
+                <textarea id="speech-script" value={draft} onChange={(e) => setDraft(e.target.value)} dir="auto"
                     rows={12} aria-describedby="speech-script-count"
                     placeholder="Good morning everyone. Today I want to talk about..."
                     className="max-h-[50vh] min-h-48 w-full resize-y rounded-lg border-2 border-input bg-card px-4 py-3 text-base leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" />
-                <p id="speech-script-count" className="text-sm text-muted-foreground tabular-nums">
-                    {words} {words === 1 ? "word" : "words"} · {draft.length} of {MAX_SCRIPT_LENGTH} characters
-                </p>
+                <CharacterCount id="speech-script-count" length={draft.length} max={MAX_SCRIPT_LENGTH} before={`${words} ${words === 1 ? "word" : "words"} · `} />
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button type="button" variant="outline" onClick={onCancel} className="h-12 px-6 text-base">Cancel</Button>

@@ -1,6 +1,7 @@
 // Progress page: one section per kind of practice (free practice, impromptu, script). It says the answer first
 // in one to three sentences, then shows the best take, then three small trend columns. Every number comes from
 // lib/progress/progress.ts, so the sentences, the verdicts and the charts always agree.
+import LocalDate from "@/components/local-date";
 import HelpTip from "@/components/help/help-tip";
 import Link from "next/link";
 import { Award } from "lucide-react";
@@ -21,7 +22,7 @@ const NOUN: Record<TakeKind, [string, string]> = {
   practice: ["practice take", "practice takes"], impromptu: ["impromptu take", "impromptu takes"], script: ["script take", "script takes"],
 };
 const count = (n: number, kind: TakeKind) => `${n} ${NOUN[kind][n === 1 ? 0 : 1]}`;
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const shortDate = (iso: string) => <LocalDate iso={iso} month="short" day="numeric" />;
 const median = (values: number[]) => {
   const s = [...values].sort((a, b) => a - b), mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
@@ -38,7 +39,7 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div className="flex items-center gap-1.5"><h2 id={id} className="text-2xl font-semibold">{KIND_TITLES[kind]}</h2><HelpTip topic="trend" /></div>
         <p className="text-sm text-muted-foreground tabular-nums">
-          {count(takes.length, kind)}{takes.length > 1 ? `, ${shortDate(first.createdAt)} to ${shortDate(last.createdAt)}` : `, ${shortDate(first.createdAt)}`}
+          {count(takes.length, kind)}, {shortDate(first.createdAt)}{takes.length > 1 && <> to {shortDate(last.createdAt)}</>}
         </p>
       </div>
 

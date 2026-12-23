@@ -9,7 +9,7 @@ import {AuthMessage} from "@/components/auth/auth-card";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import VolumeBars from "@/components/record/volume-bars";
-import {MIC_BLOCKED} from "@/components/record/mic-permission";
+import {micProblem} from "@/components/record/mic-permission";
 import {playSound} from "@/components/ui-sounds";
 
 export default function MicCheck({open, onClose}: {open: boolean; onClose: () => void}) {
@@ -29,8 +29,8 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
         let s: MediaStream;
         try {
             s = await navigator.mediaDevices.getUserMedia({audio: true});
-        } catch {
-            setError(MIC_BLOCKED);
+        } catch (err) {
+            setError(micProblem(err));
             return;
         }
         if (closedRef.current) s.getTracks().forEach((t) => t.stop());

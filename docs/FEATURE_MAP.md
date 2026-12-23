@@ -368,6 +368,20 @@ playback fails, and resumes from the same spot. The CSP's `media-src` allows the
 | Word at a time, search, file type, .txt text and name | `lib/transcript-tools.ts` |
 | Tests | `tests/transcript-tools.test.ts` |
 
+## Most-used filler (results page, report)
+
+One line under the Filler words dial: "“Um” made up 70% of your filler words." (or "Every filler word was “um”."),
+the summary the "Your filler words" breakdown further down expands. Same line at the top of the report's Filler
+words box. No new data, no AI, no migration; works on old recordings.
+
+- `lib/metrics/filler-breakdown.ts`: `topFiller(fillers)`, using the breakdown's own grouping and rounding.
+  Hidden under 5 fillers (`PERCENT_MIN`, where the breakdown also stops showing percentages) and when no word
+  clearly leads: the top word must be at least half (`DOMINANT_SHARE`) and at least twice the next (`DOMINANT_LEAD`).
+- `components/results/metrics-cards.tsx`: the `note` line on the filler Readout.
+- `components/report/take-report.tsx`: the sentence in the Filler words section.
+- `components/help/help-topics.tsx`: the fillers popup explains when it shows.
+- Tests: `tests/top-filler.test.ts`.
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable

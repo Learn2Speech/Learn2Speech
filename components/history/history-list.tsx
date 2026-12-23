@@ -3,6 +3,7 @@
 // Delete on every row so people don't have to open a recording to tidy up. Filtering and paging happen in the
 // browser: the page already loaded every row (newest first), so there's nothing to fetch. 6 per page.
 // Duplicates (the same audio uploaded again, lib/duplicates.ts) get an orange "Duplicate" tag.
+import LocalDate from "@/components/local-date";
 import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import DeleteRecordingButton from "@/components/results/delete-recording-button"
 import DeleteFailedButton from "@/components/history/delete-failed-button";
 import { EASE, reducedMotion, slideIn, useMovingRows } from "@/components/motion";
 import Segments from "@/components/ui/segments";
+import { setSetting, useSetting } from "@/components/settings/use-setting";
 import SwitchToggle from "@/components/ui/switch-toggle";
 import RenameRecordingButton from "@/components/history/rename-recording-button";
 import { impromptuFromRow } from "@/lib/impromptu/topics";
@@ -52,7 +54,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [pickedPage, setPage] = useState(1);
-  const [hideDuplicates, setHideDuplicates] = useState(false); // only hides them here; nothing is deleted
+  const hideDuplicates = useSetting("hide_duplicates") === "on"; // only hides them here; nothing is deleted
   const [type, setType] = useState<Type>("all");
   const topRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -96,7 +98,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
     <>
       <div ref={topRef}>
         <div role="search" className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <div className="grid min-w-56 flex-1 gap-1.5">
+          <div className="grid min-w-[min(14rem,100%)] flex-1 gap-1.5">
             <Label htmlFor="history-search">Search</Label>
             <div className="relative">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -106,18 +108,18 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
           </div>
           <div className="grid gap-1.5">
             <span id="history-type" className="text-sm leading-none font-medium select-none">Type</span>
-            <Segments options={TYPES} value={type} onChange={(v) => { setType(v); setPage(1); }} labelledBy="history-type" className="inline-flex h-11 rounded-full bg-accent p-1" />
+            <Segments options={TYPES} value={type} onChange={(v) => { setType(v); setPage(1); }} labelledBy="history-type" className="inline-flex min-h-11 max-w-full flex-wrap rounded-[1.75rem] bg-accent p-1" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="history-from">From</Label>
-            <Input id="history-from" type="date" value={from} max={to || undefined} onChange={filter(setFrom)} className="h-11 w-auto text-base md:text-base" />
+            <Input id="history-from" type="date" value={from} max={to || undefined} onChange={filter(setFrom)} className="h-11 w-auto max-w-full text-base md:text-base" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="history-to">To</Label>
-            <Input id="history-to" type="date" value={to} min={from || undefined} onChange={filter(setTo)} className="h-11 w-auto text-base md:text-base" />
+            <Input id="history-to" type="date" value={to} min={from || undefined} onChange={filter(setTo)} className="h-11 w-auto max-w-full text-base md:text-base" />
           </div>
           {/* always shown, so the filter doesn't vanish when the last duplicate is deleted */}
-          <SwitchToggle on={hideDuplicates} onChange={(on) => { setHideDuplicates(on); setPage(1); }} label="Hide duplicates" />
+          <SwitchToggle on={hideDuplicates} onChange={(on) => { setSetting("hide_duplicates", on ? "on" : "off"); setPage(1); }} label="Hide duplicates" />
           <HelpTip topic="duplicates" className="-ml-2" />
           {/* only when some analyses failed: clears them all at once */}
           {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
@@ -153,9 +155,9 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                       {impromptu ? <Shuffle className="size-5" /> : <Mic className="size-5" />}
                     </span>
                     <div className="min-w-0">
-                    <p className="truncate text-lg font-semibold" title={row.original_name}>{row.original_name}</p>
+                    <p dir="auto" className="truncate text-left text-lg font-semibold" title={row.original_name}>{row.original_name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(row.created_at).toLocaleDateString()} · {formatSize(row.size_bytes)}
+                      <LocalDate iso={row.created_at} /> · {formatSize(row.size_bytes)}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {/* solid orange so it can't be missed: this one isn't counted in the charts */}
