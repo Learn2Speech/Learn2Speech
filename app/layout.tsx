@@ -3,6 +3,7 @@ import { Archivo, Lexend } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieConsent from "@/components/cookie-consent";
 import SessionTimeout from "@/components/auth/session-timeout";
+import SettingsSync from "@/components/settings/settings-sync";
 import UiSounds from "@/components/ui-sounds";
 import "./globals.css";
 
@@ -44,6 +45,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <UiSounds />
           {/* logs you out after 30 minutes away (shared and school computers) */}
           <SessionTimeout />
+          {/* your settings follow your account; logging out goes back to light mode */}
+          <SettingsSync />
         </ThemeProvider>
       </body>
     </html>

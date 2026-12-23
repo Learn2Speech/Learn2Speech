@@ -23,5 +23,3 @@ export function isSpaceShortcut(k: KeyInfo): boolean {
   if (k.role && OWN_SPACE_ROLES.has(k.role)) return false;
   return true;
 }
-
-export const SPACE_KEY = "l2s-space-shortcut"; // "off" when turned off; on by default

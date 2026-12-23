@@ -302,6 +302,10 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-22: Settings follow the account.** Light or dark, sounds and the practice and History switches are saved with
+  the account and come back at login; logging out goes to light mode. **Rule: a new switch people expect to be
+  remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
+
 - **2026-12-22: Warm up first, and fuller pages.** Warm up moved above Record and Upload in every menu, because it's what
   you do first. Its circle fills the right half of the panel and stays on every step, growing with each tick. Home: one
   question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps

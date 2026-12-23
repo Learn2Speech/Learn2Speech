@@ -23,7 +23,7 @@ const read = (): [number, string] => {
 };
 const write = (value: string) => { try { localStorage.setItem(KEY, value); } catch {} };
 // the login's id inside its access token (it stays the same when the token is refreshed)
-function sessionId(accessToken: string): string {
+export function sessionId(accessToken: string): string {
   try {
     const part = accessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return String(JSON.parse(atob(part)).session_id ?? "");

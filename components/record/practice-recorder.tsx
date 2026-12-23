@@ -22,6 +22,7 @@ import VoiceRays from "@/components/voice-rays";
 import {reducedMotion} from "@/components/motion";
 import Link from "next/link";
 import {useCallback, useEffect, useRef, useState} from "react";
+import {setSetting, useSetting} from "@/components/settings/use-setting";
 import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
@@ -95,9 +96,10 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     // impromptu choices
     const [pickedTopic, setTopic] = useState("");
     const [pickedLength, setLength] = useState<SpeechLength | null>(null);
+    const savedLength = Number(useSetting("speech_length")) || null; // the length you picked last time
     const topic = pickedTopic || earlier?.impromptu?.topic || "";
-    const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? 120;
-    const [thinkFirst, setThinkFirst] = useState(true);
+    const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? savedLength ?? 120;
+    const thinkFirst = useSetting("think_first") !== "off";
     // the topic + length the current take was recorded with (null for free practice). Saved with the
     // recording, so changing the choices afterwards can't mislabel a take.
     const [take, setTake] = useState<ImpromptuInfo | null>(null);
@@ -342,7 +344,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
                         {impromptuMode && (
                             <ImpromptuSetup topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} length={length} thinkFirst={thinkFirst} locked={active}
-                                onLength={(l) => { setLength(l); clearTake(); }} onThinkFirst={setThinkFirst} />
+                                onLength={(l) => { setLength(l); setSetting("speech_length", String(l)); clearTake(); }}
+                                onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
                         )}
                         {(!impromptuMode || topic) && (
                             <>
