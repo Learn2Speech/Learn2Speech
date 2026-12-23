@@ -1,6 +1,7 @@
 // Home page, built from speech bubbles: what the app does (said and shown), the three steps, the giant "um"
 // and the pace slider, common questions as a chat, and the privacy promise.
 // Anyone can see it; Upload and History need an account.
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import Waveform from "@/components/brand/waveform";
@@ -10,6 +11,22 @@ import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/ho
 import Reveal from "@/components/reveal";
 import Welcome from "@/components/onboarding/welcome";
 import { buttonVariants } from "@/components/ui/button";
+
+// what Google shows for the home page, in the words people search with
+export const metadata: Metadata = {
+  title: { absolute: "Learn2Speech: public speaking practice with feedback" },
+  description: "Want help speaking? Practice public speaking online: record or upload a speech and get tips on your pace, filler words and pauses.",
+  alternates: { canonical: "/" },
+};
+
+// tells Google the site's name is "Learn2Speech" (it keeps suggesting "learn2speak")
+const SITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Learn2Speech",
+  alternateName: "Learn 2 Speech",
+  url: "https://www.learn2speech.com/",
+};
 
 // Each step comes with a small example of what it looks like, so nobody has to imagine it.
 const STEPS = [
@@ -65,6 +82,7 @@ const FAQ = [
 export default function Home() {
   return (
     <main className="flex-1">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }} />
       <Hero />
 
       <section className="mx-auto max-w-7xl px-6 pt-20 sm:pt-28">

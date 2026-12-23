@@ -7,7 +7,10 @@ import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/ho
 import ResultsView from "@/components/results/results-view";
 import Tour from "@/components/tour";
 
-export const metadata: Metadata = { title: "Tutorial" };
+export const metadata: Metadata = {
+  title: "Tutorial",
+  description: "See sample speech feedback without an account: speaking pace, filler words, long pauses and coaching tips.",
+};
 
 export default function DemoPage() {
   return (
