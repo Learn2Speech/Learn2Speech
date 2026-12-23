@@ -48,9 +48,6 @@ export default function Home() {
         <div className="max-w-xl">
           <h2 className="text-2xl font-bold sm:text-3xl">Want real coaching?</h2>
           <p className="mt-2 text-muted-foreground">This first version is now a memorial. Learn2Speech lives on at its new address.</p>
-          <a href="https://www.youtube.com/watch?v=4IKF0R3xr6Y" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block font-medium underline underline-offset-4">
-            Watch our Congressional App Challenge video
-          </a>
         </div>
         <a href="https://www.learn2speech.com" className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}>
           Go to the new site
