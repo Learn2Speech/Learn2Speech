@@ -2,12 +2,12 @@
 // Top bar on every main page: the logo, Practice (menu), History and Progress on the left; Help (menu), sound, theme and account on the right.
 // They are the same on every page and at every width, also where the side menu repeats them
 // (components/workspace-menu.tsx), so people never have to go home to find their way.
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/app/auth-button";
 import Logo, { LogoMark } from "@/components/brand/logo";
-import { HELP, OTHER_WAYS, OWN_SPEECH, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
+import { HELP, OTHER_WAYS, OWN_SPEECH, TIP_PAGES, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
 import ThemeToggle from "@/components/theme-toggle";
 import { SoundToggle } from "@/components/ui-sounds";
 import { ChevronDown } from "lucide-react";
@@ -81,8 +81,23 @@ function HelpMenu({ activePath }: { activePath: string | null }) {
   const isActive = (href: string) => !!activePath?.startsWith(href);
   return (
     <nav aria-label="Help">
-      <Menu label="Help" align="end" active={HELP.some((p) => isActive(p.href))}>
-        {HELP.map((item) => <MenuRow key={item.href} item={item} active={isActive(item.href)} />)}
+      <Menu label="Help" align="end" active={[...HELP, ...TIP_PAGES].some((p) => isActive(p.href))}>
+        {HELP.map((item) => (
+          <Fragment key={item.href}>
+            <MenuRow item={item} active={isActive(item.href)} />
+            {/* the subjects sit under their hub, two a row so the menu stays short */}
+            {item.href === "/tips" && (
+              <div className="mb-1 ml-8 grid grid-cols-2">
+                {TIP_PAGES.map((tip) => (
+                  <DropdownMenuItem key={tip.href} data-sound="select" className="cursor-pointer rounded-full px-3 py-1.5 text-sm"
+                    render={<Link href={tip.href} prefetch={false} aria-current={isActive(tip.href) ? "page" : undefined} />}>
+                    {tip.title}
+                  </DropdownMenuItem>
+                ))}
+              </div>
+            )}
+          </Fragment>
+        ))}
       </Menu>
     </nav>
   );
