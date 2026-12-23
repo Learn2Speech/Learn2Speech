@@ -11,6 +11,8 @@
 //   seekNote says so instead of silently playing the wrong part.
 // - The current word is checked every animation frame while playing (timeupdate only fires about 4 times a
 //   second, too slow for fast speech), but onWord only runs when the word changes.
+// - playFrom can stop by itself (untilSeconds) to play just one word ("Hear it" on unclear words). Any other
+//   press (Play, the slider, another word) clears that stop.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TranscriptWord } from "@/lib/transcription/types";
 import { wordAt } from "@/lib/transcript-tools";
@@ -32,6 +34,7 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
   const lastWord = useRef(-2);
   const lastGood = useRef(0); // the last position seen while the link worked (a failing source resets to 0)
   const isPlaying = useRef(false); // read by the error handler, which may run after the element paused itself
+  const stopAt = useRef<number | null>(null); // seconds: pause here (playing one word), checked every frame
   useEffect(() => { onWordRef.current = onWord; });
 
   const report = useCallback((seconds: number) => {
@@ -77,7 +80,10 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
     if (!audio || !recordingId) return;
     let frame = 0;
     let fixingLength = false;
-    const tick = () => { report(audio.currentTime); frame = requestAnimationFrame(tick); };
+    const tick = () => {
+      if (stopAt.current !== null && audio.currentTime >= stopAt.current) { stopAt.current = null; audio.pause(); return; }
+      report(audio.currentTime); frame = requestAnimationFrame(tick);
+    };
     const onPlay = () => { isPlaying.current = true; setPlaying(true); cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); };
     const onStop = () => { isPlaying.current = false; setPlaying(false); cancelAnimationFrame(frame); report(audio.currentTime); };
     const onLength = () => {
@@ -127,10 +133,11 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
   }, [recordingId, load, report]);
 
   // Jump to a moment and play. Runs straight from the click, so phones allow the sound.
-  const playFrom = useCallback((seconds: number) => {
+  const playFrom = useCallback((seconds: number, untilSeconds?: number) => {
     const audio = audioRef.current;
     if (!audio || status !== "ready") return;
     const target = Math.max(0, seconds);
+    stopAt.current = untilSeconds !== undefined && untilSeconds > target ? untilSeconds : null;
     audio.currentTime = target;
     audio.addEventListener("seeked", () => {
       // landed far from where it was asked to: the file can't be searched properly in this browser
@@ -142,12 +149,14 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
   const toggle = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || status !== "ready") return;
+    stopAt.current = null;
     if (audio.paused) audio.play().catch(() => {}); else audio.pause();
   }, [status]);
 
   const seekTo = useCallback((seconds: number) => {
     const audio = audioRef.current;
     if (!audio || status !== "ready") return;
+    stopAt.current = null;
     audio.currentTime = seconds;
     report(seconds);
   }, [status, report]);
