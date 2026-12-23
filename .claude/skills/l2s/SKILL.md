@@ -302,6 +302,10 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-22: Longest clean stretch.** The best moment, said first: one sentence opens the "Where it happened" bubble
+  and the stretch is a lighter band (`bg-muted`, which `.on-teal` turns into a pale wash) behind the timeline bars,
+  with a legend entry. The printed report gets a pale band in its SVG. `lib/metrics/clean-stretch.ts`,
+  `components/results/speech-timeline.tsx`.
 - **2026-12-22: Warm up first, and fuller pages.** Warm up moved above Record and Upload in every menu, because it's what
   you do first. Its circle fills the right half of the panel and stays on every step, growing with each tick. Home: one
   question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps
