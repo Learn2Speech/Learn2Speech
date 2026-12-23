@@ -8,7 +8,7 @@ import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} fro
 import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
-import {Accessibility, LogOut, MessageCircle, Trash2, TrendingUp} from "lucide-react";
+import {Accessibility, LogOut, MessageCircle, Settings, Trash2, TrendingUp} from "lucide-react";
 import {finishSaving} from "@/components/settings/use-setting";
 import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 export default function AuthButton() {
@@ -61,6 +61,7 @@ export default function AuthButton() {
                         {/* render as a real link, so it works like any other link (new tab, right-click) */}
                         {/* the top bar hides Progress on phones, so it's here for everyone */}
                         <DropdownMenuItem render={<Link href="/progress" prefetch={false} />}><TrendingUp /> Your progress</DropdownMenuItem>
+                        <DropdownMenuItem render={<Link href="/settings" prefetch={false} />}><Settings /> Settings</DropdownMenuItem>
                         <DropdownMenuItem render={<Link href="/accessibility" />}><Accessibility /> Accessibility</DropdownMenuItem>
                         <DropdownMenuItem render={<Link href="/contact" />}><MessageCircle /> Contact us</DropdownMenuItem>
                         <DropdownMenuSeparator />

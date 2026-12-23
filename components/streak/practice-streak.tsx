@@ -6,9 +6,9 @@
 // The goal is saved in the account (auth user_metadata.weekly_goal), like "Start chart fresh", so it follows
 // the user across devices without a database change.
 import HelpTip from "@/components/help/help-tip";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { Check, Minus, Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase";
+import { useWeeklyGoal } from "@/components/streak/use-weekly-goal";
 import { MAX_WEEKLY_GOAL, MIN_WEEKLY_GOAL, addDays, dayKey, summarize, weekStartDay, weekStartKey } from "@/lib/streak/streak";
 
 const EVENING_HOUR = 18; // from 6 pm a gentle "still time today" instead of "practice today"
@@ -33,28 +33,7 @@ const practices = (n: number) => `${n} ${n === 1 ? "practice" : "practices"}`;
 
 export default function PracticeStreak({ times, savedGoal }: { times: string[]; savedGoal: number }) {
   const calendar = useSyncExternalStore(subscribe, readCalendar, () => null);
-  const [goal, setGoal] = useState(savedGoal);
-  const [errorMessage, setErrorMessage] = useState("");
-  const pending = useRef<number | null>(null); // a goal not saved yet
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  async function save(value: number) {
-    pending.current = null;
-    const { error } = await createClient().auth.updateUser({ data: { weekly_goal: value } });
-    setErrorMessage(error ? "Couldn't save your weekly goal. Please try again." : "");
-  }
-  // wait until the presses stop, so pressing + three times saves once
-  function changeGoal(value: number) {
-    setGoal(value);
-    pending.current = value;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => save(value), 700);
-  }
-  // leaving the page right after a press still saves it
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    if (pending.current !== null) void createClient().auth.updateUser({ data: { weekly_goal: pending.current } });
-  }, []);
+  const { goal, changeGoal, errorMessage } = useWeeklyGoal(savedGoal);
 
   return (
     <section aria-labelledby="streak-heading" className="mb-10">
