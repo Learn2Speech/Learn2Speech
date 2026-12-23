@@ -138,7 +138,7 @@ takes from before it ("not counted last time").
 
 ## Warm-up (pre-speech checklist)
 
-- `/warm-up` (Practice menu "Warm up"; "Warm up first" line under Start on Record and Impromptu). Open to
+- `/warm-up` (Practice menu "Warm up"). Open to
   everyone, no login. Five steps: Breathe, Warm up your voice, Check your time, Set up, Go. A numbered list of
   the steps on wide screens (jump to any; a tick when done), "Step N of 5" on phones; Back / Next always work,
   ticking is optional. Go leads to Record or Impromptu.
@@ -264,7 +264,7 @@ not judged. The display is a sentence plus a small line with each part's number 
 - **Space to start and stop** on Record and Impromptu (also "Start speaking now" while thinking). Only when
   focus isn't on something Space already uses (buttons, links, fields, the player, sliders, switches...), no
   popup is open and the key isn't held. Never "Record again" (that would throw away a take). A hint under the
-  Start button says it exists, with Turn off / Turn on (saved in this browser, `l2s-space-shortcut`).
+  Start button says it exists; it turns off on the Settings page (`space_shortcut`).
 - **Mic level**: the bars already showed the level in the mic check and while recording; now they also say
   when nothing has been heard for 5 seconds ("We can't hear anything..."), counting only while the audio
   engine really runs (iPhone Safari can start it paused), with the prefixed Safari AudioContext as fallback.

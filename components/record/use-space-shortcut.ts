@@ -1,8 +1,8 @@
 "use client";
 // Space to start and stop recording (rules in lib/space-shortcut.ts), and the on/off setting, which
-// follows your account. The page says it exists right under the Start button, with a button to turn it off or on.
-import { useCallback, useEffect, useRef } from "react";
-import { setSetting, useSetting } from "@/components/settings/use-setting";
+// follows your account. The page says it exists right under the Start button; it turns off on the Settings page.
+import { useEffect, useRef } from "react";
+import { useSetting } from "@/components/settings/use-setting";
 import { isSpaceShortcut } from "@/lib/space-shortcut";
 
 export function useSpaceShortcut(onSpace: () => boolean) {
@@ -27,6 +27,5 @@ export function useSpaceShortcut(onSpace: () => boolean) {
     return () => window.removeEventListener("keydown", onKey);
   }, [enabled]);
 
-  const setEnabled = useCallback((on: boolean) => setSetting("space_shortcut", on ? "on" : "off"), []);
-  return { enabled, setEnabled };
+  return { enabled };
 }
