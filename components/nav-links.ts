@@ -1,7 +1,7 @@
 // Every place the site lists its pages (top bar, side menu, practice switch, footer) reads them from here, so the
 // names and the order always match. Record and Upload are one pair everywhere: the same speech, spoken here or
 // brought in as a file. The menus draw them together on an orange tint (bg-pair in globals.css).
-import { AudioWaveform, GraduationCap, Heart, History, Info, MessageCircle, Mic, Shuffle, TrendingUp, Upload, type LucideIcon } from "lucide-react";
+import { AudioWaveform, GraduationCap, Heart, History, Info, Lightbulb, MessageCircle, Mic, Shuffle, TrendingUp, Upload, type LucideIcon } from "lucide-react";
 
 export type NavItem = { title: string; href: string; Icon: LucideIcon; hint: string; isNew?: boolean };
 
@@ -20,6 +20,7 @@ export const YOURS: NavItem[] = [
 ];
 export const HELP: NavItem[] = [
   { title: "Tutorial", href: "/demo", Icon: GraduationCap, hint: "Walk through a sample result" },
+  { title: "Speaking tips", href: "/tips", Icon: Lightbulb, hint: "Help with each kind of speech" },
   { title: "Contact us", href: "/contact", Icon: MessageCircle, hint: "Ask a question or report a problem" },
   { title: "Support us", href: "/support", Icon: Heart, hint: "Help keep Learn2Speech free" },
   { title: "About", href: "/about", Icon: Info, hint: "Why we built this" },

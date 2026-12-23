@@ -19,7 +19,7 @@ const SECTIONS = [
   },
   {
     heading: "Pause instead",
-    body: "When you feel an um coming, close your mouth, take a short silent breath, then carry on. The silence feels much longer to you than to your listeners. Keep it to about a second: Learn2Speech marks a pause as long only when it is over a second.",
+    body: "When you feel an um coming, close your mouth, take a short silent breath, then carry on. The silence feels much longer to you than to your listeners. Half a second to a second is plenty: Learn2Speech marks a pause as long only when it is over a second.",
   },
   {
     heading: "Before you speak",
@@ -56,7 +56,8 @@ export default function StopSayingUmPage() {
       <Link href="/record" prefetch={false} className={buttonVariants({ size: "lg", className: "h-12 px-6 text-base" })}>Record a speech</Link>
       <span className="mt-4 block">
         Recording needs a free account. Without one, you can{" "}
-        <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">see a sample result</Link>.
+        <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">see a sample result</Link>. Or read{" "}
+        <Link href="/tips" className="font-medium text-foreground underline underline-offset-4">more speaking tips</Link>.
       </span>
     </ReadingPage>
   );
