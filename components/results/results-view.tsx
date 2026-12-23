@@ -37,9 +37,10 @@ type ResultsViewProps = {
   previous?: Previous | null;
   recordingId?: string; // turns on the transcript's player (real results only)
   name?: string;        // the recording's name, for the downloaded transcript
+  qa?: React.ReactNode; // impromptu runs: "Ready for questions?" (components/qa/qa-entry.tsx), right after the numbers
 };
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name, qa }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   // practice drills from this take's numbers (lib/drills); "Practice this" re-opens the script for script runs
   const drillMode = impromptu ? "impromptu" : feedback.script ? "script" : "practice";
@@ -79,6 +80,8 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)}
           words={transcript.words} dramatic={feedback.topic?.speechType === "dramatic"} />
       </section>
+
+      {qa}
 
       {/* like a marked-up document: the recording and transcript in the wide column, the coach's notes beside them.
           On phones it's one column in the order you'd read it: timeline, notes, transcript. */}

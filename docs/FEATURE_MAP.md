@@ -434,6 +434,37 @@ Owner only: the results page, not the printable report or the share card.
 - `components/results/use-recording-audio.ts`: `playFrom(seconds, untilSeconds)` can stop by itself.
 - Tests: `tests/unclear-words.test.ts`.
 
+## Q&A practice (impromptu results, /questions/<id>)
+
+After an impromptu run, a coach asks follow-up questions out loud and reacts to each spoken answer. "Ready for
+questions?" sits under the numbers on the results page (start, resume, review, flagged questions with their last
+score). The session is full screen (no top bar): level Friendly 60 s / Judge 60 s / Grill 90 s, 3, 5 or 8 questions.
+Each question: spoken (on-device voices only), a 3-second ready beat (the mic opens here), a countdown ring with
+Done and a 10-second warning, then the coach's reaction (streamed, and spoken as soon as it's written), three
+scores, one tip and a stronger answer. Flag, Try again (once), Next, then a summary worked out in code.
+Migration **0017** (adds tables only; ask before running it).
+
+- Limits and what uses what: `lib/qa/limits.ts` (3 rounds and 20 answers per person a day; app-wide
+  `QA_APP_DAILY_ANSWERS` 200, `QA_APP_MONTHLY_ANSWERS` 2000, `QA_APP_DAILY_ROUNDS` 120, 0 = off). Round sizes that
+  don't fit the answers left aren't offered. Counted in `qa_usage_log` (reserve, then count: `lib/qa/usage.ts`); an
+  overlong clip counts as several answers (`billableAnswers`).
+- Audio is never stored: `lib/qa/transcribe.ts` sends it from memory to AssemblyAI Sync (one request), falling back to
+  a direct upload plus their usual transcriber, checked every second and deleted from AssemblyAI after.
+  **Before release:** AssemblyAI dashboard, Data Controls, opt out of model training (zero retention for Sync).
+- Claude (Haiku 5.5, no thinking, low effort, structured output): `lib/qa/prompts.ts` (one call per round for the
+  questions, one streamed call per answer, reaction first), `lib/qa/claude.ts`; replies checked in
+  `lib/qa/validate.ts`; the reaction is read early by `lib/qa/partial-json.ts`. What people said is fenced as data.
+- Routes: `app/api/qa/rounds` (start), `.../[roundId]/answers` (a stream of JSON lines; the unique
+  round + question + attempt row stops paying twice; `reuse=1` re-runs only the coach on a saved transcript),
+  `.../progress`, `app/api/qa/flags`.
+- Page: `app/questions/[id]/page.tsx`; `components/qa/qa-session.tsx`, `coach.tsx` (the logo with a blue glow, five
+  states, `.coach` in globals.css), `use-coach-voice.ts` (setting `qa_voice`), `use-answer-recorder.ts` (32 kbps;
+  silence is never sent), `qa-entry.tsx`. Summary: `lib/qa/summary.ts`. Data for pages: `lib/qa/load.ts`.
+- Also: data download (`lib/download/my-data.ts`), Privacy Policy, Settings switch, `/questions` needs a login (proxy).
+- Microphone: Permissions-Policy stays `microphone=(self)` site-wide. Per-page values don't work in this app: the
+  policy belongs to the first page loaded, and Next.js moves between pages without loading a new one.
+- Tests: `tests/qa-*.test.ts`.
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
