@@ -169,9 +169,9 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                       {row.script && <Badge variant="outline">Script</Badge>}
                       <StatusBadge status={row.status} />
                     </div>
-                    {impromptu && <p className="mt-2 text-foreground">Topic: {impromptu.topic}</p>}
+                    {impromptu && <p className="mt-2 text-foreground">Topic: <span dir="auto">{impromptu.topic}</span></p>}
                     {/* a topic the speaker typed lives in the feedback (topic mode) */}
-                    {!impromptu && row.typedTopic && <p className="mt-2 break-words text-foreground">Topic: {row.typedTopic}</p>}
+                    {!impromptu && row.typedTopic && <p className="mt-2 break-words text-foreground">Topic: <span dir="auto">{row.typedTopic}</span></p>}
                     {/* What we show depends on where the recording is in the analysis */}
                     {row.status === "analyzing" && <p className="mt-2 text-sm text-muted-foreground">Analyzing... refresh in a few minutes.</p>}
                     {row.status === "uploaded" && <p className="mt-2 text-sm text-muted-foreground">Waiting to be analyzed.</p>}
