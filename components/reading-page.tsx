@@ -41,6 +41,7 @@ export default function ReadingPage({ title, updated, sections, tipPage, childre
           </ul>
         </div>
       ))}
+      <Link href="/tips#suggest" className={`${LINK} mt-4 text-sm underline underline-offset-4`}>Suggest a tip</Link>
     </>
   );
   return (

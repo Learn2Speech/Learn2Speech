@@ -1,6 +1,7 @@
 // /tips: the hub for the speaking tips, one card per subject. The pages themselves come from lib/tips/tips.ts.
 import type { Metadata } from "next";
 import Link from "next/link";
+import ContactForm from "@/components/contact/contact-form";
 import PageHeader from "@/components/page-header";
 import { TIP_GROUPS } from "@/components/nav-links";
 import { TIPS } from "@/lib/tips/tips";
@@ -36,6 +37,11 @@ export default function TipsPage() {
           </ul>
         </section>
       ))}
+      <section id="suggest" aria-labelledby="suggest-title" className="mt-12 max-w-3xl scroll-mt-24 rounded-[1.75rem] bg-accent p-6 sm:p-9">
+        <h2 id="suggest-title" className="text-2xl font-semibold">Suggest a tip</h2>
+        <p className="mt-2 mb-6 text-muted-foreground">Know something that works? Send it in. We read each one and may reword it, and we don&apos;t put your name on it.</p>
+        <ContactForm tip />
+      </section>
     </main>
   );
 }

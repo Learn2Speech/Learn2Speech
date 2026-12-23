@@ -27,7 +27,7 @@ const SECTIONS: Section[] = [
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
       "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
       "Practice settings saved with your account: your weekly practice goal on the History page, the personal goals you set on the Progress page (pace, filler words and long pauses), and, if you use it, the date you started your progress chart fresh. If you turn on practice reminders: the day you picked, your next speech date if you add one, your time zone (so emails arrive on the right day), when you turned them on, and when we last emailed you. Also that you've seen the welcome shown to new accounts. Deleting your account deletes them. Also your app settings, so they're the same next time you log in: light or dark mode, button sounds, the Space shortcut, whether to show the impromptu introduction, your impromptu speech length and thinking time, the live filler counter, and the two switches on the History page. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
-      "Feedback (only if you send it from the Contact page): what it's about, your message, and your account, so we can reply. Only our team can read it, and deleting your account deletes it.",
+      "Feedback (only if you send it from the Contact page, or suggest a tip on the Speaking tips page, which counts as a Contact message below): what it's about, your message, and your account, so we can reply. Only our team can read it, and deleting your account deletes it.",
       "Small browser settings: one login cookie and a few settings saved in your browser. They're listed under Cookies and browser storage below.",
     ],
   },
@@ -93,7 +93,7 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <ReadingPage title="Privacy Policy" updated="Last updated December 22, 2026" sections={SECTIONS}>
+    <ReadingPage title="Privacy Policy" updated="Last updated December 23, 2026" sections={SECTIONS}>
       Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
       {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
     </ReadingPage>

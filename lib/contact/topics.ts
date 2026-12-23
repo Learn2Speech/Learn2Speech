@@ -1,3 +1,5 @@
+import { TIP_PREFIX } from "@/lib/contact/quick-check";
+
 // Every topic a Contact message can be sorted into. reply: "auto" gets a fixed template
 // (replies.ts), sent by app/api/contact.
 // reply: "person" gets no automatic reply: it reaches the inbox as ACTION NEEDED.
@@ -39,6 +41,7 @@ const SENSITIVE = /\b(suicid\w*|self[- ]?harm\w*|kill (?:my|him|her|them)sel\w+|
 
 export function routeTopic(kind: string, message: string, picked: unknown): Topic {
   if (kind === "Sponsoring") return "sponsoring";
+  if (message.startsWith(TIP_PREFIX)) return "other"; // a person reads every tip: no canned reply
   const topic = isTopic(picked) ? picked : "other";
   return TOPICS[topic].reply === "auto" && SENSITIVE.test(message) ? "other" : topic;
 }
