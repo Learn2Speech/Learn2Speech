@@ -314,6 +314,7 @@ old look, so take the reasons from them, not the styling.
 - **2026-12-22: Settings follow the account.** Light or dark, sounds and the practice and History switches are saved with
   the account and come back at login; logging out goes to light mode. **Rule: a new switch people expect to be
   remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
+  `/settings` (account menu) lists them all, plus goals, reminders, password and logging out everywhere; add new ones there too.
 
 - **2026-12-22: Redesign: a conversation.** The old look felt generic. The type-specimen look (hairline rules,
   a giant word per page, small caps labels, 8px boxes, Archivo) made way for speech bubbles, the shape of the logo.

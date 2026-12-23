@@ -79,7 +79,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "How long we keep it, and deleting it",
-    body: "We keep your recordings and results until you delete them. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file (and any video from our earlier video test), transcript, measurements and feedback from our storage and database. To delete your whole account, choose Delete account in the account menu (the round button with your letter): this permanently removes your account, recordings and results. We keep only the times analyses ran, no longer linked to you, to limit costs. If the button doesn't work, email learn2speechteam@gmail.com from the address you signed up with.",
+    body: "We keep your recordings and results until you delete them. You can delete any recording yourself with the Delete recording button on its results page: this permanently removes the audio file (and any video from our earlier video test), transcript, measurements and feedback from our storage and database. To delete your whole account, choose Delete account in the account menu (the round button with your letter) or on the Settings page: this permanently removes your account, recordings and results. We keep only the times analyses ran, no longer linked to you, to limit costs. If the button doesn't work, email learn2speechteam@gmail.com from the address you signed up with.",
   },
   {
     heading: "Age",

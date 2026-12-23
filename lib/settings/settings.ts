@@ -8,7 +8,7 @@ import { isSpeechLength } from "@/lib/impromptu/topics";
 
 const onOff = (v: string) => v === "on" || v === "off";
 export const SETTINGS = {
-  theme: { key: "theme", valid: (v: string) => v === "light" || v === "dark" }, // the key next-themes uses
+  theme: { key: "theme", valid: (v: string) => v === "light" || v === "dark" || v === "system" }, // the key next-themes uses
   sound: { key: "l2s-sound", valid: onOff },
   space_shortcut: { key: "l2s-space-shortcut", valid: onOff },
   impromptu_intro: { key: "l2s-impromptu-intro", valid: (v: string) => v === "seen" },
