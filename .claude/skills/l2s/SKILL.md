@@ -306,6 +306,8 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-23: Home slogan.** "Build the confidence behind every great speech." plus one short line (product owner's pick). The
+  example beside it and the sections below say what the app does, so don't add that back under the slogan.
 - **2026-12-23: Calmer practice pages.** They felt cluttered. The side menu hides (its button stays; the choice follows the
   account) and no longer repeats the Help menu. Record, Impromptu and Upload lost their intro sentence, "Optional", the
   lines between settings and the second links; Impromptu's length and thinking time moved beside the clock, "New

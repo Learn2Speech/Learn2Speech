@@ -1,4 +1,4 @@
-// Top of the home page: what the app is for, in words, and beside it the same thing shown. You give a speech (the teal
+// Top of the home page: the slogan, and beside it what the app does, shown (the sections below explain it in words). You give a speech (the teal
 // bubble plays an example) and you get feedback (the pale bubble counts along and gives a tip).
 import Link from "next/link";
 import { Mic, Upload } from "lucide-react";
@@ -12,11 +12,10 @@ export default function Hero() {
     <section className="mx-auto grid w-full max-w-7xl gap-12 px-6 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
       <div>
         <h1 className="text-4xl leading-[1.05] font-bold text-balance sm:text-5xl">
-          <span className="block">Practice your speech.</span> <span className="block">Get feedback in seconds.</span>
+          Build the confidence behind every great speech.
         </h1>
         <p className="mt-6 max-w-[42ch] text-lg text-muted-foreground">
-          Learn2Speech is a public speaking coach in your browser. Record or upload a speech, and it counts your filler words and
-          long pauses, measures your pace, and tells you what to fix.
+          Practice on your own and see how you really sound.
         </p>
         {/* prefetch={false}: these pages need a login, see the note in components/site-nav.tsx */}
         <div className="mt-8 flex flex-wrap gap-3">
