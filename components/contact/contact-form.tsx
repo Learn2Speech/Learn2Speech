@@ -33,9 +33,15 @@ export default function ContactForm() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
   const thanksRef = useRef<HTMLDivElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const again = useRef(false); // "Send another" was pressed
 
   // the form (and the Send button that had focus) is gone: move keyboard focus to the thank-you
-  useEffect(() => { if (sent) thanksRef.current?.focus(); }, [sent]);
+  // and the other way: "Send another" removes itself, so focus the message box (not on first load)
+  useEffect(() => {
+    if (sent) thanksRef.current?.focus();
+    else if (again.current) messageRef.current?.focus();
+  }, [sent]);
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
@@ -83,7 +89,7 @@ export default function ContactForm() {
           <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-800 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">Thanks for the feedback!</p>
           <p className="mt-2 text-lg text-muted-foreground">It&apos;s been sent to our team. If it needs an answer, we&apos;ll reply to the email on your account.</p>
-          <Button onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>
+          <Button onClick={() => { again.current = true; setSent(false); }} className="mt-5 h-12 px-6 text-base">Send another</Button>
         </div>
       ) : (
         <form onSubmit={send} className="grid gap-6">
@@ -95,7 +101,7 @@ export default function ContactForm() {
 
           <div className="grid gap-2">
             <Label htmlFor="contact-message">Your message</Label>
-            <textarea id="contact-message" required rows={6} dir="auto" aria-describedby="contact-count" value={message}
+            <textarea id="contact-message" ref={messageRef} required rows={6} dir="auto" aria-describedby="contact-count" value={message}
               onChange={(e) => { setMessage(e.target.value); setError(""); }} placeholder={HINTS[kind]}
               className="w-full rounded-2xl border-2 border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
             <CharacterCount id="contact-count" length={message.trim().length} max={MAX_MESSAGE_LENGTH} />

@@ -105,8 +105,8 @@ export default function LiveDemo({ metrics, durationMs, words, tip }: Props) {
         <div className="bubble from-coach say mr-6 bg-accent p-5 sm:mr-12 sm:px-8 sm:py-6">
           <p className="mb-3 text-xl font-semibold">You get feedback</p>
           <dl className="grid grid-cols-3 gap-4">
-            {[["filler words", fillersSoFar], ["long pauses", pausesSoFar], ["words a minute", metrics.wordsPerMinute]].map(([label, value]) => (
-              <div key={label} className="flex flex-col-reverse justify-end">
+            {[["filler words", fillersSoFar], [pausesSoFar === 1 ? "long pause" : "long pauses", pausesSoFar], ["words a minute", metrics.wordsPerMinute]].map(([label, value], i) => (
+              <div key={i} className="flex flex-col-reverse justify-end">
                 <dt className="mt-1 text-sm leading-tight text-muted-foreground">{label}</dt>
                 <dd className="text-4xl leading-none font-bold text-(--brand) tabular-nums sm:text-[2.75rem]">{value}</dd>
               </div>
