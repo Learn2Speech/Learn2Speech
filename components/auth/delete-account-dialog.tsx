@@ -2,6 +2,7 @@
 // The "Delete account" popup, opened from the account menu. Typing the word guards against a stray click,
 // since nothing can be brought back (app/api/account/route.ts).
 import {useState} from "react";
+import {OFFLINE} from "@/lib/form-checks";
 import {createClient} from "@/lib/supabase";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -28,7 +29,7 @@ export default function DeleteAccountDialog({open, onClose}: {open: boolean; onC
         setDeleting(true);
         setErrorMessage("");
         try {
-            const response = await fetch("/api/account", {method: "DELETE"});
+            const response = await fetch("/api/account", {method: "DELETE"}).catch(() => { throw new Error(OFFLINE); });
             if (!response.ok) throw new Error((await response.json()).error);
         } catch (err) {
             setErrorMessage(err instanceof Error && err.message ? err.message : "Couldn't delete your account. Please try again.");

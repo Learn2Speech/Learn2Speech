@@ -9,6 +9,7 @@ import SocialButtons from "@/components/auth/social-buttons";
 import PasswordInput from "@/components/auth/password-input";
 import {Label} from "@/components/ui/label";
 import VerifyCodeForm from "@/components/auth/verify-code-form";
+import {BLANK_PASSWORD} from "@/lib/form-checks";
 import {isOldEnough} from "@/lib/age-check";
 
 // Options for the birth month / year dropdowns. Years go back 100 years from now.
@@ -41,6 +42,10 @@ export default function SignUpPage() {
         setErrorMessage("")
         if (password !== confirmPassword) {
             setErrorMessage("The two passwords don't match.")
+            return;
+        }
+        if (!password.trim()) {
+            setErrorMessage(BLANK_PASSWORD)
             return;
         }
         // Age check (Claude wrote this part at Rian's request): Learn2Speech is 13+ only (COPPA)

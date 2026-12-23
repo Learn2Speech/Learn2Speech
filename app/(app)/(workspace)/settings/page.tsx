@@ -45,7 +45,7 @@ async function SettingsContent() {
           <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user.email ?? null} />
         </div>
       </Section>
-      <Section id="account" title="Account"><AccountSettings email={user.email ?? ""} hasPassword={hasPassword} /></Section>
+      <Section id="account" title="Account"><AccountSettings email={user.email ?? ""} hasPassword={hasPassword} provider={user.app_metadata?.provider === "apple" ? "Apple" : "Google"} /></Section>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client"
 import {useState, useEffect} from "react";
 import {createClient} from "@/lib/supabase";
-import {useRouter} from "next/navigation";
 import Link from "next/link";
 import type {User} from "@supabase/supabase-js";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
@@ -9,6 +8,8 @@ import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import {Accessibility, LogOut, MessageCircle, Settings, Trash2, TrendingUp} from "lucide-react";
+import {leaveNow} from "@/components/leave-page";
+import {authErrorText} from "@/lib/form-checks";
 import {finishSaving} from "@/components/settings/use-setting";
 import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 export default function AuthButton() {
@@ -16,7 +17,6 @@ export default function AuthButton() {
     const [loading, setLoading]=useState(true);
     const [errorMessage, setErrorMessage]=useState("");
     const supabase = createClient();
-    const router = useRouter();
     const [showConfirm, setShowConfirm] = useState(false);
     const [showDelete, setShowDelete] = useState(false);
     useEffect(() => {
@@ -31,13 +31,9 @@ export default function AuthButton() {
         await finishSaving() // a setting changed a moment ago still reaches the account
         const {error} = await supabase.auth.signOut()
         if (error) {
-            setErrorMessage(error.message)
+            setErrorMessage(authErrorText(error))
         } else {
-            setUser(null);
-            router.push("/")
-            // refresh() throws away pages Next.js pre-loaded before the login state changed; without it,
-            // clicking Upload or History can replay an old "go to login" answer until the page is refreshed
-            router.refresh()
+            leaveNow("/") // full reload, so the next person on this computer can't go back to an unsent recording
         }
     }
 

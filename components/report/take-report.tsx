@@ -1,6 +1,7 @@
 // One take's printable report (app/(app)/history/[id]/report): date, length, the three numbers with what they're
 // judged against, personal goals, which filler words, the timeline, the coach's summary, strengths and things to
 // work on, and (unless unticked) the transcript on its own page. Display only; the page loads the data.
+import LocalDate from "@/components/local-date";
 import ReportFrame from "@/components/report/report-frame";
 import PrintTimeline from "@/components/report/print-timeline";
 import type { Recording } from "@/lib/recording-types";
@@ -55,7 +56,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
         <p className="text-sm font-medium text-muted-foreground">Speaking practice report · Learn2Speech</p>
         <h1 className="mt-1 text-3xl leading-tight font-semibold wrap-break-word">{recording.original_name}</h1>
         <p className="mt-1 text-muted-foreground">
-          {new Date(recording.created_at).toLocaleDateString(undefined, { dateStyle: "long" })} · {clock(durationMs)} long · {kind}
+          <LocalDate iso={recording.created_at} dateStyle="long" /> · {clock(durationMs)} long · {kind}
         </p>
         {topic && <p className="mt-2"><span className="text-muted-foreground">Topic: </span>{topic}</p>}
       </header>

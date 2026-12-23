@@ -1,5 +1,6 @@
 // /history/<id>: the full results for one recording (opened by clicking a row on /history).
 // [id] in the folder name means "any value here"; Next.js passes it to us as params.id.
+import LocalDate from "@/components/local-date";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -49,9 +50,9 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   const renderHeader = (extra?: React.ReactNode) => (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 space-y-1">
-        <h1 className="text-3xl leading-[1.05] font-semibold wrap-break-word sm:text-4xl">{recording.original_name}</h1>
+        <h1 dir="auto" className="text-left text-3xl leading-[1.05] font-semibold wrap-break-word sm:text-4xl">{recording.original_name}</h1>
         <p className="text-muted-foreground">
-          {new Date(recording.created_at).toLocaleDateString(undefined, { dateStyle: "long" })}
+          <LocalDate iso={recording.created_at} dateStyle="long" />
           {recording.duration_ms !== null && ` · ${Math.round(recording.duration_ms / 1000)} seconds`}
           {impromptu && ` · Impromptu, ${formatClock(impromptu.targetSeconds)} target`}
         </p>

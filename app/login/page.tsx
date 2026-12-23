@@ -1,6 +1,7 @@
  "use client";
 import {useState, Suspense} from "react";
 import LoginNotice from "@/components/auth/login-notice";
+import {authErrorText} from "@/lib/form-checks";
 import {PAGE_NAMES} from "@/lib/page-names";
 import {createClient} from "@/lib/supabase";
 import {useRouter} from "next/navigation";
@@ -38,7 +39,7 @@ export default function LoginPage() {
             setNeedsCode(email);
         } else if (error) {
             setLoading(false);
-            setErrorMessage(error.message);
+            setErrorMessage(authErrorText(error));
         } else {
             setLoading(false);
             // back to the page that sent them here (only pages we know, so ?from= can't point anywhere else)

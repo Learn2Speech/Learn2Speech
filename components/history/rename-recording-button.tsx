@@ -54,7 +54,7 @@ export default function RenameRecordingButton({ id, name, compact }: { id: strin
             </DialogHeader>
             <div className="grid gap-2">
               <Label htmlFor={`rename-${id}`}>Name</Label>
-              <Input id={`rename-${id}`} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={MAX_NAME}
+              <Input id={`rename-${id}`} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={MAX_NAME} dir="auto"
                 autoComplete="off" className="h-12 px-3 text-base md:text-base" />
             </div>
             {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
