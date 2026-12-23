@@ -52,7 +52,7 @@ const SECTIONS = [
 
 export default function StopSayingUmPage() {
   return (
-    <ReadingPage title="How to stop saying um" updated="Pause silently instead, and practice the places where ums slip in." sections={SECTIONS}>
+    <ReadingPage title="How to stop saying um" updated="Pause silently instead, and practice the places where ums slip in." sections={SECTIONS} tipPage="/how-to-stop-saying-um">
       <Link href="/record" prefetch={false} className={buttonVariants({ size: "lg", className: "h-12 px-6 text-base" })}>Record a speech</Link>
       <span className="mt-4 block">
         Recording needs a free account. Without one, you can{" "}
