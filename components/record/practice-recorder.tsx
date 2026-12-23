@@ -341,7 +341,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                 <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
                 // the stage in the middle (topic, clock, one button), and the settings in a column beside it
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
+                <div className="grid gap-6 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
                     <div className="flex min-w-0 flex-col items-center justify-center gap-5 text-center sm:gap-6">
                         {usage?.blocked && !active && <LimitReached usage={usage} />}
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
@@ -351,16 +351,17 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         {(!impromptuMode || topic) && (
                             <>
                                 {/* the clock is a round teal dial: the ring fills as the time runs (orange near the end, red past it)
-                                    and your voice moves the bars inside. It shrinks once there's a take, so the next step fits. */}
+                                    and your voice moves the bars inside. It shrinks once there's a take, so the next step fits,
+                                    and waits smaller on Impromptu, where the topic needs the room. */}
                                 <div className="flex flex-col items-center">
                                     <Dial rays={rays} small={!!file && !active} tone={clockTone}
-                                        idle={!active && !file} progress={thinking ? elapsed / THINK_SECONDS : recording && take ? elapsed / take.targetSeconds : 0}>
+                                        idle={impromptuMode && !active && !file} progress={thinking ? elapsed / THINK_SECONDS : recording && take ? elapsed / take.targetSeconds : 0}>
                                         {impromptuMode && (thinking || recording || file) && (
                                             <p className="text-sm font-medium">
                                                 {thinking ? "Think" : recording ? "Time left" : "Your time"}
                                             </p>
                                         )}
-                                        <p className={cn("leading-none font-bold tracking-[-0.04em] tabular-nums", file && !active ? "text-4xl" : active ? "text-5xl sm:text-7xl" : "text-4xl sm:text-5xl")} aria-hidden={impromptuMode}>
+                                        <p className={cn("leading-none font-bold tracking-[-0.04em] tabular-nums", file && !active ? "text-4xl" : active || !impromptuMode ? "text-5xl sm:text-7xl" : "text-4xl sm:text-5xl")} aria-hidden={impromptuMode}>
                                             {/* key: restarts the beat on each of the last three seconds */}
                                             <span key={countdown <= 3 ? countdown : "clock"} className={cn("inline-block", countdown >= 1 && countdown <= 3 && "beat")}>
                                                 {impromptuMode && phase === "idle" && !file ? formatClock(length) : clock}
