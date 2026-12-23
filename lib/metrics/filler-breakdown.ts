@@ -99,3 +99,27 @@ function headline(rows: FillerRow[], total: number, totalBefore: number | null, 
   const second = diff === 0 ? "The same number as your last take." : diff < 0 ? `${-diff} fewer than your last take.` : `${diff} more than your last take.`;
   return `${first} ${second}`;
 }
+
+// M4, most-used filler: the one-line summary the breakdown above expands ("“Um” made up 70% of your filler
+// words."), shown under the Filler words dial and in the report. Same grouping, the top row.
+// Only said when it's clearly true:
+// - at least PERCENT_MIN fillers (the breakdown shows no percentages below that either, so the two agree);
+// - the top word is at least half of them AND at least twice the next word, so 3 "um" + 2 "uh" says nothing.
+export const DOMINANT_SHARE = 0.5;
+export const DOMINANT_LEAD = 2;
+
+export type TopFiller = { word: string; count: number; total: number; percent: number; all: boolean; sentence: string };
+
+export function topFiller(fillers: FillerHit[]): TopFiller | null {
+  const ranked = [...counts(fillers).entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const total = ranked.reduce((a, [, n]) => a + n, 0);
+  if (total < PERCENT_MIN) return null;
+  const [word, count] = ranked[0];
+  const next = ranked[1]?.[1] ?? 0;
+  if (count / total < DOMINANT_SHARE || count < DOMINANT_LEAD * next) return null;
+  const percent = Math.round((count / total) * 100); // the same rounding as the breakdown's rows
+  const all = count === total;
+  const Word = `\u201c${word.charAt(0).toUpperCase()}${word.slice(1)}\u201d`;
+  const sentence = all ? `Every filler word was ${quote(word)}.` : `${Word} made up ${percent}% of your filler words.`;
+  return { word, count, total, percent, all, sentence };
+}

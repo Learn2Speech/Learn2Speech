@@ -116,7 +116,7 @@ export default function SiteNav() {
           </Suspense>
           <SoundToggle />
           {/* the smallest phones have no room for it; the site follows the phone's own light or dark setting there */}
-          <span className="contents max-[359px]:hidden [&>button]:max-sm:w-8"><ThemeToggle /></span>
+          <span className="contents max-[360px]:hidden [&>button]:max-sm:w-8"><ThemeToggle /></span>
           <AuthButton />
         </div>
       </div>

@@ -13,6 +13,7 @@ import { checkGoals, hasGoals, type GoalCheck, type Goals } from "@/lib/goals/go
 import { cn } from "@/lib/utils";
 import { pauseQuality } from "@/lib/metrics/pause-quality";
 import type { TranscriptWord } from "@/lib/transcription/types";
+import { topFiller } from "@/lib/metrics/filler-breakdown";
 import { FILLERS_GOOD, FILLERS_HIGH, fillerScore, fillersPerMinute, formatRate, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
 type Band = { to: number; tone: Rating["tone"] };
@@ -152,6 +153,8 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         // the dial shows what the rating was judged on: a take under 30 seconds counts as 30 (lib/metrics/filler-rate.ts)
         gauge={fillerMs > 0 ? { value: fillerScore(metrics.fillerCount, fillerMs) ?? 0, min: 0, max: 12, bands: FILLER_BANDS } : undefined}
         goal={checks?.fillers}
+        // the most-used word, only when it clearly leads; the breakdown further down has every word
+        note={topFiller(metrics.fillers)?.sentence}
       />
       <Readout
         help="pauses"
