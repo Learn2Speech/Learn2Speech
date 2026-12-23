@@ -9,7 +9,7 @@ const USES = ["Class presentations", "Debate and speech competitions", "Job and 
 
 const STEPS = [
   { title: "Record a run-through", text: "Use your phone or laptop's voice recorder. Even 30 seconds is enough to see your habits." },
-  { title: "Upload the file", text: "mp3, wav or m4a. It's stored privately in your account; nobody else can open it." },
+  { title: "Upload the file", text: "mp3, wav or m4a. In this demo it stays on your device." },
   { title: "Fix the top three things", text: "Read your numbers, see where fillers and pauses landed on the timeline, and work through the coach's three suggestions." },
 ];
 
@@ -46,15 +46,12 @@ export default function Home() {
 
       <section className="mx-auto mt-16 flex max-w-5xl flex-col gap-6 px-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
-          <h2 className="text-2xl font-bold sm:text-3xl">Your recordings stay yours.</h2>
-          <p className="mt-2 text-muted-foreground">
-            Every recording, transcript and piece of feedback is locked to your account at the database level,
-            so not even someone who guesses a link can see it.
-          </p>
+          <h2 className="text-2xl font-bold sm:text-3xl">Want real coaching?</h2>
+          <p className="mt-2 text-muted-foreground">This first version is now a memorial. Learn2Speech lives on at its new address.</p>
         </div>
-        <Link href="/signup" className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}>
-          Create a free account
-        </Link>
+        <a href="https://www.learn2speech.com" className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}>
+          Go to the new site
+        </a>
       </section>
     </main>
   );

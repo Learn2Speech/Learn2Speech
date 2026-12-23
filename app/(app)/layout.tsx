@@ -23,6 +23,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Logo className="text-lg" />
             </Link>
           </header>
+          <p className="border-b bg-accent px-4 py-2 text-center text-sm text-accent-foreground">
+            This is a memorial copy of our first version. Results are samples and nothing is uploaded.{" "}
+            <a href="https://www.learn2speech.com" className="font-medium underline underline-offset-4">Use the real Learn2Speech</a>
+          </p>
           <div className="flex flex-1 flex-col">{children}</div>
           {/* Terms and Privacy Policy live here instead of in the sidebar */}
           <SiteFooter className="border-t" />

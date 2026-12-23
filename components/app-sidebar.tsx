@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { History, House, Upload } from "lucide-react";
-import AuthButton from "@/app/auth-button";
 import Logo, { LogoMark } from "@/components/brand/logo";
 import ThemeToggle from "@/components/theme-toggle";
 import {
@@ -81,7 +80,9 @@ export default function AppSidebar() {
 
       <SidebarFooter className="border-t border-sidebar-border pt-3">
         <ThemeToggle />
-        <AuthButton />
+        <a href="https://www.learn2speech.com" className="px-2 py-1 text-sm text-sidebar-foreground underline underline-offset-4 group-data-[collapsible=icon]:hidden">
+          Go to the new site
+        </a>
       </SidebarFooter>
       {/* thin strip on the edge you can click to open/close the panel */}
       <SidebarRail />

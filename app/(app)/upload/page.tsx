@@ -1,18 +1,13 @@
 "use client";
 import {useState} from "react";
-import {createClient} from "@/lib/supabase";
 import validateAudio from "@/lib/validate-audio";
-import buildAudioPath from "@/lib/build-audio-path";
 import formatSize from "@/lib/format-size";
-import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {FileAudio, Loader2, LockKeyhole, Upload as UploadIcon} from "lucide-react";
-import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
 import {Button} from "@/components/ui/button";
 import {Card, CardContent} from "@/components/ui/card";
 export default function UploadPage() {
-    const supabase = createClient();
     const router = useRouter();
     const [file, setFile] = useState<File | null>(null);
     const [message, setMessage] = useState("");
@@ -26,61 +21,15 @@ export default function UploadPage() {
             setMessage(problem)
             return;
         }
-        const {data} = await supabase.auth.getUser()
-        if (!data.user) {
-            setMessage("Please log in before attempting an upload!")
-            return;
-        }
-        const address = buildAudioPath(data.user.id, file.name)
-
+        // Memorial demo: the file never leaves the browser. We only pretend to analyze it,
+        // then show the sample result.
         setBusy(true)
-        
-        const {error: uploadError} = await supabase.storage.from("recordings").upload(address, file)
-        if (uploadError) {
-            {setMessage(uploadError.message); setBusy(false); return; }
-        } 
-
-        // .select("id").single() asks Supabase to send back the row we just made,
-        // because the analyze route's address needs the new recording's id
-        const {data: newRecording, error: insertError} = await supabase.from("recordings").insert({
-            user_id: data.user.id,
-            file_path: address,
-            original_name: file.name,
-            size_bytes: file.size
-
-        }).select("id").single()
-        if (insertError) {
-            await supabase.storage.from("recordings").remove([address]);
-            setMessage(insertError.message)
-            setBusy(false)
-            return;
-        }
-        
         setMessage("Analyzing...this can take a few minutes.")
-
-        try {
-            // Knocks on the analyze route and waits (up to a few minutes) for its answer
-            const response = await fetch(`/api/recordings/${newRecording.id}/analyze`, {method: "POST"})
-            const result = await response.json()
-            if (!response.ok) {
-                // The route reached us but said no; it sends {error: "..."}
-                setMessage(result.error)
-            } else {
-                setMessage("Analysis complete!")
-                // open the results right away; the results page lives at a real address, so it survives a refresh
-                router.push(`/history/${newRecording.id}`)
-            }
-        } catch {
-            // The request never got an answer (no wifi, server down)
-            setMessage("Could not reach the server. Please try again.")
-        }
-
-        // Every way out of the function has to switch busy off, or the button stays locked
-        setBusy(false)
+        await new Promise((done) => setTimeout(done, 4000))
+        router.push("/history/demo")
     }
 
     // Akshith's messages decide which box to show: done (green), still working (teal, spinning), or an error (red).
-    const done = message === "Analysis complete!";
     const working = message.startsWith("Analyzing");
 
     return (
@@ -122,10 +71,7 @@ export default function UploadPage() {
                             </p>
                         )}
                         {message && !working && (
-                            <AuthMessage kind={done ? "success" : "error"}>
-                                {message}
-                                {done && <> <Link href="/history" className="font-medium underline underline-offset-4">See it in your history</Link></>}
-                            </AuthMessage>
+                            <p role="alert" className="text-sm text-destructive">{message}</p>
                         )}
                         <Button type="submit" disabled={!file || busy} className="h-11 w-full text-base">
                             {busy ? (working ? "Analyzing..." : "Uploading...") : "Upload"}
@@ -136,7 +82,7 @@ export default function UploadPage() {
             {/* what happens after you press Upload, so the wait doesn't feel like a mystery */}
             <ol className="mt-6 grid gap-3 sm:grid-cols-3">
                 {[
-                    ["1", "Upload", "Your recording is saved privately to your account."],
+                    ["1", "Upload", "This demo keeps your file on your device."],
                     ["2", "Transcribe", "Every word is timed so we can measure pace and pauses."],
                     ["3", "Coaching", "You get specific feedback on what to fix next."],
                 ].map(([num, title, text]) => (
@@ -148,7 +94,7 @@ export default function UploadPage() {
                 ))}
             </ol>
             <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <LockKeyhole className="size-4" /> Only you can see your recordings.
+                <LockKeyhole className="size-4" /> Nothing is uploaded or saved.
             </p>
         </main>
     );

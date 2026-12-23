@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
   // - not guess file types (stops a file being run as something it isn't),
   // - send only our domain, not full page addresses, when users follow links to other sites,
   // - block the camera, microphone and location, which the app never uses.
+  // The demo has no accounts, so old account and legal links go somewhere useful
+  async redirects() {
+    return [
+      { source: "/login", destination: "/", permanent: false },
+      { source: "/signup", destination: "/", permanent: false },
+      { source: "/privacy", destination: "https://www.learn2speech.com/privacy", permanent: false },
+      { source: "/terms", destination: "https://www.learn2speech.com/terms", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
