@@ -28,13 +28,19 @@ export const HELP: NavItem[] = [
 
 // each tips page, listed under "Speaking tips" in the Help menu. Written out here so the top bar doesn't ship the
 // whole text of lib/tips/tips.ts to the browser; tests/tips.test.ts fails if the two drift apart.
-export const TIP_PAGES = [
-  { title: "Class talks", href: "/tips/class-presentation" },
-  { title: "Debate", href: "/tips/debate" },
-  { title: "Model UN", href: "/tips/model-un" },
-  { title: "Interviews", href: "/tips/job-interview" },
-  { title: "Impromptu", href: "/tips/impromptu" },
-  { title: "Pace", href: "/tips/speaking-pace" },
-  { title: "Pauses", href: "/tips/pauses" },
-  { title: "Filler words", href: "/how-to-stop-saying-um" },
+export const TIP_GROUPS = [
+  { name: "For any speech", pages: [
+    { title: "Filler words", href: "/how-to-stop-saying-um" },
+    { title: "Pauses", href: "/tips/pauses" },
+    { title: "Pace", href: "/tips/speaking-pace" },
+    { title: "Impromptu", href: "/tips/impromptu" },
+  ] },
+  // the more specific ones go last
+  { name: "For a certain occasion", pages: [
+    { title: "Class talks", href: "/tips/class-presentation" },
+    { title: "Interviews", href: "/tips/job-interview" },
+    { title: "Debate", href: "/tips/debate" },
+    { title: "Model UN", href: "/tips/model-un" },
+  ] },
 ];
+export const TIP_PAGES = TIP_GROUPS.flatMap((group) => group.pages);

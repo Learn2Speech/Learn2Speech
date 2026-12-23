@@ -2,9 +2,9 @@
 // beside the text on wide screens, and one comfortable column to read. A tips page lists all the tips pages there,
 // with the contents under the one you're on.
 import Link from "next/link";
-import { TIP_PAGES } from "@/components/nav-links";
+import { TIP_GROUPS } from "@/components/nav-links";
 
-const LINK = "block rounded-full px-4 py-2 leading-snug text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
+const LINK = "block rounded-full px-4 py-1.5 leading-snug text-muted-foreground transition-colors outline-none hover:bg-foreground/7 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
 
 type Section = { heading: string; body?: string; points?: string[]; id?: string };
 
@@ -18,28 +18,35 @@ export default function ReadingPage({ title, updated, sections, tipPage, childre
   children?: React.ReactNode; // the line of links at the end
 }) {
   const contents = (
-    <ul className="mt-2 -ml-4 text-sm">
+    <ul className="text-sm">
       {sections.map((s) => (
         <li key={s.heading}><a href={`#${s.id ?? slug(s.heading)}`} className={LINK}>{s.heading}</a></li>
       ))}
     </ul>
   );
   const tips = tipPage && (
-    <ul className="mt-2 -ml-4 text-sm">
-      {TIP_PAGES.map((page) => (
-        <li key={page.href}>
-          <Link href={page.href} aria-current={page.href === tipPage ? "page" : undefined}
-            className={`${LINK} font-semibold aria-[current=page]:bg-teal aria-[current=page]:text-teal-foreground`}>{page.title}</Link>
-          {/* the index of the open page, indented under its name */}
-          {page.href === tipPage && <div className="mb-2 ml-8">{contents}</div>}
-        </li>
+    <>
+      {TIP_GROUPS.map((group) => (
+        <div key={group.name}>
+          <p className="px-4 pt-4 pb-1 text-xs font-medium text-muted-foreground">{group.name}</p>
+          <ul className="text-sm">
+            {group.pages.map((page) => (
+              <li key={page.href}>
+                <Link href={page.href} aria-current={page.href === tipPage ? "page" : undefined}
+                  className={`${LINK} font-medium text-foreground aria-[current=page]:bg-teal aria-[current=page]:text-teal-foreground`}>{page.title}</Link>
+                {/* the index of the open page, indented under its name */}
+                {page.href === tipPage && <div className="my-1 ml-4">{contents}</div>}
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </>
   );
   return (
     <main className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 lg:grid-cols-[16rem_minmax(0,68ch)] lg:gap-20">
-      <nav aria-label={tips ? "Speaking tips" : "On this page"} className="max-lg:hidden lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto print:hidden">
-        <p className="text-sm font-semibold">{tips ? <Link href="/tips" className="underline-offset-4 hover:underline">Speaking tips</Link> : "On this page"}</p>
+      <nav aria-label={tips ? "Speaking tips" : "On this page"} className="max-lg:hidden lg:sticky lg:top-24 lg:-ml-5 lg:p-1 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto print:hidden">
+        <p className="px-4 text-sm font-semibold">{tips ? <Link href="/tips" className="underline-offset-4 hover:underline">Speaking tips</Link> : "On this page"}</p>
         {tips || contents}
       </nav>
       {/* phones have no room for a side column: the same list, folded away above the page */}
