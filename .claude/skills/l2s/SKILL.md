@@ -307,11 +307,20 @@ old look, so take the reasons from them, not the styling.
   feedback", with a tip. "How it works" moved up, right under it. **Rule: the first screen says what the app does in
   plain words; the clever example comes second.** `components/home/hero.tsx`, `components/home/live-demo.tsx`.
 
+- **2026-12-22: Longest clean stretch.** The best moment, said first: one sentence opens the "Where it happened" bubble
+  and the stretch is a lighter band (`bg-muted`, which `.on-teal` turns into a pale wash) behind the timeline bars,
+  with a legend entry. The printed report gets a pale band in its SVG. `lib/metrics/clean-stretch.ts`,
+  `components/results/speech-timeline.tsx`.
 - **2026-12-22: Warm up first, and fuller pages.** Warm up moved above Record and Upload in every menu, because it's what
   you do first. Its circle fills the right half of the panel and stays on every step, growing with each tick. Home: one
   question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps
   line up. About: "How it works" is four pictures of one example, and the section labels are plain headings. Support: tinted
   boxes. The footer got a sound wave. `components/warm-up/*`, `app/(app)/page.tsx`, `app/(app)/about/page.tsx`.
+- **2026-12-22: Settings follow the account.** Light or dark, sounds and the practice and History switches are saved with
+  the account and come back at login; logging out goes to light mode. **Rule: a new switch people expect to be
+  remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
+  `/settings` (account menu) lists them all, plus goals, reminders, password and logging out everywhere; add new ones there too.
+
 - **2026-12-22: Redesign: a conversation.** The old look felt generic. The type-specimen look (hairline rules,
   a giant word per page, small caps labels, 8px boxes, Archivo) made way for speech bubbles, the shape of the logo.
   Same colours, by the product owner's choice. Lexend for everything; gauges instead of big numbers on results; a side menu on

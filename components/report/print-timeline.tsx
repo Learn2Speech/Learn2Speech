@@ -9,7 +9,10 @@ import { clock } from "@/lib/report/report";
 
 const W = 720, H = 110, BASE = 70, BAR_MAX = 58;
 
-export default function PrintTimeline({ metrics, durationMs, words }: { metrics: SpeechMetrics; durationMs: number; words: TranscriptWord[] }) {
+// clean: the longest stretch with no filler or long pause (lib/metrics/clean-stretch.ts), a pale band behind the bars
+export default function PrintTimeline({ metrics, durationMs, words, clean = null }: {
+  metrics: SpeechMetrics; durationMs: number; words: TranscriptWord[]; clean?: { startMs: number; endMs: number } | null;
+}) {
   if (!durationMs) return null;
   const voiced = voicedBins(words, durationMs);
   const binW = W / BINS;
@@ -23,6 +26,7 @@ export default function PrintTimeline({ metrics, durationMs, words }: { metrics:
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMid meet" className="h-auto w-full" role="img"
         aria-label={`Timeline of the ${clock(durationMs)} recording: ${metrics.fillerCount} filler words and ${metrics.pauses.length} long pauses marked.`}>
+        {clean && <rect x={x(clean.startMs)} y={2} width={Math.max(2, x(clean.endMs) - x(clean.startMs))} height={BASE + 2} rx={6} fill="#DCEBEA" />}
         {voiced.map((level, i) => {
           const filler = fillerBins.has(i);
           const h = filler ? BAR_MAX : level > 0 ? 8 + level * (BAR_MAX - 14) : 2;
@@ -48,6 +52,7 @@ export default function PrintTimeline({ metrics, durationMs, words }: { metrics:
         <span className="inline-flex items-center gap-1.5"><svg width="6" height="12" aria-hidden="true"><rect width="6" height="12" fill="#1B8591" /></svg> speaking</span>
         <span className="inline-flex items-center gap-1.5"><svg width="10" height="14" aria-hidden="true"><circle cx="5" cy="2.5" r="2.5" fill="#C4521C" /><rect x="2" y="6" width="6" height="8" fill="#C4521C" /></svg> filler word</span>
         <span className="inline-flex items-center gap-1.5"><svg width="16" height="8" aria-hidden="true"><path d="M1 1 v6 H15 v-6" fill="none" className="stroke-foreground" strokeWidth="1.2" /></svg> long pause</span>
+        {clean && <span className="inline-flex items-center gap-1.5"><svg width="16" height="10" aria-hidden="true"><rect width="16" height="10" rx="3" fill="#DCEBEA" /></svg> longest clean stretch</span>}
       </figcaption>
     </figure>
   );

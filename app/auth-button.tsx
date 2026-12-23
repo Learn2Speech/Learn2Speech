@@ -8,7 +8,8 @@ import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} fro
 import {DIALOG_CLASS} from "@/components/topic/topic-dialog";
 import {Button, buttonVariants} from "@/components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
-import {Accessibility, LogOut, MessageCircle, Trash2, TrendingUp} from "lucide-react";
+import {Accessibility, LogOut, MessageCircle, Settings, Trash2, TrendingUp} from "lucide-react";
+import {finishSaving} from "@/components/settings/use-setting";
 import DeleteAccountDialog from "@/components/auth/delete-account-dialog";
 export default function AuthButton() {
     const [user, setUser]=useState<User | null>(null);
@@ -27,6 +28,7 @@ export default function AuthButton() {
         check();
     }, [supabase]);
     async function Logout() {
+        await finishSaving() // a setting changed a moment ago still reaches the account
         const {error} = await supabase.auth.signOut()
         if (error) {
             setErrorMessage(error.message)
@@ -59,6 +61,7 @@ export default function AuthButton() {
                         {/* render as a real link, so it works like any other link (new tab, right-click) */}
                         {/* the top bar hides Progress on phones, so it's here for everyone */}
                         <DropdownMenuItem render={<Link href="/progress" prefetch={false} />}><TrendingUp /> Your progress</DropdownMenuItem>
+                        <DropdownMenuItem render={<Link href="/settings" prefetch={false} />}><Settings /> Settings</DropdownMenuItem>
                         <DropdownMenuItem render={<Link href="/accessibility" />}><Accessibility /> Accessibility</DropdownMenuItem>
                         <DropdownMenuItem render={<Link href="/contact" />}><MessageCircle /> Contact us</DropdownMenuItem>
                         <DropdownMenuSeparator />
@@ -87,5 +90,12 @@ export default function AuthButton() {
             </>
         );
     }
-    return <Link href="/login" className={buttonVariants({className: "max-sm:h-11"})}>Log in</Link>;
+    return (
+        <>
+            <Link href="/login" className={buttonVariants({className: "max-sm:h-11"})}>Log in</Link>
+            {/* Teal, so it can't be mistaken for Log in. On narrow screens it takes History's place (components/site-nav.tsx);
+                the smallest have no room for it, and the login page links to it. */}
+            <Link href="/signup" data-sign-up className={buttonVariants({className: "max-sm:ml-0.5 max-[359px]:hidden bg-teal text-teal-foreground hover:bg-teal/85 max-sm:h-11 dark:bg-teal-mark dark:text-background dark:hover:bg-teal-mark/85"})}>Sign up</Link>
+        </>
+    );
 }
