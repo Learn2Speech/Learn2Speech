@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { AuthMessage } from "@/components/auth/auth-card";
+import { useLeaveWarning } from "@/components/leave-page";
 import { BOX, ROW } from "@/components/settings/preferences";
 import { playSound } from "@/components/ui-sounds";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ import { createClient } from "@/lib/supabase";
 export default function DownloadData() {
   const [progress, setProgress] = useState<string | null>(null); // null when nothing is running
   const [result, setResult] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+
+  useLeaveWarning(progress !== null);
 
   async function download() {
     setProgress("Getting your recordings...");

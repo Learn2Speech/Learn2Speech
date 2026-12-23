@@ -70,7 +70,7 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
     : `${goal - thisWeek} more to reach your goal.`;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="on-teal rounded-[1.75rem] bg-teal p-6 sm:p-8">
         <div className="flex items-center gap-1"><p className="font-medium">Streak</p><HelpTip topic="streak" /></div>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
@@ -83,9 +83,9 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
 
       <div className="rounded-[1.75rem] bg-accent p-6 sm:p-8">
         <p className="font-medium">This week</p>
-        <div className="mt-2 flex items-center gap-5">
+        <div className="mt-2 flex flex-wrap items-center gap-5">
           <GoalRing done={thisWeek} goal={goal} />
-          <div>
+          <div className="min-w-0 flex-1 basis-40">
             <p className="text-xl font-semibold tabular-nums">{thisWeek > goal ? `${practices(thisWeek)} this week` : `${thisWeek} of ${practices(goal)}`}</p>
             <p className="mt-1 flex items-center gap-1.5 text-lg">
               {reached && <Check className="size-5 shrink-0 text-(--brand)" aria-hidden="true" />}
@@ -96,7 +96,7 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <span id="goal-label" className="text-sm font-medium text-muted-foreground">Weekly goal</span>
-          <div role="group" aria-labelledby="goal-label" className="inline-flex items-center rounded-full bg-background p-1">
+          <div role="group" aria-labelledby="goal-label" className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-background p-1">
             <button type="button" onClick={() => onGoal(goal - 1)} disabled={goal <= MIN_WEEKLY_GOAL}
               data-sound="tick" aria-label="Lower weekly goal" className={STEP_CLASS}><Minus className="size-4" /></button>
             <span className="min-w-20 text-center text-sm font-medium tabular-nums" aria-live="polite">{goal} a week</span>

@@ -2,6 +2,7 @@ import type {SupabaseClient} from "@supabase/supabase-js";
 import validateAudio from "@/lib/validate-audio";
 import buildAudioPath from "@/lib/build-audio-path";
 import {uploadResumable} from "@/lib/resumable-upload";
+import {OFFLINE} from "@/lib/form-checks";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
 
 // Thrown when the server can't evaluate the typed topic (keysmash, gibberish...). The recording is already
@@ -42,7 +43,7 @@ export async function analyzeRecording(id: string, extras: AnalyzeExtras = {}): 
         });
     } catch {
         // The request never got an answer (no wifi, server down)
-        throw new Error("Could not reach the server. Please try again.");
+        throw new Error(OFFLINE);
     }
     if (!response.ok) {
         const result = await response.json().catch(() => ({}));
@@ -62,7 +63,8 @@ export async function analyzeRecording(id: string, extras: AnalyzeExtras = {}): 
 export default async function uploadRecording(supabase: SupabaseClient, file: File, onAnalyzing?: () => void, impromptu?: ImpromptuInfo | null, extras: AnalyzeExtras = {}, name?: string, onProgress?: (fraction: number) => void): Promise<string> {
     const problem = validateAudio(file);
     if (problem) throw new Error(problem);
-    const {data} = await supabase.auth.getUser();
+    const {data, error: userError} = await supabase.auth.getUser();
+    if (userError?.name === "AuthRetryableFetchError") throw new Error(OFFLINE);
     if (!data.user) throw new Error("Please log in before attempting an upload!");
     // may come back with an earlier attempt's address, when it continued that unfinished upload
     const address = await uploadResumable(supabase, file, buildAudioPath(data.user.id, file.name), data.user.id, onProgress);

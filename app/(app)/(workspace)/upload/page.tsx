@@ -4,7 +4,7 @@
 // An optional pasted script is compared with what was said (components/script). The shared "Get feedback"
 // step that sends it all lives in components/practice.
 import VoiceRays from "@/components/voice-rays";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import formatSize from "@/lib/format-size";
 import Link from "next/link";
 import {FileAudio, LockKeyhole, Trash2, Upload as UploadIcon} from "lucide-react";
@@ -15,6 +15,8 @@ import PracticeSwitch from "@/components/practice-switch";
 import TopicBar from "@/components/topic/topic-bar";
 import ScriptBar from "@/components/script/script-bar";
 import {useScript} from "@/components/script/use-script";
+import FilePreview from "@/components/practice/file-preview";
+import {useLeaveWarning} from "@/components/leave-page";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
 import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {playSound} from "@/components/ui-sounds";
@@ -23,22 +25,16 @@ import {Button} from "@/components/ui/button";
 export default function UploadPage() {
     const [file, setFile] = useState<File | null>(null);
     const [message, setMessage] = useState("");
-    // a link to the chosen file inside this browser, so it can be played before anything is uploaded
-    const [previewUrl, setPreviewUrl] = useState("");
-    useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
-    function setChosen(next: File | null) {
-        setFile(next);
-        setPreviewUrl(next ? URL.createObjectURL(next) : "");
-    }
     const [busy, setBusy] = useState(false)
+    useLeaveWarning(busy);
     const usage = useUsage(); // runs left today (components/usage)
     // the topic, its popups, and the upload + analyze step (opens the results page when it's done)
     const scriptFlow = useScript();
-    const topicFlow = useGetFeedback({file, script: scriptFlow.script, askOnStart: true, setBusy, setMessage});
+    const topicFlow = useGetFeedback({file, script: scriptFlow.script, askOnStart: true, setBusy, setMessage, onSent: () => setFile(null)});
 
     function choose(chosen: File | null) {
         setMessage("");
-        setChosen(chosen);
+        setFile(chosen);
         if (chosen) playSound("drop");
     }
 
@@ -98,7 +94,7 @@ export default function UploadPage() {
                     {file && (
                         <div className="space-y-2">
                             <p className="text-sm text-muted-foreground">Listen first to check it&apos;s the right one.</p>
-                            <audio controls src={previewUrl} aria-label={`Preview of ${file.name}`} className="w-full" />
+                            <FilePreview file={file} label={`Preview of ${file.name}`} />
                             <Button type="button" variant="ghost" onClick={() => choose(null)} className="h-11">
                                 <Trash2 /> Remove this file
                             </Button>

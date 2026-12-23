@@ -10,12 +10,13 @@ import { DIALOG_CLASS } from "@/components/topic/topic-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { BLANK_PASSWORD } from "@/lib/form-checks";
 import { createClient } from "@/lib/supabase";
 
 const TITLE = "text-xl font-semibold tracking-[-0.03em]";
 const BIG = "h-12 px-6 text-base";
 
-export default function AccountSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+export default function AccountSettings({ email, hasPassword, provider }: { email: string; hasPassword: boolean; provider: string }) {
   const [open, setOpen] = useState<"password" | "everywhere" | "delete" | null>(null);
   const [changed, setChanged] = useState("");
   const close = () => setOpen(null);
@@ -29,7 +30,7 @@ export default function AccountSettings({ email, hasPassword }: { email: string;
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-medium">Password</p>
           <p className="text-sm text-muted-foreground">
-            {hasPassword ? "Changing it logs out your other devices." : "You log in with Google, so there's no password to change here."}
+            {hasPassword ? "Changing it logs out your other devices." : `You log in with ${provider}, so there's no password to change here.`}
           </p>
           {changed && <p role="status" className="mt-1 text-sm font-medium">{changed}</p>}
         </div>
@@ -66,6 +67,7 @@ function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: ()
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (next.length < 8) return setErrorMessage("Use at least 8 characters.");
+    if (!next.trim()) return setErrorMessage(BLANK_PASSWORD);
     if (next !== again) return setErrorMessage("The two new passwords don't match.");
     setSaving(true);
     setErrorMessage("");

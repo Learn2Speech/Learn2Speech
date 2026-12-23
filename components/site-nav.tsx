@@ -54,7 +54,7 @@ function NavLinks({ activePath }: { activePath: string | null }) {
   const isActive = (href: string) => !!activePath?.startsWith(href);
   const row = (item: NavItem) => <MenuRow key={item.href} item={item} active={isActive(item.href)} />;
   return (
-    <nav aria-label="Main" className="flex items-center sm:mr-auto sm:gap-1">
+    <nav aria-label="Main" className="flex flex-wrap items-center sm:mr-auto sm:gap-1">
       <Menu label="Practice" active={[WARM_UP, ...OWN_SPEECH, ...OTHER_WAYS].some((p) => isActive(p.href))}>
         {row(WARM_UP)}
         <div className="my-1 rounded-[1.25rem] bg-pair p-1">
@@ -99,7 +99,8 @@ function HelpMenuWithActive() {
 export default function SiteNav() {
   return (
     <header className="group/bar sticky top-0 z-20 bg-background print:hidden">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-2 sm:gap-2 sm:px-6 md:gap-4">
+      {/* wraps onto a second line instead of running off the side when someone uses very large text */}
+      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-1 px-2 sm:gap-2 sm:px-6 md:gap-4">
         <Link href="/" aria-label="Learn2Speech home" className="mr-auto text-lg font-medium sm:mr-1 md:mr-4">
           {/* just the bubble on phones, so the links and buttons fit */}
           <Logo className="text-lg max-sm:hidden" />
@@ -109,7 +110,7 @@ export default function SiteNav() {
           <NavLinksWithActive />
         </Suspense>
         {/* on phones the icon buttons are 32px wide (still 44px tall), so "Log in" fits at 375px */}
-        <div className="flex items-center max-sm:[&>button]:w-8 max-sm:[&>a]:px-2.5 sm:gap-1">
+        <div className="flex flex-wrap items-center max-sm:[&>button]:w-8 max-sm:[&>a]:px-2.5 sm:gap-1">
           <Suspense fallback={<HelpMenu activePath={null} />}>
             <HelpMenuWithActive />
           </Suspense>

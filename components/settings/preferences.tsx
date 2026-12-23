@@ -38,7 +38,7 @@ function Stepper({ label, hint, value, shown, step, min, max, onChange }: {
         <p id={id} className="font-medium">{label}</p>
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
-      <div role="group" aria-labelledby={id} className="inline-flex items-center rounded-full bg-background p-1">
+      <div role="group" aria-labelledby={id} className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-background p-1">
         <button type="button" data-sound="tick" aria-label={`Lower: ${label}`} disabled={value <= min} onClick={() => onChange(value - step)} className={button}><Minus className="size-4" /></button>
         <span aria-live="polite" className="min-w-20 text-center text-sm font-medium tabular-nums">{shown}</span>
         <button type="button" data-sound="tick" aria-label={`Raise: ${label}`} disabled={value >= max} onClick={() => onChange(value + step)} className={button}><Plus className="size-4" /></button>

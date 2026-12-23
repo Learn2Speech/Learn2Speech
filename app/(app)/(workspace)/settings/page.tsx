@@ -47,7 +47,7 @@ async function SettingsContent() {
         </div>
       </Section>
       <Section id="data" title="Your data"><DownloadData /></Section>
-      <Section id="account" title="Account"><AccountSettings email={user.email ?? ""} hasPassword={hasPassword} /></Section>
+      <Section id="account" title="Account"><AccountSettings email={user.email ?? ""} hasPassword={hasPassword} provider={user.app_metadata?.provider === "apple" ? "Apple" : "Google"} /></Section>
     </div>
   );
 }

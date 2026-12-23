@@ -1,6 +1,7 @@
 // /progress: am I getting better? One section per kind of practice (free practice, impromptu, script), each
 // leading with one to three plain sentences that compare recent takes with earlier ones, then the best take,
 // then small trend charts. All worked out in code from the same recordings History lists (lib/progress).
+import LocalDate from "@/components/local-date";
 import EmptyPicture from "@/components/empty-picture";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -71,12 +72,11 @@ async function ProgressContent() {
     );
   }
 
-  const day = chartStart && new Date(chartStart).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   return (
     <>
       {chartStart && (
         <p className="mb-6 text-sm text-muted-foreground">
-          Counting from {day}, when you started your chart fresh on <Link href="/history" className="font-medium text-foreground underline underline-offset-4">History</Link>.
+          Counting from <LocalDate iso={chartStart} month="short" day="numeric" year="numeric" />, when you started your chart fresh on <Link href="/history" className="font-medium text-foreground underline underline-offset-4">History</Link>.
         </p>
       )}
       {KINDS.map((kind) => {

@@ -1,4 +1,5 @@
 import {createServerSupabase} from "@/lib/supabase-server"
+import {BLANK_PASSWORD} from "@/lib/form-checks"
 import {isOldEnough, parseBirth} from "@/lib/age-check"
 
 // Sign-up goes through here so the age check runs on the server, not only in the browser.
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
     if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
         return Response.json({error: "Please enter your email and a password."}, {status: 400})
     }
+    if (!password.trim()) return Response.json({error: BLANK_PASSWORD}, {status: 400})
     const birth = parseBirth(body.birthMonth, body.birthYear)
     if (!birth) {
         return Response.json({error: "Please choose your birth month and year."}, {status: 400})

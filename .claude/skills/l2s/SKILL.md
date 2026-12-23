@@ -316,6 +316,11 @@ old look, so take the reasons from them, not the styling.
   remembered goes in `lib/settings/settings.ts` and uses `useSetting`, not its own localStorage key.**
   `/settings` (account menu) lists them all, plus goals, reminders, a download of your data, password and logging out everywhere; add new ones there too.
 
+- **2026-12-22: Trying to break it.** From a reel's list of 19 tests. **Rules: a page you leave stays in memory
+  (Next.js), so stop microphones and timers in the effect cleanup and make file links when the player appears
+  (`FilePreview`). Unsaved work gets `useLeaveWarning`; logging out uses `leaveNow`. Dates in server components use
+  `LocalDate`. No `maxLength` on boxes people paste into: show `CharacterCount`. Text people wrote gets `dir="auto"`.
+  Rows of controls wrap, so very large text fits.**
 - **2026-12-22: Redesign: a conversation.** The old look felt generic. The type-specimen look (hairline rules,
   a giant word per page, small caps labels, 8px boxes, Archivo) made way for speech bubbles, the shape of the logo.
   Same colours, by the product owner's choice. Lexend for everything; gauges instead of big numbers on results; a side menu on

@@ -190,7 +190,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
 
       {/* scrolls on its own so a long speech doesn't push everything else down. "relative" makes the word
           positions measured from this box, for scrolling to a word. */}
-      <div ref={boxRef} onKeyDown={onKeyDown}
+      <div ref={boxRef} dir="auto" onKeyDown={onKeyDown}
         role={canPlay ? "group" : undefined} aria-label={canPlay ? "Transcript words: press Enter on a word to play from there" : undefined}
         tabIndex={canPlay ? undefined : 0}
         className="relative mt-4 max-h-[32rem] overflow-y-auto rounded-[1.75rem] bg-card p-6 text-lg leading-[1.75] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8 sm:text-xl sm:leading-[1.75] print:max-h-none print:overflow-visible">

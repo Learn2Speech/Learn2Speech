@@ -10,7 +10,7 @@
 //   3. "Go topic-free" removes the topic and tries again straight away; "Change topic" asks for a new one first.
 // Every recording needs a name first (nameField). Before an audio upload we look for one of your recordings with
 // the exact same file size; a match opens "Already uploaded?" so the same audio isn't analyzed twice by mistake.
-import {useState} from "react";
+import {useEffect, useEffectEvent, useRef, useState} from "react";
 import {playSound} from "@/components/ui-sounds";
 import {usageChanged} from "@/components/usage/runs-left";
 import {Button} from "@/components/ui/button";
@@ -28,7 +28,7 @@ import {quickTopicProblem} from "@/lib/topic/check-topic";
 
 export const ANALYZING_MESSAGE = "Analyzing...this can take a few minutes.";
 
-export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage}: {
+export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askOnStart, holdTopicPopup, setBusy, setMessage, onSent}: {
     file: File | null;
     impromptu?: ImpromptuInfo | null; // impromptu runs already have a topic, so a typed topic and script are ignored
     script?: string | null; // the pasted script, if any
@@ -38,6 +38,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     holdTopicPopup?: boolean; // keep the topic popup shut (a redo is loading its own topic)
     setBusy: (busy: boolean) => void;
     setMessage: (message: string) => void;
+    onSent: () => void; // the feedback is ready: forget this take
 }) {
     const supabase = createClient();
     const router = useRouter();
@@ -56,6 +57,28 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     const [progress, setProgress] = useState<number | null>(null);
     // an earlier recording with the same file size, waiting for "Upload anyway" or "Cancel"
     const [duplicate, setDuplicate] = useState<{name: string; date: string; topic: string | null} | null>(null);
+
+    // Leaving the page doesn't stop the work, and Next.js keeps the page in memory for coming back to.
+    const here = useRef(true); // on this page right now
+    const sent = useRef(false); // the feedback is ready
+    // ready for the next take, instead of an endless waiting screen
+    function startOver() {
+        sent.current = false;
+        setBusy(false);
+        setProgress(null);
+        setMessage("");
+        setName("");
+        setHeld(null);
+        onSent();
+    }
+    const onLeave = useEffectEvent(startOver);
+    useEffect(() => {
+        here.current = true;
+        return () => {
+            here.current = false;
+            if (sent.current) onLeave();
+        };
+    }, []);
 
     async function getFeedback(chosen: string | null = topic, uploadAnyway = false) {
         if (!file) return;
@@ -96,8 +119,11 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
                     (fraction) => setProgress(Math.floor(fraction * 100)));
             }
             playSound("done"); // people look away during the wait
-            // stays "busy" (the waiting screen) while the results page opens
-            router.push(`/history/${id}`);
+            sent.current = true;
+            // stays "busy" (the waiting screen) while the results page opens. Someone who went elsewhere isn't pulled
+            // away from it: the results are in History.
+            if (here.current) router.push(`/history/${id}`);
+            else startOver();
         } catch (err) {
             setBusy(false);
             setProgress(null);
@@ -164,7 +190,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, askO
     const nameField = (
         <div className="space-y-2">
             <Label htmlFor="recording-name" className="text-base">Name this recording</Label>
-            <Input id="recording-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required
+            <Input id="recording-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required dir="auto"
                 autoComplete="off" placeholder="History presentation, take 2" className="h-12 text-base" />
         </div>
     );
