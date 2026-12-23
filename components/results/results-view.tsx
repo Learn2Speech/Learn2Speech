@@ -76,7 +76,8 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
       <section data-tour="metrics">
         {/* with a topic, the pace gauge uses the target for that kind of speech */}
         <MetricsCards metrics={metrics} durationMs={transcript.durationMs}
-          pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)} />
+          pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)}
+          words={transcript.words} dramatic={feedback.topic?.speechType === "dramatic"} />
       </section>
 
       {/* like a marked-up document: the recording and transcript in the wide column, the coach's notes beside them.

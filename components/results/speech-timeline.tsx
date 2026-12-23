@@ -3,6 +3,7 @@
 // filler words as orange bars. A ruler sits underneath. On load a thin line sweeps across once
 // and uncovers it (the one animation in the app, CSS only, skipped for reduced motion).
 // Display only: fillers and pauses come from lib/metrics.
+import { pauseQuality } from "@/lib/metrics/pause-quality";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { TranscriptWord } from "@/lib/transcription/types";
 
@@ -37,6 +38,7 @@ export default function SpeechTimeline({ metrics, durationMs, words = [], clean 
 
   const binMs = durationMs / BINS;
   const voiced = voicedBins(words, durationMs);
+  const kinds = pauseQuality(metrics.pauses, words)?.kinds; // where each pause fell, for its tooltip
   const fillerBins = new Set(metrics.fillers.map((f) => Math.min(BINS - 1, Math.floor(f.startMs / binMs))));
   const toPercent = (ms: number) => `${Math.min(100, (ms / durationMs) * 100)}%`;
 
@@ -65,7 +67,7 @@ export default function SpeechTimeline({ metrics, durationMs, words = [], clean 
             {metrics.pauses.map((pause, i) => (
               <span
                 key={`p${i}`}
-                title={`${(pause.durationMs / 1000).toFixed(1)}s pause at ${formatTime(pause.startMs)}`}
+                title={`${(pause.durationMs / 1000).toFixed(1)}s pause at ${formatTime(pause.startMs)}${kinds ? `, ${kinds[i] === "sentence" ? "at a sentence end" : kinds[i] === "clause" ? "after a comma" : "mid-sentence"}` : ""}`}
                 className="absolute -bottom-3 flex h-2 items-center justify-center border-x border-muted-foreground"
                 style={{ left: toPercent(pause.startMs), width: toPercent(pause.durationMs) }}
               >

@@ -382,6 +382,26 @@ words box. No new data, no AI, no migration; works on old recordings.
 - `components/help/help-topics.tsx`: the fillers popup explains when it shows.
 - Tests: `tests/top-filler.test.ts`.
 
+## Pause quality (results page, report)
+
+Where each long pause fell, from the punctuation on the word before it: "6 pauses: 4 at sentence ends, 2
+mid-sentence." Shown beside the pause count, never instead of it, so the count, dial, rating, History and
+Progress are unchanged. Worked out from the saved transcript, so old recordings get it; no AI, no migration.
+
+- `lib/metrics/pause-quality.ts`: `pauseQuality(pauses, words, dramatic)` and `kindAfter(word)`.
+  Kinds: sentence (. ? ! …), clause (, ; : dash, its own mild group), mid (anything else). A pause right after a
+  filler word is always mid (hesitation). Sentence-end pauses over 3 s (`LONG_END_MS`) are named, so the wording
+  never says every sentence-end pause is good. Dramatic readings soften the mid-sentence line. A transcript of 20+
+  words with no punctuation gives nothing (the transcriber gave none to go on).
+- `components/results/metrics-cards.tsx`: `note` (the split) and `aside` (what it tends to mean, and that the
+  punctuation comes from speech recognition) under the Long pauses dial. Needs `words` from results-view.
+- `components/results/transcript-view.tsx`: mid-sentence pause pills are solid with ink text, the rest dashed;
+  screen readers hear where each fell; the legend has both.
+- `components/results/speech-timeline.tsx`: a pause's tooltip names where it fell.
+- `components/report/take-report.tsx`: the split under the Measured table.
+- `components/help/help-topics.tsx`: the pauses popup explains it.
+- Tests: `tests/pause-quality.test.ts`.
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
