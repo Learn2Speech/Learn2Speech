@@ -302,6 +302,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-22: Home says what the app is for.** A new visitor couldn't tell from "3 filler words in 18 seconds." The
+  headline now says what you do and what you get, and the example is labelled "You give your speech" / "You get
+  feedback", with a tip. "How it works" moved up, right under it. **Rule: the first screen says what the app does in
+  plain words; the clever example comes second.** `components/home/hero.tsx`, `components/home/live-demo.tsx`.
+
 - **2026-12-22: Longest clean stretch.** The best moment, said first: one sentence opens the "Where it happened" bubble
   and the stretch is a lighter band (`bg-muted`, which `.on-teal` turns into a pale wash) behind the timeline bars,
   with a legend entry. The printed report gets a pale band in its SVG. `lib/metrics/clean-stretch.ts`,
