@@ -302,6 +302,12 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-23: Calmer practice pages.** They felt cluttered. The side menu hides (its button stays; the choice follows the
+  account) and no longer repeats the Help menu. Record, Impromptu and Upload lost their intro sentence, "Optional", the
+  lines between settings and the second links; Impromptu's length and thinking time moved beside the clock, "New
+  topic" into the topic bubble. The topic popup no longer opens by itself on Record and Upload. **Rules: say a thing once per page; how it works goes behind its "?"; the middle
+  holds only what you're about to do, choices sit in the side column.** `components/workspace-menu.tsx`,
+  `components/record/practice-recorder.tsx`.
 - **2026-12-22: Home says what the app is for.** A new visitor couldn't tell from "3 filler words in 18 seconds." The
   headline now says what you do and what you get, and the example is labelled "You give your speech" / "You get
   feedback", with a tip. "How it works" moved up, right under it. **Rule: the first screen says what the app does in

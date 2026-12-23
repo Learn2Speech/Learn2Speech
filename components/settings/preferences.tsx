@@ -31,7 +31,7 @@ function Stepper({ label, hint, value, shown, step, min, max, onChange }: {
   label: string; hint: string; value: number; shown: string; step: number; min: number; max: number; onChange: (value: number) => void;
 }) {
   const id = useId();
-  const button = "flex size-11 items-center justify-center rounded-full outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
+  const button = "flex size-11 items-center justify-center rounded-full outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
   return (
     <div className={ROW}>
       <div>
@@ -39,9 +39,10 @@ function Stepper({ label, hint, value, shown, step, min, max, onChange }: {
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
       <div role="group" aria-labelledby={id} className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-background p-1">
-        <button type="button" data-sound="tick" aria-label={`Lower: ${label}`} disabled={value <= min} onClick={() => onChange(value - step)} className={button}><Minus className="size-4" /></button>
+        {/* aria-disabled, not disabled: at the limit the button keeps keyboard focus */}
+        <button type="button" data-sound={value <= min ? "none" : "tick"} aria-label={`Lower: ${label}`} aria-disabled={value <= min} onClick={() => { if (value > min) onChange(value - step); }} className={button}><Minus className="size-4" /></button>
         <span aria-live="polite" className="min-w-20 text-center text-sm font-medium tabular-nums">{shown}</span>
-        <button type="button" data-sound="tick" aria-label={`Raise: ${label}`} disabled={value >= max} onClick={() => onChange(value + step)} className={button}><Plus className="size-4" /></button>
+        <button type="button" data-sound={value >= max ? "none" : "tick"} aria-label={`Raise: ${label}`} aria-disabled={value >= max} onClick={() => { if (value < max) onChange(value + step); }} className={button}><Plus className="size-4" /></button>
       </div>
     </div>
   );

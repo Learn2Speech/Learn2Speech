@@ -5,8 +5,8 @@
 // validateAudio and the storage bucket (WebM needs migration 0006).
 //
 // The recorder behind two pages (one component, so recording, clock and upload behave the same on both):
-//   /record     Free practice - say whatever you want, the clock counts up. After the mic check a popup asks for your topic
-//                   (or "Go topic-free"); a topic tunes the pace target and adds topic tips (components/topic).
+//   /record     Free practice - say whatever you want, the clock counts up. Adding a topic is optional: it
+//                   tunes the pace target and adds topic tips (components/topic).
 //   /impromptu  Impromptu     - get a random topic from our built-in list, pick a length (0:30 to 5:00), optionally take
 //                   30 seconds to think (recording starts by itself after), then the clock counts DOWN and
 //                   warns you near the end. The topic and length are saved with the recording (migration 0008)
@@ -20,12 +20,12 @@
 //   components/practice    - the shared "Get feedback" step that sends all of the above
 import VoiceRays from "@/components/voice-rays";
 import {reducedMotion} from "@/components/motion";
-import Link from "next/link";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {setSetting, useSetting} from "@/components/settings/use-setting";
 import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
+import SwitchToggle from "@/components/ui/switch-toggle";
 import PracticeSwitch from "@/components/practice-switch";
 import {Button} from "@/components/ui/button";
 import Waiting from "@/components/upload/waiting";
@@ -111,8 +111,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const topicFlow = useGetFeedback({
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
         redoTopic: earlier && !earlier.impromptu ? earlier.topic : undefined,
-        // free practice asks for the topic when the page opens, like Upload (a redo brings its own topic)
-        askOnStart: mode === "free", holdTopicPopup: redoFlow.loading || !!redoFlow.redo, setBusy, setMessage, onSent: clearTake,
+        setBusy, setMessage, onSent: clearTake,
     });
     // impromptu: the "how it works" popup, shown once per device and again from its button
     // closing it (with a click, so the reel's ticks can play) draws the first topic
@@ -330,12 +329,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             {scriptFlow.dialog}
             <PracticeSwitch current={impromptuMode ? "/impromptu" : "/record"} />
             <div className="flex items-start justify-between gap-x-6 max-sm:flex-col">
-                <PageHeader
-                    title={impromptuMode ? "Impromptu speaking" : "Record a practice run"}
-                    description={impromptuMode
-                        ? <>Get a random topic, think for 30 seconds, then speak.<span className="max-sm:hidden"> Feedback also covers topic, structure and timing.</span></>
-                        : "Record yourself speaking, listen back, then get feedback."}
-                />
+                <PageHeader title={impromptuMode ? "Impromptu speaking" : "Record a practice run"} />
                 {impromptuMode && (
                     <Button variant="ghost" onClick={intro.show} disabled={active} data-impromptu-help className="h-10 shrink-0 max-sm:-ml-3 max-sm:-mt-6 max-sm:mb-3">
                         <CircleHelp /> How impromptu works
@@ -352,9 +346,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         {usage?.blocked && !active && <LimitReached usage={usage} />}
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
                         {impromptuMode && (
-                            <ImpromptuSetup topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} length={length} thinkFirst={thinkFirst} locked={active}
-                                onLength={(l) => { setLength(l); setSetting("speech_length", String(l)); clearTake(); }}
-                                onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
+                            <ImpromptuTopic topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} locked={active} />
                         )}
                         {(!impromptuMode || topic) && (
                             <>
@@ -410,7 +402,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                                 <Mic /> {file ? "Record again" : impromptuMode && thinkFirst ? "Start: 30 seconds to think" : "Start recording"}
                                             </Button>
                                             {!file && (
-                                                <Button variant="outline" onClick={() => setMicOpen(true)} disabled={busy} className="h-14 px-5 text-base">
+                                                <Button variant="ghost" onClick={() => setMicOpen(true)} disabled={busy} className="h-14 px-5 text-base">
                                                     Check mic
                                                 </Button>
                                             )}
@@ -421,8 +413,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                                 </Button>
                                             )}
                                         </div>
+                                        {!file && space.enabled && <p className="text-sm text-muted-foreground pointer-coarse:hidden">or press <Kbd>Space</Kbd></p>}
                                         <MicPermissionNote state={micPermission} />
-                                        {!file && <SpaceHint enabled={space.enabled} onChange={space.setEnabled} />}
                                     </div>
                                 ) : (
                                     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
@@ -438,16 +430,16 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
                     </div>
                     {(!impromptuMode || topic) && (
-                        <section aria-label="Settings" className="flex flex-col divide-y [&>*]:py-4 [&>*:first-child]:pt-0">
+                        <section aria-label="Settings" className="flex flex-col gap-5">
                             {phase === "idle" && usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
+                            {impromptuMode && !active && (
+                                <ImpromptuSettings length={length} thinkFirst={thinkFirst}
+                                    onLength={(l) => { setLength(l); setSetting("speech_length", String(l)); clearTake(); }}
+                                    onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
+                            )}
                             {!impromptuMode && <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} locked={active} />}
                             {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} />}
                             {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}
-                            {phase === "idle" && !file && (
-                                <p className="text-sm text-muted-foreground">
-                                    <Link href="/warm-up" className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Warm up first</Link>: breathe, voice and a time check, about three minutes.
-                                </p>
-                            )}
                         </section>
                     )}
                 </div>
@@ -483,72 +475,57 @@ function Kbd({children}: {children: React.ReactNode}) {
     return <kbd className="rounded-md bg-accent px-1.5 py-0.5 font-sans text-xs font-medium text-foreground">{children}</kbd>;
 }
 
-// Says the Space shortcut exists, right where people start recording, with a way to turn it off (or on).
-// Not on touch screens: there is no Space key to press.
-function SpaceHint({enabled, onChange}: {enabled: boolean; onChange: (on: boolean) => void}) {
-    return (
-        <p className="text-sm text-muted-foreground pointer-coarse:hidden">
-            {enabled ? <>Tip: press <Kbd>Space</Kbd> to start and stop recording. </> : <>The Space shortcut is off. </>}
-            <button type="button" onClick={() => onChange(!enabled)}
-                className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                {enabled ? "Turn off" : "Turn on"}
-            </button>
-        </p>
-    );
-}
+const STEP_CLASS = "flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
 
-const STEP_CLASS = "flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-background disabled:opacity-40 disabled:hover:bg-transparent";
-
-// The impromptu choices above the clock: the topic (with a button to get one or a different one),
-// the speech length, and whether to take 30 seconds to think first.
-function ImpromptuSetup({topic, drawn, onNewTopic, length, onLength, thinkFirst, onThinkFirst, locked}: {
+// The coach asks you the topic; "New topic" swaps it for another
+function ImpromptuTopic({topic, drawn, onNewTopic, locked}: {
     topic: string;
     drawn: boolean; // picked here (spins in), not brought back by a redo
     onNewTopic: () => void;
+    locked: boolean;
+}) {
+    if (!topic) {
+        return (
+            <div>
+                <p className="mx-auto max-w-[45ch] text-lg text-muted-foreground">You&apos;ll get a random question to speak about, the way impromptu rounds work in speech and debate.</p>
+                <Button onClick={onNewTopic} className="mt-4 h-12 px-6 text-base">
+                    <Shuffle /> Give me a topic
+                </Button>
+            </div>
+        );
+    }
+    return (
+        <div className="bubble from-coach mx-auto w-full max-w-2xl bg-accent px-6 py-4 text-left sm:px-9 sm:py-6">
+            <div className="flex min-h-11 items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">Your topic</p>
+                {!locked && <Button variant="ghost" onClick={onNewTopic} data-sound="none" className="-mr-3 h-11"><Shuffle /> New topic</Button>}
+            </div>
+            <TopicReel topic={topic} spinFirst={drawn} className="text-xl leading-[1.25] font-semibold sm:text-3xl" />
+        </div>
+    );
+}
+
+// The impromptu choices beside the clock: your own length, 0:30 to 5:00 in 15-second steps (the clock shows it too),
+// and whether to take 30 seconds to think first
+function ImpromptuSettings({length, onLength, thinkFirst, onThinkFirst}: {
     length: SpeechLength;
     onLength: (l: SpeechLength) => void;
     thinkFirst: boolean;
     onThinkFirst: (on: boolean) => void;
-    locked: boolean;
 }) {
     return (
-        <div className="w-full space-y-4 sm:space-y-5">
-            {topic ? (
-                // the coach asks you the topic
-                <div className="bubble from-coach mx-auto w-full max-w-2xl bg-accent px-6 py-4 text-left sm:px-9 sm:py-7">
-                    <p className="text-sm text-muted-foreground">Your topic</p>
-                    <div className="mt-1"><TopicReel topic={topic} spinFirst={drawn} className="text-xl leading-[1.25] font-semibold sm:text-3xl" /></div>
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p id="speech-length" className="font-medium">Speech length</p>
+                <div role="group" aria-labelledby="speech-length" className="inline-flex items-center rounded-full bg-accent p-1">
+                    <button type="button" onClick={() => onLength(length - LENGTH_STEP)} disabled={length <= MIN_LENGTH}
+                        data-sound="tick" data-pitch={length / MAX_LENGTH} aria-label="15 seconds shorter" className={STEP_CLASS}><Minus className="size-4" /></button>
+                    <span className="min-w-12 text-center text-sm font-medium tabular-nums" aria-live="polite">{formatClock(length)}</span>
+                    <button type="button" onClick={() => onLength(length + LENGTH_STEP)} disabled={length >= MAX_LENGTH}
+                        data-sound="tick" data-pitch={length / MAX_LENGTH} aria-label="15 seconds longer" className={STEP_CLASS}><Plus className="size-4" /></button>
                 </div>
-            ) : (
-                <div>
-                    <p className="mx-auto max-w-[45ch] text-lg text-muted-foreground">You&apos;ll get a random question to speak about, the way impromptu rounds work in speech and debate.</p>
-                    <Button onClick={onNewTopic} className="mt-4 h-12 px-6 text-base">
-                        <Shuffle /> Give me a topic
-                    </Button>
-                </div>
-            )}
-            {topic && !locked && (
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3">
-                    <Button variant="outline" onClick={onNewTopic} data-sound="none" className="h-12">
-                        <Shuffle /> New topic
-                    </Button>
-                    {/* your own length, 0:30 to 5:00 in 15-second steps (the big clock below shows it too) */}
-                    <div role="group" aria-label="Speech length" className="inline-flex items-center rounded-full bg-accent p-1">
-                        <button type="button" onClick={() => onLength(length - LENGTH_STEP)} disabled={length <= MIN_LENGTH}
-                            data-sound="tick" data-pitch={length / MAX_LENGTH} aria-label="15 seconds shorter" className={STEP_CLASS}><Minus className="size-4" /></button>
-                        <span className="min-w-14 text-center text-sm font-medium tabular-nums" aria-live="polite">
-                            <span className="sr-only">Speech length </span>{formatClock(length)}
-                        </span>
-                        <button type="button" onClick={() => onLength(length + LENGTH_STEP)} disabled={length >= MAX_LENGTH}
-                            data-sound="tick" data-pitch={length / MAX_LENGTH} aria-label="15 seconds longer" className={STEP_CLASS}><Plus className="size-4" /></button>
-                    </div>
-                    <label className="flex cursor-pointer items-center gap-2 min-h-11 text-sm font-medium sm:ml-3">
-                        <input type="checkbox" checked={thinkFirst} onChange={(e) => onThinkFirst(e.target.checked)}
-                            className="size-4 accent-(--orange)" />
-                        30 seconds to think first
-                    </label>
-                </div>
-            )}
-        </div>
+            </div>
+            <SwitchToggle on={thinkFirst} onChange={onThinkFirst} label="30 seconds to think first" className="text-left text-base" />
+        </>
     );
 }

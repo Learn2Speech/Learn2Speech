@@ -38,6 +38,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        {/* a hidden side menu (components/workspace-menu.tsx) stays hidden from the first paint, instead of flashing */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("l2s-side-menu")==="off")document.documentElement.setAttribute("data-menu-hidden","")}catch{}` }} />
         {/* attribute="class": dark mode = a "dark" class on <html>, which globals.css listens for.
             defaultTheme="system": follow the computer's setting until someone clicks the switch. */}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

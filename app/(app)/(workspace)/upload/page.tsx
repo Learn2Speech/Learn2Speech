@@ -1,12 +1,11 @@
 "use client";
-// Upload an audio file and get feedback. A popup asks for the speech's topic when the page opens (or
-// "Go topic-free"); a topic tunes the pace target and adds tips for that topic (components/topic).
+// Upload an audio file and get feedback. Adding a topic is optional: it
+// tunes the pace target and adds tips for that topic (components/topic).
 // An optional pasted script is compared with what was said (components/script). The shared "Get feedback"
 // step that sends it all lives in components/practice.
 import VoiceRays from "@/components/voice-rays";
 import {useState} from "react";
 import formatSize from "@/lib/format-size";
-import Link from "next/link";
 import {FileAudio, LockKeyhole, Trash2, Upload as UploadIcon} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import Waiting from "@/components/upload/waiting";
@@ -30,7 +29,7 @@ export default function UploadPage() {
     const usage = useUsage(); // runs left today (components/usage)
     // the topic, its popups, and the upload + analyze step (opens the results page when it's done)
     const scriptFlow = useScript();
-    const topicFlow = useGetFeedback({file, script: scriptFlow.script, askOnStart: true, setBusy, setMessage, onSent: () => setFile(null)});
+    const topicFlow = useGetFeedback({file, script: scriptFlow.script, setBusy, setMessage, onSent: () => setFile(null)});
 
     function choose(chosen: File | null) {
         setMessage("");
@@ -51,8 +50,7 @@ export default function UploadPage() {
             {topicFlow.dialogs}
             {scriptFlow.dialog}
             <PracticeSwitch current="/upload" />
-            <PageHeader title="Upload a practice run"
-                description="Choose a recording of yourself speaking. Shorter clips give faster feedback." />
+            <PageHeader title="Upload a practice run" />
 
             {/* While it's saving and analyzing, the form is swapped for the waiting screen */}
             {busy && file ? (
@@ -106,14 +104,11 @@ export default function UploadPage() {
                         Upload and analyze
                     </Button>
                 </form>
-                <section aria-label="Settings" className="flex flex-col divide-y [&>*]:py-4 [&>*:first-child]:pt-0">
+                <section aria-label="Settings" className="flex flex-col gap-5">
                     {usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
                     <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} />
                     <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} />
-                    <div className="space-y-2 text-sm text-muted-foreground">
-                        <p className="flex items-center gap-2"><LockKeyhole className="size-4 shrink-0" /> Only you can see your recordings.</p>
-                        <p>Not sure what you&apos;ll get? <Link href="/demo" className="font-medium text-foreground underline underline-offset-4">Try the tutorial</Link></p>
-                    </div>
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /> Only you can see your recordings.</p>
                 </section>
                 </div>
             )}
