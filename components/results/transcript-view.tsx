@@ -12,6 +12,7 @@ import { pauseQuality, type PauseKind } from "@/lib/metrics/pause-quality";
 import { ChevronDown, ChevronUp, Download, Pause, Play, Search } from "lucide-react";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import CopyTranscriptButton from "@/components/results/copy-transcript-button";
+import UnclearWords from "@/components/results/unclear-words";
 import { useRecordingAudio } from "@/components/results/use-recording-audio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -172,6 +173,11 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
           )}
         </div>
       )}
+
+      {/* the few words the transcriber was least sure of: hear just that word, or find it without a player */}
+      <UnclearWords words={words} canPlay={canPlay}
+        onHear={(w) => { setFocusIdx(w.index); playFrom(Math.max(0, w.startMs / 1000 - 0.15), w.endMs / 1000 + 0.2); }}
+        onShow={(w) => { setFocusIdx(w.index); onWord(w.index); }} />
 
       {words.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 print:hidden">

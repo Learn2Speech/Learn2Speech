@@ -402,6 +402,22 @@ words box. No new data, no AI, no migration; works on old recordings.
 - `components/help/help-topics.tsx`: the fillers popup explains when it shows.
 - Tests: `tests/top-filler.test.ts`.
 
+## Unclear words (results page, transcript)
+
+"Words the transcriber found unclear": up to 5 words speech recognition was least sure of, each with "Hear it"
+(plays just that word) or "Show" (finds it in the transcript when there's no player), and a Hide button for the
+visit. Uses the saved per-word confidence, so old recordings get it; no AI, no migration, nothing stored.
+Owner only: the results page, not the printable report or the share card.
+
+- `lib/metrics/unclear-words.ts`: `unclearWords(words)`. Confidence under `THRESHOLD` (0.5, set low until
+  checked on real and accented recordings), skipping fillers, numbers, words under 3 letters and capitalised
+  words mid-sentence (names, jargon). One entry per word at its least clear moment. Under 30 judgeable words:
+  nothing. Over 15% of the take unclear: no words, a "Hard to hear in places" note about the recording instead.
+  Wording never says a word was said wrong.
+- `components/results/unclear-words.tsx`: the list, inside `transcript-view.tsx` (which owns the player).
+- `components/results/use-recording-audio.ts`: `playFrom(seconds, untilSeconds)` can stop by itself.
+- Tests: `tests/unclear-words.test.ts`.
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
