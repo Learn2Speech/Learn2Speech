@@ -8,6 +8,8 @@ export const FEEDBACK_KINDS = ["Feedback", "Report a problem", "Question", "Spon
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 export const MAX_MESSAGE_LENGTH = 1500;
 export const DAILY_FEEDBACK_LIMIT = 5;
+// starts every message sent from the "Suggest a tip" form on /tips, so the team can tell them apart
+export const TIP_PREFIX = "Speaking tip suggestion: ";
 
 // null if the message passes, otherwise what to tell the person
 export function quickFeedbackProblem(message: string): string | null {
