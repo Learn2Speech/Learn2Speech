@@ -11,9 +11,9 @@ import type { TranscriptWord } from "@/lib/transcription/types";
 const SPEED = 1.6; // plays faster than real time so the loop stays short
 const HOLD_MS = 2600; // how long the finished result stays before it restarts
 
-type Props = { metrics: SpeechMetrics; durationMs: number; words: TranscriptWord[] };
+type Props = { metrics: SpeechMetrics; durationMs: number; words: TranscriptWord[]; tip: string };
 
-export default function LiveDemo({ metrics, durationMs, words }: Props) {
+export default function LiveDemo({ metrics, durationMs, words, tip }: Props) {
   const voiced = voicedBins(words, durationMs);
   const binMs = durationMs / BINS;
   const fillerStarts = new Set(metrics.fillers.map((f) => f.startMs));
@@ -64,14 +64,14 @@ export default function LiveDemo({ metrics, durationMs, words }: Props) {
       {/* the text version, for screen readers: the animation below is decoration */}
       <p className="sr-only">
         An example result: {metrics.wordsPerMinute} words per minute, {metrics.fillerCount} filler words and{" "}
-        {metrics.pauses.length} long pause in an 18-second practice run.
+        {metrics.pauses.length} long pause in an 18-second practice run. The coach&apos;s tip: {tip}
       </p>
 
       <div aria-hidden="true">
         {/* you: the speech, lighting up word by word with its sound wave */}
-        <div className="bubble from-you say on-teal bg-teal p-6 sm:p-9">
-          <p className="text-sm text-muted-foreground">Example: an 18-second practice run about sleep</p>
-          <p className="mt-4 text-lg leading-relaxed font-medium text-pretty sm:text-2xl sm:leading-[1.5]">
+        <div className="bubble from-you say on-teal bg-teal p-6 sm:p-8">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-4"><span className="text-xl font-semibold">You give your speech</span><span className="text-sm text-muted-foreground">Example, 18 seconds</span></p>
+          <p className="mt-3 text-lg leading-relaxed font-medium text-pretty sm:text-xl">
             {words.map((word, i) => {
               const lit = seen(word.start);
               const filler = fillerStarts.has(word.start);
@@ -84,8 +84,8 @@ export default function LiveDemo({ metrics, durationMs, words }: Props) {
               );
             })}
           </p>
-          <div className="relative mt-6">
-            <div className="flex h-16 items-center gap-[2px] sm:h-20 sm:gap-1">
+          <div className="relative mt-5">
+            <div className="flex h-14 items-center gap-[2px] sm:h-16 sm:gap-1">
               {voiced.map((level, i) => (
                 <span
                   key={i}
@@ -102,15 +102,17 @@ export default function LiveDemo({ metrics, durationMs, words }: Props) {
         </div>
 
         {/* the coach: counts along as the line passes each one */}
-        <div className="bubble from-coach say mr-6 bg-accent p-5 sm:mr-20 sm:p-7">
+        <div className="bubble from-coach say mr-6 bg-accent p-5 sm:mr-12 sm:px-8 sm:py-6">
+          <p className="mb-3 text-xl font-semibold">You get feedback</p>
           <dl className="grid grid-cols-3 gap-4">
             {[["filler words", fillersSoFar], ["long pauses", pausesSoFar], ["words a minute", metrics.wordsPerMinute]].map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse justify-end">
                 <dt className="mt-1 text-sm leading-tight text-muted-foreground">{label}</dt>
-                <dd className="text-4xl leading-none font-bold text-(--brand) tabular-nums sm:text-5xl">{value}</dd>
+                <dd className="text-4xl leading-none font-bold text-(--brand) tabular-nums sm:text-[2.75rem]">{value}</dd>
               </div>
             ))}
           </dl>
+          <p className="mt-4"><span className="font-semibold">Tip:</span> {tip}</p>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
-// Home page, built from speech bubbles: the product as a conversation, the giant "um" and the pace slider, the three
-// steps, common questions as a chat, and the privacy promise.
+// Home page, built from speech bubbles: what the app does (said and shown), the three steps, the giant "um"
+// and the pace slider, common questions as a chat, and the privacy promise.
 // Anyone can see it; Upload and History need an account.
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -67,28 +67,7 @@ export default function Home() {
     <main className="flex-1">
       <Hero />
 
-      {/* the giant "um" said out loud, beside the pace slider: what a filler looks like, then what speed does */}
-      <section className="mx-auto grid max-w-7xl gap-14 overflow-x-clip px-6 py-20 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center lg:gap-20">
-        <Reveal>
-          {/* decoration. pointer-events-none: its tall line box would swallow clicks around it */}
-          <div aria-hidden="true" className="pointer-events-none relative isolate mx-auto w-full max-w-sm select-none">
-            {/* the sound rings (the um-wave rule in globals.css) */}
-            <span className="um-wave" />
-            <span className="um-wave" />
-            <span className="um-wave" />
-            <p className="bubble from-you bg-teal px-6 pt-10 pb-16 text-center text-[clamp(7rem,34vw,11rem)] leading-[0.8] font-extrabold tracking-[-0.05em] text-teal-foreground lg:text-[clamp(7rem,13vw,11rem)]">
-              <span className="um-in">um</span>
-            </p>
-          </div>
-        </Reveal>
-        <div>
-          <h2 className="text-3xl font-bold sm:text-4xl">See what your pace does.</h2>
-          <p className="mt-3 mb-6 max-w-[52ch] text-lg text-muted-foreground">Drag the slider. Fast speech squeezes the words together, slow speech lets them out.</p>
-          <PaceSpecimen metrics={sampleMetrics} words={sampleTranscript.words} />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 pb-20 sm:pb-28">
+      <section className="mx-auto max-w-7xl px-6 pt-20 sm:pt-28">
         <h2 className="text-4xl font-bold sm:text-5xl">How it works</h2>
         {/* a real sequence, so numbered. The last step, the one you came for, gets the most room. */}
         <Reveal className="mt-10">
@@ -110,6 +89,27 @@ export default function Home() {
             ))}
           </ol>
         </Reveal>
+      </section>
+
+      {/* the giant "um" said out loud, beside the pace slider: what a filler looks like, then what speed does */}
+      <section className="mx-auto grid max-w-7xl gap-14 overflow-x-clip px-6 py-20 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center lg:gap-20">
+        <Reveal>
+          {/* decoration. pointer-events-none: its tall line box would swallow clicks around it */}
+          <div aria-hidden="true" className="pointer-events-none relative isolate mx-auto w-full max-w-sm select-none">
+            {/* the sound rings (the um-wave rule in globals.css) */}
+            <span className="um-wave" />
+            <span className="um-wave" />
+            <span className="um-wave" />
+            <p className="bubble from-you bg-teal px-6 pt-10 pb-16 text-center text-[clamp(7rem,34vw,11rem)] leading-[0.8] font-extrabold tracking-[-0.05em] text-teal-foreground lg:text-[clamp(7rem,13vw,11rem)]">
+              <span className="um-in">um</span>
+            </p>
+          </div>
+        </Reveal>
+        <div>
+          <h2 className="text-3xl font-bold sm:text-4xl">See what your pace does.</h2>
+          <p className="mt-3 mb-6 max-w-[52ch] text-lg text-muted-foreground">Drag the slider. Fast speech squeezes the words together, slow speech lets them out.</p>
+          <PaceSpecimen metrics={sampleMetrics} words={sampleTranscript.words} />
+        </div>
       </section>
 
       {/* questions as a chat. The open one is the one you asked: it turns teal and gets its tail, with the answer under it.

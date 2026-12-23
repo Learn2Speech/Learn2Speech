@@ -81,7 +81,7 @@ export default function ContactForm() {
           <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-800 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">Thanks for the feedback!</p>
           <p className="mt-2 text-lg text-muted-foreground">It&apos;s been sent to our team. If it needs an answer, we&apos;ll reply to the email on your account.</p>
-          <Button variant="outline" onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>
+          <Button onClick={() => setSent(false)} className="mt-5 h-11 px-5">Send another</Button>
         </div>
       ) : (
         <form onSubmit={send} className="grid gap-6">

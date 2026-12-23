@@ -302,6 +302,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-22: Home says what the app is for.** A new visitor couldn't tell from "3 filler words in 18 seconds." The
+  headline now says what you do and what you get, and the example is labelled "You give your speech" / "You get
+  feedback", with a tip. "How it works" moved up, right under it. **Rule: the first screen says what the app does in
+  plain words; the clever example comes second.** `components/home/hero.tsx`, `components/home/live-demo.tsx`.
+
 - **2026-12-22: Warm up first, and fuller pages.** Warm up moved above Record and Upload in every menu, because it's what
   you do first. Its circle fills the right half of the panel and stays on every step, growing with each tick. Home: one
   question open at a time, teal with its answer under it (five teal bubbles broke the three-tail rule); the three steps
