@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { checkGoals, hasGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
 import { cn } from "@/lib/utils";
+import { topFiller } from "@/lib/metrics/filler-breakdown";
 import { FILLERS_GOOD, FILLERS_HIGH, fillerScore, fillersPerMinute, formatRate, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
 type Band = { to: number; tone: Rating["tone"] };
@@ -58,9 +59,10 @@ type ReadoutProps = {
   target: string;
   gauge?: { value: number; min: number; max: number; bands: Band[] }; // left out when there's nothing to place
   goal?: GoalCheck | null; // the user's own goal for this number (lib/goals), judged now, not when it was saved
+  note?: string | null; // one extra fact under the target (fillers: the most-used word)
 };
 
-function Readout({ help, label, value, unit, rating, target, gauge, goal }: ReadoutProps) {
+function Readout({ help, label, value, unit, rating, target, gauge, goal, note }: ReadoutProps) {
   return (
     <div className="text-center">
       <div className="mb-4 flex items-center justify-center gap-1 pl-9"><p className="text-lg font-semibold">{label}</p><HelpTip topic={help} /></div>
@@ -76,6 +78,7 @@ function Readout({ help, label, value, unit, rating, target, gauge, goal }: Read
       <p className="mt-4 text-lg font-semibold">{rating.label}</p>
       {/* the goal: one size up from a caption so it gets read, still muted so the number stays the star */}
       <p className="mt-0.5 text-base text-muted-foreground">{target}</p>
+      {note && <p className="mx-auto mt-2 max-w-[28ch] text-base text-pretty">{note}</p>}
       {/* the personal goal sits beside the coaching target: hit or miss in words, with an icon, never colour alone */}
       {goal && (
         <p className="mt-2 flex items-start justify-center gap-1.5 text-base">
@@ -142,6 +145,8 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         // the dial shows what the rating was judged on: a take under 30 seconds counts as 30 (lib/metrics/filler-rate.ts)
         gauge={fillerMs > 0 ? { value: fillerScore(metrics.fillerCount, fillerMs) ?? 0, min: 0, max: 12, bands: FILLER_BANDS } : undefined}
         goal={checks?.fillers}
+        // the most-used word, only when it clearly leads; the breakdown further down has every word
+        note={topFiller(metrics.fillers)?.sentence}
       />
       <Readout
         help="pauses"

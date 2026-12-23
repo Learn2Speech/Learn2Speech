@@ -110,6 +110,7 @@ const HELP = {
     points: [
       ["The dial shows fillers per minute,", "so a long speech isn't judged harder than a short one. 2 or fewer is few."],
       ["Minutes run from your first word to your last,", "so silence before you start doesn't count. Under 30 seconds there's no rate: too short to be fair."],
+      ["Under the dial:", "your most-used filler word, once you have 5 or more and one word is at least half of them and twice the next."],
       ["Not counted:", "words like “like” and “you know”, because they're often used correctly."],
     ],
   },
