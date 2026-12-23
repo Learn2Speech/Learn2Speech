@@ -55,6 +55,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!new RegExp(`^${user.id}/[0-9a-f-]{36}\\.[a-zA-Z0-9]{1,5}$`).test(data.file_path)) {
         return Response.json({error: "Recording not found."}, {status: 404});
     }
+    // Already finished: the connection dropped while the browser waited, and they pressed the button again. Nothing is counted.
+    if (data.status === "done") return Response.json({ok: true})
     // Every server key the analysis needs, checked BEFORE anything starts. A missing one would otherwise
     // crash with no message, or fail halfway (after AssemblyAI was already paid for). The recording stays
     // "uploaded", so it can be analyzed once the key is added. Only the NAMES are logged, never values.

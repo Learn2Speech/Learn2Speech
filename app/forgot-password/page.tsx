@@ -4,6 +4,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
+import {BLANK_PASSWORD, codeDigits} from "@/lib/form-checks";
 import {createClient} from "@/lib/supabase";
 import AuthCard, {AuthMessage} from "@/components/auth/auth-card";
 import PasswordInput from "@/components/auth/password-input";
@@ -47,6 +48,10 @@ export default function ForgotPasswordPage() {
             setErrorMessage("The two passwords don't match.");
             return;
         }
+        if (!password.trim()) {
+            setErrorMessage(BLANK_PASSWORD);
+            return;
+        }
         setLoading(true);
         // The code proves they own the email; it also logs them in so updateUser is allowed.
         const {error: codeError} = await supabase.auth.verifyOtp({email: sentTo, token: code, type: "recovery"});
@@ -81,8 +86,8 @@ export default function ForgotPasswordPage() {
                     <div className="space-y-2">
                         <Label htmlFor="code">Code</Label>
                         {/* keep only digits, so a pasted "123 456" still works */}
-                        <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                            id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                        <Input value={code} onChange={(e) => setCode(codeDigits(e.target.value))}
+                            id="code" inputMode="numeric" autoComplete="one-time-code"
                             pattern="[0-9]{6}" title="The 6 digits from the email" required
                             className="h-10 text-center text-lg tabular-nums tracking-[0.5em]" />
                     </div>

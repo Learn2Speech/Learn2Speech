@@ -37,10 +37,12 @@ import LiveFillerCounter from "@/components/live-fillers/live-filler-counter";
 import {useLiveFillers} from "@/components/live-fillers/use-live-fillers";
 import RedoBanner from "@/components/redo/redo-banner";
 import {useRedo} from "@/components/redo/use-redo";
+import FilePreview from "@/components/practice/file-preview";
+import {useLeaveWarning} from "@/components/leave-page";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
 import VolumeBars from "@/components/record/volume-bars";
 import MicCheck from "@/components/record/mic-check";
-import {MIC_BLOCKED, MicPermissionNote, useMicPermission} from "@/components/record/mic-permission";
+import {micProblem, MicPermissionNote, useMicPermission} from "@/components/record/mic-permission";
 import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
 import TopicReel from "@/components/impromptu/topic-reel";
 import {formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, randomTopic, type ImpromptuInfo, type SpeechLength} from "@/lib/impromptu/topics";
@@ -84,7 +86,6 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [now, setNow] = useState(0);
     const [limit, setLimit] = useState(MAX_SECONDS);
     const [file, setFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState("");
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
     const rays = useRef<SVGSVGElement>(null); // the lines around the dial, moved by your voice
@@ -111,7 +112,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
         redoTopic: earlier && !earlier.impromptu ? earlier.topic : undefined,
         // free practice asks for the topic when the page opens, like Upload (a redo brings its own topic)
-        askOnStart: mode === "free", holdTopicPopup: redoFlow.loading || !!redoFlow.redo, setBusy, setMessage,
+        askOnStart: mode === "free", holdTopicPopup: redoFlow.loading || !!redoFlow.redo, setBusy, setMessage, onSent: clearTake,
     });
     // impromptu: the "how it works" popup, shown once per device and again from its button
     // closing it (with a click, so the reel's ticks can play) draws the first topic
@@ -134,9 +135,11 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             leftRef.current = true;
             holdSounds(false);
             recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
+            // the page stays in memory: without this, coming back would try to record with the mic that was just turned off
+            setPhase((p) => (p === "thinking" ? "idle" : p));
         };
     }, []);
-    useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+    useLeaveWarning(phase !== "idle" || file !== null);
 
     // Starts the recorder that start() already set up (right away, or when thinking time ends)
     const beginRecording = useCallback((target: number | null) => {
@@ -174,7 +177,6 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     // Throws away the last take (used when the topic, length or mode changes, so a take always matches what's on screen)
     function clearTake() {
         setFile(null);
-        setPreviewUrl("");
         setNow(0);
         setPhaseStart(0);
     }
@@ -185,7 +187,15 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         clearTake();
     }
 
+    // one start at a time: a quick second press would open a second microphone that nothing turns off
+    const startingRef = useRef(false);
     async function start() {
+        if (startingRef.current) return;
+        startingRef.current = true;
+        try { await openMicAndStart(); } finally { startingRef.current = false; }
+    }
+
+    async function openMicAndStart() {
         setMessage("");
         clearTake();
         const impromptu: ImpromptuInfo | null = mode === "impromptu" && topic ? {topic, targetSeconds: length} : null;
@@ -198,8 +208,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         let stream: MediaStream;
         try {
             stream = await navigator.mediaDevices.getUserMedia({audio: true});
-        } catch {
-            setMessage(MIC_BLOCKED);
+        } catch (err) {
+            setMessage(micProblem(err));
             return;
         }
         // they left while the "allow microphone?" prompt was open: don't leave the mic on
@@ -226,7 +236,6 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             const prefix = impromptu ? "impromptu" : "recording";
             const recorded = new File(chunks, `${prefix}-${new Date().toISOString().slice(0, 16).replace("T", " ")}.${format.extension}`, {type: format.type});
             setFile(recorded);
-            setPreviewUrl(URL.createObjectURL(recorded));
             setNow(Date.now());
             setPhase("idle");
         };
@@ -378,7 +387,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                 )}
                                 {file && !active && (
                                     <div ref={bringIntoView} className="w-full max-w-lg scroll-mb-28 space-y-4 text-left">
-                                        {previewUrl && <audio controls src={previewUrl} className="w-full" />}
+                                        <FilePreview file={file} label="Your recording" />
                                         {topicFlow.nameField}
                                         <Button onClick={() => topicFlow.getFeedback()} disabled={busy} className="h-12 w-full text-base">
                                             {busy ? "Working..." : "Get feedback"}

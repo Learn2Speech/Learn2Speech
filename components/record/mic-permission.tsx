@@ -10,6 +10,14 @@ import {Mic, MicOff} from "lucide-react";
 export const MIC_BLOCKED =
     "Your browser is blocking the microphone for this site. Click the icon to the left of the web address, set Microphone to Allow, then reload the page.";
 
+// why the microphone didn't open: blocked, not there, or busy in another app
+export function micProblem(err: unknown): string {
+    const name = err instanceof Error ? err.name : "";
+    if (name === "NotFoundError") return "We can't find a microphone. Plug one in, or upload a file instead.";
+    if (name === "NotReadableError") return "Another app may be using your microphone. Close it, then try again.";
+    return MIC_BLOCKED;
+}
+
 export function useMicPermission() {
     const [state, setState] = useState<PermissionState | null>(null);
     useEffect(() => {

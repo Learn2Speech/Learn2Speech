@@ -4,6 +4,7 @@
 // (when someone signed up earlier but never typed their code).
 import {useState} from "react";
 import {useRouter} from "next/navigation";
+import {authErrorText, codeDigits} from "@/lib/form-checks";
 import {createClient} from "@/lib/supabase";
 import {AuthMessage} from "@/components/auth/auth-card";
 import {Button} from "@/components/ui/button";
@@ -38,7 +39,7 @@ export default function VerifyCodeForm({email, note}: VerifyCodeFormProps) {
             // otp_expired is what Supabase says for both a wrong code and an old one
             setErrorMessage(error.code === "otp_expired"
                 ? "That code is wrong or has expired. Check the newest email, or send a new code."
-                : error.message);
+                : authErrorText(error));
         } else {
             // leave verifying on, so the button stays disabled while the next page loads
             router.push("/");
@@ -55,7 +56,7 @@ export default function VerifyCodeForm({email, note}: VerifyCodeFormProps) {
         if (error) {
             setErrorMessage(error.code === "over_email_send_rate_limit"
                 ? "Please wait a minute before asking for another code."
-                : error.message);
+                : authErrorText(error));
         } else {
             setCode("");
             setInfoMessage("New code sent. Only the newest code works.");
@@ -71,8 +72,8 @@ export default function VerifyCodeForm({email, note}: VerifyCodeFormProps) {
             <div className="space-y-2">
                 <Label htmlFor="code">Code</Label>
                 {/* keep only digits, so a pasted "123 456" still works */}
-                <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                    id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                <Input value={code} onChange={(e) => setCode(codeDigits(e.target.value))}
+                    id="code" inputMode="numeric" autoComplete="one-time-code"
                     pattern="[0-9]{6}" title="The 6 digits from the email" required
                     className="h-10 text-center text-lg tabular-nums tracking-[0.5em]" />
             </div>

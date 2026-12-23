@@ -2,6 +2,7 @@
 // newest on the right. Each column says where you are now and whether that's better or worse than your
 // first recording, so the chart answers "am I improving?" without reading the bars. The pace chart shows
 // the target range as a teal band (the same 120–160 range the results gauge uses). Plain SVG, no library.
+import LocalDate from "@/components/local-date";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import { DEFAULT_PACE } from "@/lib/topic/speech-types";
 import { cn } from "@/lib/utils";
@@ -66,7 +67,7 @@ function summary(directions: { name: string; direction: Direction }[]): string {
   return "About the same as your first recording. Try one tip from your latest feedback in your next practice.";
 }
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const shortDate = (iso: string) => <LocalDate iso={iso} month="short" day="numeric" />;
 
 // className: lets History drop the bottom margin when the chart sits in the pinnable wrapper
 export default function ProgressChart({ points, title = "Your progress", className }: { points: ProgressPoint[]; title?: string; className?: string }) {

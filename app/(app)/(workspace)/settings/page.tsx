@@ -7,6 +7,7 @@ import GoalsRow from "@/components/goals/goals-row";
 import PageHeader from "@/components/page-header";
 import RemindersRow from "@/components/reminders/reminders-row";
 import AccountSettings from "@/components/settings/account-settings";
+import DownloadData from "@/components/settings/download-data";
 import { LookSettings, PracticeSettings, WeeklyGoal } from "@/components/settings/preferences";
 import { Skeleton } from "@/components/ui/skeleton";
 import { readGoals } from "@/lib/goals/goals";
@@ -45,7 +46,8 @@ async function SettingsContent() {
           <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user.email ?? null} />
         </div>
       </Section>
-      <Section id="account" title="Account"><AccountSettings email={user.email ?? ""} hasPassword={hasPassword} /></Section>
+      <Section id="data" title="Your data"><DownloadData /></Section>
+      <Section id="account" title="Account"><AccountSettings email={user.email ?? ""} hasPassword={hasPassword} provider={user.app_metadata?.provider === "apple" ? "Apple" : "Google"} /></Section>
     </div>
   );
 }
