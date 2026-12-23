@@ -18,6 +18,7 @@ export const SETTINGS = {
   live_fillers_impromptu: { key: "l2s-live-fillers-impromptu", valid: onOff },
   hide_duplicates: { key: "l2s-hide-duplicates", valid: onOff },
   pin_chart: { key: "l2s-pin-chart", valid: onOff },
+  qa_voice: { key: "l2s-qa-voice", valid: onOff }, // the Q&A coach speaks out loud (on unless turned off)
 } as const;
 export type SettingName = keyof typeof SETTINGS;
 export type Settings = Partial<Record<SettingName, string>>;

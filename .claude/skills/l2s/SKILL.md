@@ -302,6 +302,14 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-23: Q&A coach, and the one blue.** Q&A practice after an impromptu run is a full-screen page with no top
+  bar (`app/questions/[id]`), so nothing competes with the question; Exit goes back. The coach is the logo with a
+  **blue glow** (`--aura`, `bg-aura`): a deliberate exception to the palette, the product owner's call, used nowhere
+  else. It marks the coach as someone talking with you. Five states (idle, speaking, listening, thinking, reacting;
+  `.coach` in globals.css), all said in words for screen readers, and different without motion too. The question is
+  the h1, the reaction a coach bubble, the stronger answer a teal "you" bubble. **Rule: never open the microphone while
+  the app is speaking; open it in the beat before recording, so recording starts at once.** `components/qa/*`.
+
 - **2026-12-22: Home says what the app is for.** A new visitor couldn't tell from "3 filler words in 18 seconds." The
   headline now says what you do and what you get, and the example is labelled "You give your speech" / "You get
   feedback", with a tip. "How it works" moved up, right under it. **Rule: the first screen says what the app does in

@@ -22,6 +22,8 @@ import { isStuck, type Recording } from "@/lib/recording-types";
 import RetryAnalysisButton from "@/components/results/retry-analysis-button";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
 import { readGoals } from "@/lib/goals/goals";
+import QaEntry from "@/components/qa/qa-entry";
+import { qaOverview } from "@/lib/qa/load";
 
 // Tab title = the recording's file name, or "Page not found" when the row doesn't exist or isn't yours
 // (Row Level Security hides other people's). One small extra query; the page below already loads at request time.
@@ -104,6 +106,8 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     // personal goals, judged now (lib/goals): changing a goal re-judges old recordings without re-analyzing them
     const { data: { user } } = await supabase.auth.getUser();
     const goals = readGoals(user?.user_metadata?.goals);
+    // Q&A practice (lib/qa): impromptu runs only, because their topic comes from our own list
+    const qa = impromptu && user ? await qaOverview(supabase, user.id, recording.id) : null;
     // the share card (components/results/share-card.tsx): numbers only, made in the browser
     const typedTopic = !impromptu && recording.feedback.topic ? recording.feedback.topic : null;
     const share = (
@@ -129,7 +133,8 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
           previous && <SinceLastTime current={recording.metrics} previous={previous} />
         )}
         <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
-          createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name} />
+          createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name}
+          qa={qa && <QaEntry recordingId={recording.id} active={qa.active} done={qa.done} flags={qa.flags} left={qa.left} />} />
         {/* the moment people have an opinion about the feedback, so ask here */}
         <p className="mt-14 text-muted-foreground print:hidden">
           Does this feedback look right? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Tell us</Link>, or{" "}
