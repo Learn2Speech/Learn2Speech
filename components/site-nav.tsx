@@ -2,12 +2,12 @@
 // Top bar on every main page: the logo, Practice (menu), History and Progress on the left; Help (menu), sound, theme and account on the right.
 // They are the same on every page and at every width, also where the side menu repeats them
 // (components/workspace-menu.tsx), so people never have to go home to find their way.
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/app/auth-button";
 import Logo, { LogoMark } from "@/components/brand/logo";
-import { HELP, OTHER_WAYS, OWN_SPEECH, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
+import { HELP, OTHER_WAYS, OWN_SPEECH, TIP_PAGES, WARM_UP, YOURS, type NavItem } from "@/components/nav-links";
 import ThemeToggle from "@/components/theme-toggle";
 import { SoundToggle } from "@/components/ui-sounds";
 import { ChevronDown } from "lucide-react";
@@ -77,12 +77,46 @@ function NavLinks({ activePath }: { activePath: string | null }) {
   );
 }
 
+// "Speaking tips" opens its list in place: the subjects stay hidden until it's pressed, and the menu stays open.
+// The state lives in here so the list is closed again next time the menu opens.
+function TipsRows({ hub: { title, href, Icon, hint }, isActive }: { hub: NavItem; isActive: (href: string) => boolean }) {
+  const [open, setOpen] = useState(false);
+  const link = (to: string, label: string) => (
+    <DropdownMenuItem key={to} data-sound="select" className="cursor-pointer rounded-full px-3 py-1.5 text-sm"
+      render={<Link href={to} prefetch={false} aria-current={isActive(to) && to !== href ? "page" : undefined} />}>
+      {label}
+    </DropdownMenuItem>
+  );
+  return (
+    <>
+      <DropdownMenuItem data-sound="pop" closeOnClick={false} aria-expanded={open} onClick={() => setOpen(!open)}
+        className="cursor-pointer gap-3 rounded-2xl px-3 py-2 text-base">
+        <Icon aria-hidden="true" className="size-5 text-brand" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">{title}</span>
+          <span className="block text-sm text-muted-foreground">{hint}</span>
+        </span>
+        <ChevronDown aria-hidden="true" className={cn("size-4 transition-[rotate] duration-200", open && "rotate-180")} />
+      </DropdownMenuItem>
+      {/* two a row so the menu stays short; the hub itself comes first */}
+      {open && (
+        <div className="mb-1 ml-8 grid grid-cols-2">
+          {link(href, "All tips")}
+          {TIP_PAGES.map((tip) => link(tip.href, tip.title))}
+        </div>
+      )}
+    </>
+  );
+}
+
 function HelpMenu({ activePath }: { activePath: string | null }) {
   const isActive = (href: string) => !!activePath?.startsWith(href);
   return (
     <nav aria-label="Help">
-      <Menu label="Help" align="end" active={HELP.some((p) => isActive(p.href))}>
-        {HELP.map((item) => <MenuRow key={item.href} item={item} active={isActive(item.href)} />)}
+      <Menu label="Help" align="end" active={[...HELP, ...TIP_PAGES].some((p) => isActive(p.href))}>
+        {HELP.map((item) => item.href === "/tips"
+          ? <TipsRows key={item.href} hub={item} isActive={isActive} />
+          : <MenuRow key={item.href} item={item} active={isActive(item.href)} />)}
       </Menu>
     </nav>
   );
@@ -116,7 +150,7 @@ export default function SiteNav() {
           </Suspense>
           <SoundToggle />
           {/* the smallest phones have no room for it; the site follows the phone's own light or dark setting there */}
-          <span className="contents max-[359px]:hidden [&>button]:max-sm:w-8"><ThemeToggle /></span>
+          <span className="contents max-[360px]:hidden [&>button]:max-sm:w-8"><ThemeToggle /></span>
           <AuthButton />
         </div>
       </div>

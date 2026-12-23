@@ -14,6 +14,7 @@ import type { Recording } from "@/lib/recording-types";
 import { readGoals } from "@/lib/goals/goals";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await connection(); // the Supabase client reads the clock, which Next only allows at request time
   const { id } = await params;
   const supabase = await createServerSupabase();
   const { data } = await supabase.from("recordings").select("original_name").eq("id", id).maybeSingle();

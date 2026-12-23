@@ -12,6 +12,7 @@ const COLUMNS = [
   ] },
   { title: "Learn2Speech", links: [
     { title: "Tutorial", href: "/demo" },
+    { title: "Speaking tips", href: "/tips" },
     { title: "About", href: "/about" },
     { title: "Support us", href: "/support" },
     { title: "Contact us", href: "/contact" },

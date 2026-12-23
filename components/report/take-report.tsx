@@ -13,6 +13,7 @@ import { AI_NOTE, clock, METHOD_NOTE, metricLines } from "@/lib/report/report";
 import { paceConsistency } from "@/lib/metrics/pace-consistency";
 import { pauseQuality } from "@/lib/metrics/pause-quality";
 import { longestCleanStretch } from "@/lib/metrics/clean-stretch";
+import { impromptuTime, scriptTime } from "@/lib/metrics/time-target";
 
 type Done = Recording & { metrics: NonNullable<Recording["metrics"]>; feedback: NonNullable<Recording["feedback"]>; transcript: NonNullable<Recording["transcript"]> };
 
@@ -42,8 +43,11 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
   const kind = impromptu ? `Impromptu, ${formatClock(impromptu.targetSeconds)} target` : feedback.script ? "Practice with a script" : typedTopic ? `Practice: ${typeInfo!.label.toLowerCase()}` : "Free practice";
   const topic = impromptu?.topic ?? typedTopic?.topic ?? null;
   const clean = longestCleanStretch(metrics, transcript.words);
-  const top = topFiller(metrics.fillers);
+  // against the target length: impromptu and script runs only (the same length the results page and the rating use)
+  const time = impromptu ? impromptuTime(transcript.durationMs / 1000, impromptu.targetSeconds)
+    : feedback.script ? scriptTime(transcript.durationMs / 1000, feedback.script.scriptWords, feedback.script.coverage, pace) : null;
   const pauseSplit = pauseQuality(metrics.pauses, transcript.words, typedTopic?.speechType === "dramatic");
+  const top = topFiller(metrics.fillers);
 
   const transcriptSection = (
     <Section title="Transcript">
@@ -62,6 +66,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
           <LocalDate iso={recording.created_at} dateStyle="long" /> · {clock(durationMs)} long · {kind}
         </p>
         {topic && <p className="mt-2"><span className="text-muted-foreground">Topic: </span>{topic}</p>}
+        {time && <p className="mt-1"><span className="text-muted-foreground">Length: </span>{time.phrase}. <span className="text-muted-foreground">{time.detail}</span></p>}
       </header>
 
       <div className="report-stack space-y-6">

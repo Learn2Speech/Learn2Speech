@@ -3,6 +3,7 @@
 import { Check, X } from "lucide-react";
 import type { ImpromptuCheck, ImpromptuRating, ImpromptuReview as Review } from "@/lib/feedback/types";
 import { formatClock } from "@/lib/impromptu/topics";
+import { impromptuTime } from "@/lib/metrics/time-target";
 import { cn } from "@/lib/utils";
 
 const RATING_LABEL: Record<ImpromptuRating, string> = { strong: "Strong", okay: "Okay", weak: "Needs work" };
@@ -54,6 +55,8 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
   durationMs: number;
   review?: Review;
 }) {
+  // the gap to the target, beside the saved Use of time rating (lib/metrics/time-target.ts), not a second rating
+  const time = impromptuTime(durationMs / 1000, targetSeconds);
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div className="bubble from-coach self-start bg-accent p-6 sm:p-9">
@@ -70,12 +73,12 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
               <Part label="Closing" ok={review.structure.closing} />
             </ul>
           </Row>
-          <Row title="Use of time" detail={`${formatClock(durationMs / 1000)} of ${formatClock(targetSeconds)}`} check={review.timeUse} />
+          <Row title="Use of time" detail={`${formatClock(durationMs / 1000)} of ${formatClock(targetSeconds)}${time ? `, ${time.phrase}` : ""}`} check={review.timeUse} />
         </ul>
       ) : (
         // the feedback came back without the impromptu section (rare): still show the timing we know
         <p className="rounded-[1.75rem] bg-accent p-5 text-muted-foreground">
-          You spoke for {formatClock(durationMs / 1000)} of {formatClock(targetSeconds)}. The topic and structure check wasn&apos;t available for this run.
+          You spoke for {formatClock(durationMs / 1000)} of {formatClock(targetSeconds)}{time ? `: ${time.phrase}` : ""}. The topic and structure check wasn&apos;t available for this run.
         </p>
       )}
     </div>

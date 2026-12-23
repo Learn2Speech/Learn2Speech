@@ -11,9 +11,9 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { checkGoals, hasGoals, type GoalCheck, type Goals } from "@/lib/goals/goals";
 import { cn } from "@/lib/utils";
-import { topFiller } from "@/lib/metrics/filler-breakdown";
 import { pauseQuality } from "@/lib/metrics/pause-quality";
 import type { TranscriptWord } from "@/lib/transcription/types";
+import { topFiller } from "@/lib/metrics/filler-breakdown";
 import { FILLERS_GOOD, FILLERS_HIGH, fillerScore, fillersPerMinute, formatRate, MIN_RATE_MS, rateMs } from "@/lib/metrics/filler-rate";
 
 type Band = { to: number; tone: Rating["tone"] };

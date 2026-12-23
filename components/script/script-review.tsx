@@ -3,8 +3,11 @@
 import { describePace } from "@/lib/metrics/describe";
 import type { ScriptReview as Review } from "@/lib/script/types";
 import type { PaceRange } from "@/lib/topic/speech-types";
+import { scriptTime } from "@/lib/metrics/time-target";
 
-export default function ScriptReview({ review, pace }: { review: Review; pace?: PaceRange }) {
+// durationMs: the take's length, for how long it ran against how long the script takes (lib/metrics/time-target.ts)
+export default function ScriptReview({ review, pace, durationMs }: { review: Review; pace?: PaceRange; durationMs?: number }) {
+  const time = durationMs ? scriptTime(durationMs / 1000, review.scriptWords, review.coverage, pace) : null;
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div>
@@ -13,6 +16,11 @@ export default function ScriptReview({ review, pace }: { review: Review; pace?: 
           You said <span className="text-(--brand) tabular-nums">{review.coverage}%</span> of your script.
         </h2>
         <p className="mt-2 text-muted-foreground tabular-nums">{review.scriptWords} words in the script.</p>
+        {time && (
+          <p className="mt-4 max-w-[52ch] text-lg">
+            <span className="font-semibold">Length: {time.phrase}.</span> <span className="text-muted-foreground">{time.detail}</span>
+          </p>
+        )}
         {review.comment && <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">{review.comment}</p>}
       </div>
 
