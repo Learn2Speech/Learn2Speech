@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* the page column (max-w-7xl): every page, the top bar and the footer use it */
+  --container-7xl: 90rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--teal-mark);
@@ -364,6 +366,11 @@
 /* bars fixed to the bottom (tutorial bar, cookie notice) must never cover the footer or a focused
    item: room below the page, and Tab scrolls focused items clear of them. Their heights come from
    components/use-bar-height.ts. The sticky top bar (h-14) gets the same at the top for Shift+Tab. */
+/* Big monitors: every size in the app is in rem, so growing the base size grows the whole app and it keeps filling about
+   86% of the screen. Never below the reader's own text size (100%); the vh part stops a wide, short window from
+   pushing the main button off the screen. */
+@media screen { html { font-size: max(100%, min(0.96vw, 1.9vh)); } }
+
 html {
   scroll-padding-top: 4.5rem;
   scroll-padding-bottom: calc(var(--tour-h, 0px) + var(--notice-h, 0px) + 1rem);

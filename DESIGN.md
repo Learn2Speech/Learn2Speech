@@ -159,7 +159,8 @@ page, whose letters squeeze and stretch with speed.
 
 ## Layout
 
-One 80rem column with 24px gutters. Practice pages have a side menu on wide screens and a switch on phones. Results
+One 90rem column with 24px gutters. On monitors wider than about 1670px the base text size grows with the screen, so the
+whole app scales up instead of sitting small in the middle. Practice pages have a side menu on wide screens and a switch on phones. Results
 pair a wide column (timeline, words, transcript) with a narrow one (what to work on, what went well, drills). Sections
 are separated by space, not lines. On phones everything stacks in reading order.
 

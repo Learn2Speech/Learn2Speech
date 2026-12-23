@@ -61,6 +61,8 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - **Workspace.** The pages people practice with live in `app/(app)/(workspace)/`: Warm up, Record, Upload, Impromptu,
   History, Progress. Wide screens get `WorkspaceMenu` on the left; phones get `PracticeSwitch` on the practice pages.
   Page root: `<main className="w-full py-8 sm:py-10">` (the layout already has the width and the gutters).
+- **Big monitors.** `html` in `app/globals.css` grows the base size with the screen, so size things in rem (normal Tailwind
+  classes), not px: a px size stays small while everything around it grows. `max-w-7xl` is 90rem here.
 - **Other pages.** `mx-auto w-full max-w-7xl px-6 py-12 sm:py-20`. Long reading pages (Privacy, Terms, Accessibility) use
   `ReadingPage`: contents on the left, text at most 70 characters wide.
 - **Page header.** `PageHeader` (`components/page-header.tsx`): one h1 and one muted sentence. Exactly one h1 per page.
