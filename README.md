@@ -4,7 +4,7 @@ A speech coaching web app for the 2026 Congressional App Challenge. Upload a rec
 yourself speaking and get your transcript, your pace (words per minute), your filler words
 and long pauses, and personal coaching feedback.
 
-**Live app:** https://learn2speech.vercel.app
+**Live app:** https://www.learn2speech.com
 
 ## What it does
 1. **Sign up / log in** with email and password.

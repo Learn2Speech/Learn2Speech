@@ -15,7 +15,7 @@ export default function Hero() {
           <span className="block">Practice your speech.</span> <span className="block">Get feedback in minutes.</span>
         </h1>
         <p className="mt-6 max-w-[42ch] text-lg text-muted-foreground">
-          Learn2Speech is a speech coach in your browser. Record or upload a speech, and it counts your filler words and
+          Learn2Speech is a public speaking coach in your browser. Record or upload a speech, and it counts your filler words and
           long pauses, measures your pace, and tells you what to fix.
         </p>
         {/* prefetch={false}: these pages need a login, see the note in components/site-nav.tsx */}

@@ -6,7 +6,10 @@ import { ExternalLink, Play } from "lucide-react";
 import Waveform from "@/components/brand/waveform";
 import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/home/sample-result";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description: "Learn2Speech is a public speaking practice app made by two students. See who it is for, what feedback you get and what happens to your recordings.",
+};
 
 const VIDEO_URL = "https://www.youtube.com/watch?v=4IKF0R3xr6Y";
 
