@@ -2,6 +2,7 @@
 // The "Delete account" popup, opened from the account menu. Typing the word guards against a stray click,
 // since nothing can be brought back (app/api/account/route.ts).
 import {useState} from "react";
+import {leaveNow} from "@/components/leave-page";
 import {OFFLINE} from "@/lib/form-checks";
 import {createClient} from "@/lib/supabase";
 import {Button} from "@/components/ui/button";
@@ -38,8 +39,7 @@ export default function DeleteAccountDialog({open, onClose}: {open: boolean; onC
         }
         // the account is gone, so only this browser's saved login needs clearing
         await createClient().auth.signOut({scope: "local"});
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/"); // full reload, so no page keeps the old account's data
+        leaveNow("/"); // full reload, so no page keeps the old account's data
     }
 
     return (
