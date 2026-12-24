@@ -37,7 +37,7 @@ type ResultsViewProps = {
   previous?: Previous | null;
   recordingId?: string; // turns on the transcript's player (real results only)
   name?: string;        // the recording's name, for the downloaded transcript
-  qa?: React.ReactNode; // impromptu runs: "Ready for questions?" (components/qa/qa-entry.tsx), right after the numbers
+  qa?: React.ReactNode; // finished recordings: "Ready for questions?" (components/qa/qa-entry.tsx), right after the numbers
 };
 
 export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name, qa }: ResultsViewProps) {

@@ -9,14 +9,19 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
-// Q&A is offered on finished impromptu runs only: their topic comes from our own list, never typed text
+export const MAX_TOPIC_CHARS = 200;
+
+// Q&A is offered on every finished recording with words: impromptu runs (topic from our own list), and Record or
+// Upload (the topic the person typed, which the topic check already passed, or none: the coach works it out from
+// the speech). A typed topic is cleaned and capped, and the prompts treat it as data.
 export async function loadQaRecording(supabase: SupabaseClient, id: string) {
   if (!UUID.test(id)) return null;
-  const { data } = await supabase.from("recordings").select("id, status, topic, target_seconds, transcript").eq("id", id).maybeSingle();
-  const row = data as Pick<Recording, "id" | "status" | "topic" | "target_seconds" | "transcript"> | null;
-  const impromptu = row ? impromptuFromRow(row) : null;
-  if (!row || row.status !== "done" || !impromptu || !row.transcript) return null;
-  return { id: row.id, topic: impromptu.topic, speech: row.transcript.text };
+  const { data } = await supabase.from("recordings").select("id, status, topic, target_seconds, transcript, feedback").eq("id", id).maybeSingle();
+  const row = data as Pick<Recording, "id" | "status" | "topic" | "target_seconds" | "transcript" | "feedback"> | null;
+  if (!row || row.status !== "done" || !row.transcript?.text?.trim()) return null;
+  const typed = (row.feedback as { topic?: { topic?: unknown } } | null)?.topic?.topic;
+  const topic = impromptuFromRow(row)?.topic ?? (typeof typed === "string" ? cleanText(typed).slice(0, MAX_TOPIC_CHARS) || null : null);
+  return { id: row.id, topic, speech: row.transcript.text };
 }
 
 // The saved questions, checked before use (the column is jsonb)

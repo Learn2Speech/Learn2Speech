@@ -36,7 +36,7 @@ const RING = 2 * Math.PI * 54;
 
 export type SessionProps = {
   recordingId: string;
-  topic: string;
+  topic: string | null; // none for a Record or Upload recording without a topic
   round: (RoundRow & { answers: AnswerRow[] }) | null; // an unfinished round to resume, or a finished one to review
   flagged: string[]; // the flagged questions of this speech
   left: QaLeft;
@@ -489,7 +489,7 @@ function viewOfPartial(p: PartialEvaluation): View {
 }
 
 function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left, flaggedCount, starting, preferFlagged, onStart, problem, focusRef, voice, onVoice }: {
-  topic: string; difficulty: Difficulty; setDifficulty: (d: Difficulty) => void; count: RoundSize; setCount: (n: RoundSize) => void;
+  topic: string | null; difficulty: Difficulty; setDifficulty: (d: Difficulty) => void; count: RoundSize; setCount: (n: RoundSize) => void;
   sizes: RoundSize[]; left: QaLeft; flaggedCount: number; starting: boolean; preferFlagged: boolean;
   onStart: (fromFlags: boolean) => void; problem: Problem | null; focusRef: React.RefObject<HTMLHeadingElement | null>;
   voice: CoachVoice; onVoice: () => void;
@@ -503,7 +503,7 @@ function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left,
     <div className="space-y-5 sm:space-y-7">
       <div className="text-center">
         <h1 ref={focusRef} tabIndex={-1} className="text-3xl font-bold outline-none sm:text-4xl">Ready for questions?</h1>
-        <p className="mx-auto mt-2 max-w-[50ch] text-muted-foreground">About your speech on &ldquo;{topic}&rdquo;. The coach asks out loud, you answer out loud.</p>
+        <p className="mx-auto mt-2 max-w-[50ch] text-muted-foreground">{topic ? <>About your speech on &ldquo;{topic}&rdquo;.</> : "About the speech you just practiced."} The coach asks out loud, you answer out loud.</p>
       </div>
       <div className="space-y-5 rounded-[1.75rem] bg-accent p-5 sm:space-y-6 sm:p-8">
         <div className="space-y-2">

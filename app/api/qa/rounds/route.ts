@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
   const difficulty = body.difficulty;
   const recording = await loadQaRecording(supabase, body.recordingId);
-  if (!recording) return json({ error: "Questions are only for finished impromptu runs." }, 404);
+  if (!recording) return json({ error: "Questions are only for finished recordings with words in them." }, 404);
   const missing = ["SUPABASE_SERVICE_ROLE_KEY", "ASSEMBLYAI_API_KEY", "ANTHROPIC_API_KEY"].filter((name) => !process.env[name]);
   if (missing.length) {
     console.error(`Q&A is not set up: missing ${missing.join(", ")}.`);
