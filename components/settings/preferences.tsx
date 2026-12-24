@@ -1,7 +1,10 @@
 "use client"; // switches that change right away
 // The Settings page's own controls. Each one reads and writes the same setting as the control on the page it belongs to.
-import { useId } from "react";
-import { Minus, Plus } from "lucide-react";
+import { useId, useState } from "react";
+import { AudioLines, Minus, Plus } from "lucide-react";
+import { useCoachVoice } from "@/components/qa/use-coach-voice";
+import VoicePanel from "@/components/qa/voice-panel";
+import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
 import { setSetting, useSetting } from "@/components/settings/use-setting";
 import { useWeeklyGoal } from "@/components/streak/use-weekly-goal";
@@ -75,6 +78,25 @@ export function PracticeSettings() {
       <Switch name="live_fillers_free" startsOn={false} label="Live filler counter in Record"
         hint="Either counter only starts by itself if your browser can listen without sending your voice anywhere. Otherwise, turn it on when you record." />
       <Switch name="space_shortcut" label="Space bar starts and stops recording" hint="Only on a keyboard, on Record and Impromptu." />
+      <QaVoice />
+    </div>
+  );
+}
+
+// The Q&A coach's voice: which one, and whether it speaks at all (the same panel as on the Q&A page)
+function QaVoice() {
+  const voice = useCoachVoice();
+  const [open, setOpen] = useState(false);
+  const name = !voice.on ? "Off" : voice.voices.find((v) => v.id === voice.choice)?.name
+    ?? (voice.choice.startsWith("device:") ? voice.choice.slice(7) : "This device's voice");
+  return (
+    <div className={ROW}>
+      <div>
+        <p className="text-base font-medium">Q&amp;A coach&apos;s voice</p>
+        <p className="text-sm text-muted-foreground">{name}</p>
+      </div>
+      <Button variant="outline" className="border-foreground/30!" onClick={() => setOpen(true)}><AudioLines /> Change</Button>
+      <VoicePanel voice={voice} open={open} onOpenChange={setOpen} />
     </div>
   );
 }

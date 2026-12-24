@@ -323,6 +323,22 @@ old look, so take the reasons from them, not the styling.
   once, when you can see it, with Stop and Play again (it used to loop with no way to stop). "How it works" opens by saying what the app is.
   **Rules: sections on public pages get `py-12 sm:py-16`, no more; no column with only a heading in it; anything that moves by
   itself for over 5 seconds needs a stop button.** `components/home/*`, `app/(app)/page.tsx`.
+- **2026-12-23: Q&A feedback you can learn from, and a voice picker.** The coach's reply fills in while it's written
+  (no blank wait): the reaction bubble, "What you said" (folded, the line to fix marked), scores and a 7-item
+  checklist side by side, What worked / Fix this first (with "You said / Try"), a teal model answer labelled Point,
+  Reason, Example, Close with Hear it, and Practice this. The coach reacts once per answer: a hop (great), a nod
+  (good), a thoughtful tilt (needs work), said in words under it too; off with reduced motion. The summary leads with
+  "Your plan for next time" (teal, 3 numbered steps), then the checklist as bars, weakest first, then every answer
+  as a fold-out. Voice: a picker dialog (natural voices first, each with Hear, then the device's own voices marked
+  robotic), opened from "Voice" in the top bar; on phones the setup row is left out so Start stays on screen.
+  `components/qa/qa-session.tsx`, `voice-panel.tsx`, `coach.tsx`, `app/globals.css`.
+- **2026-12-23: Q&A coach, and the one blue.** Q&A practice after an impromptu run is a full-screen page with no top
+  bar (`app/questions/[id]`), so nothing competes with the question; Exit goes back. The coach is the logo with a
+  **blue glow** (`--aura`, `bg-aura`): a deliberate exception to the palette, the product owner's call, used nowhere
+  else. It marks the coach as someone talking with you. Five states (idle, speaking, listening, thinking, reacting;
+  `.coach` in globals.css), all said in words for screen readers, and different without motion too. The question is
+  the h1, the reaction a coach bubble, the stronger answer a teal "you" bubble. **Rule: never open the microphone while
+  the app is speaking; open it in the beat before recording, so recording starts at once.** `components/qa/*`.
 - **2026-12-23: Home slogan.** "Build the confidence behind every great speech." plus one short line (product owner's pick). The
   example beside it and "How it works" say what the app does, so don't add that back under the slogan.
 - **2026-12-23: Calmer practice pages.** They felt cluttered. The side menu hides (its button stays; the choice follows the

@@ -59,6 +59,21 @@ async function allRecordings(supabase: SupabaseClient): Promise<Recording[]> {
   }
 }
 
+// Q&A practice (lib/qa): rounds, answers (text only: answer audio is never stored) and flagged questions
+async function allQa(supabase: SupabaseClient) {
+  const all = async (table: string) => {
+    const rows: object[] = [];
+    while (true) {
+      const { data, error } = await supabase.from(table).select("*").order("created_at").order("id").range(rows.length, rows.length + PAGE - 1);
+      if (error) throw new Error("Couldn't load your Q&A practice.");
+      rows.push(...data);
+      if (data.length < PAGE) return rows;
+    }
+  };
+  const [rounds, answers, flagged] = await Promise.all([all("qa_rounds"), all("qa_answers"), all("qa_flags")]);
+  return { rounds, answers, flagged };
+}
+
 // missing: the files that couldn't be downloaded (also listed inside the zip)
 export async function buildDownload(supabase: SupabaseClient, onProgress: (done: number, total: number) => void): Promise<{ zip: Blob; missing: string[] }> {
   const { data: { user } } = await supabase.auth.getUser();
@@ -80,7 +95,8 @@ export async function buildDownload(supabase: SupabaseClient, onProgress: (done:
     recordings.push({ folder, ...row });
   }
   const account = { email: user.email, created_at: user.created_at, settings_and_goals: user.user_metadata };
-  await zip.add("data.json", JSON.stringify({ downloaded_at: now.toISOString(), account, recordings }, null, 2), now);
+  const questions = await allQa(supabase);
+  await zip.add("data.json", JSON.stringify({ downloaded_at: now.toISOString(), account, recordings, questions }, null, 2), now);
   if (missing.length) await zip.add("missing files.txt", `These files couldn't be downloaded:\r\n${missing.join("\r\n")}\r\n`, now);
   return { zip: zip.finish(), missing };
 }

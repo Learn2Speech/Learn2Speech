@@ -5,6 +5,7 @@
 // Logging in brings the account's settings to the browser; logging out clears them (components/settings/).
 // Add a new one here, then use useSetting(name), and list it in /privacy.
 import { isSpeechLength } from "@/lib/impromptu/topics";
+import { isVoiceSetting } from "@/lib/qa/voices";
 
 const onOff = (v: string) => v === "on" || v === "off";
 export const SETTINGS = {
@@ -19,6 +20,8 @@ export const SETTINGS = {
   hide_duplicates: { key: "l2s-hide-duplicates", valid: onOff },
   side_menu: { key: "l2s-side-menu", valid: onOff }, // off = tucked away; app/layout.tsx reads the key too
   pin_chart: { key: "l2s-pin-chart", valid: onOff },
+  qa_voice: { key: "l2s-qa-voice", valid: onOff }, // the Q&A coach speaks out loud (on unless turned off)
+  qa_voice_id: { key: "l2s-qa-voice-id", valid: isVoiceSetting }, // which voice (lib/qa/voices.ts)
 } as const;
 export type SettingName = keyof typeof SETTINGS;
 export type Settings = Partial<Record<SettingName, string>>;
