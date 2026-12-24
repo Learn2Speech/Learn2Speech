@@ -12,7 +12,7 @@ export default function GlobalNotFound() {
     <>
       <SkipLink />
       <SiteNav />
-      <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+      <div id="main" tabIndex={-1} className="flex min-h-[calc(100svh-4rem)] flex-1 flex-col outline-none">
         <NotFound />
       </div>
       <SiteFooter />

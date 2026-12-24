@@ -5,7 +5,7 @@ Shared plumbing is listed at the bottom.
 
 ## Topic mode (type what your speech is about)
 
-A popup asks for your topic, or you can choose "Go topic-free". Get feedback rejects keysmash topics. An
+Optional: "Add" in the Topic row opens a popup for it (it never opens by itself). Get feedback rejects keysmash topics. An
 accepted topic sets the pace target for that kind of speech and adds tips for that topic.
 
 | Piece | File |
@@ -138,7 +138,7 @@ takes from before it ("not counted last time").
 
 ## Warm-up (pre-speech checklist)
 
-- `/warm-up` (Practice menu "Warm up"; "Warm up first" line under Start on Record and Impromptu). Open to
+- `/warm-up` (Practice menu "Warm up"). Open to
   everyone, no login. Five steps: Breathe, Warm up your voice, Check your time, Set up, Go. A numbered list of
   the steps on wide screens (jump to any; a tick when done), "Step N of 5" on phones; Back / Next always work,
   ticking is optional. Go leads to Record or Impromptu.
@@ -264,7 +264,7 @@ not judged. The display is a sentence plus a small line with each part's number 
 - **Space to start and stop** on Record and Impromptu (also "Start speaking now" while thinking). Only when
   focus isn't on something Space already uses (buttons, links, fields, the player, sliders, switches...), no
   popup is open and the key isn't held. Never "Record again" (that would throw away a take). A hint under the
-  Start button says it exists, with Turn off / Turn on (saved in this browser, `l2s-space-shortcut`).
+  Start button says it exists; it turns off on the Settings page (`space_shortcut`).
 - **Mic level**: the bars already showed the level in the mic check and while recording; now they also say
   when nothing has been heard for 5 seconds ("We can't hear anything..."), counting only while the audio
   engine really runs (iPhone Safari can start it paused), with the prefixed Safari AudioContext as fallback.
@@ -473,6 +473,39 @@ Migration **0017** (adds tables only; ask before running it).
 - Microphone: Permissions-Policy stays `microphone=(self)` site-wide. Per-page values don't work in this app: the
   policy belongs to the first page loaded, and Next.js moves between pages without loading a new one.
 - Tests: `tests/qa-*.test.ts`.
+
+## Topic of the day (home, Impromptu, results page)
+
+- One impromptu topic for everyone each day, numbered from day #1 = 2026-12-24, changing at the person's local
+  midnight. `lib/daily/daily-topic.ts` (day number, topic by a fixed stride over the first 50 topics, which take
+  counts, streak, grid squares, share text); `components/daily/use-today.ts` (the day, browser only, updates at
+  midnight).
+- Home: `components/daily/todays-topic.tsx` (section `#today`, visible logged out). Impromptu:
+  `/impromptu?daily=1` starts on it, and the topic box has a "Today's topic" button
+  (`components/record/practice-recorder.tsx`); it runs 1:00 unless the length is changed.
+- Results: `components/daily/daily-take.tsx`. The first finished take of a day on that day's topic gets the grid
+  (same ratings as the results cards: `describePace`, `describeFillers`, `describePauses`, `rateTimeUse`), Share
+  (share sheet on phones, clipboard, else a text box to copy by hand) and the streak; later takes are practice.
+- No migration: the page loads the person's own finished runs on daily topics (id, topic, created_at, max 400).
+  The share text has squares, the day number and a link to `#today`, never words, audio or name.
+- Tests: `tests/daily-topic.test.ts`.
+
+## Memorize mode (/memorize)
+
+Learn a script by heart: six rounds (full text, 25%, 50%, 75% hidden, first letters only, blank). Tap a hidden
+word to peek; peeked words stay marked and their sentences are listed under "Lines to work on". Open to
+everyone, no AI, nothing sent: the script, round and marks live in localStorage (`l2s-memorize`, in
+/privacy#cookies, removed on log out). Builds on script mode; no migration.
+
+- `lib/memorize/memorize.ts`: `tokenize`, `weight` (small words 0 ... names/numbers 3), `hideOrder` (weight, then a
+  hash of the script, so a reload hides the same words; each level hides more of the same order), `hiddenAt`,
+  `hint`, `weakLines`, `readSaved` (checks what comes back from the browser).
+- `components/memorize/memorize.tsx`: the page. Paste, try the example, or pick a script from your own recordings
+  (`app/(app)/(workspace)/memorize/page.tsx`, logged in only, newest 5).
+- Final take: `/record?memorize=1` (`components/memorize/use-memorize-script.ts`) loads the script into Record's
+  script row with no fold-out ("from memory"); the normal script comparison shows the skipped words.
+- Menus: `components/nav-links.ts` (OTHER_WAYS). Logout: `components/settings/settings-sync.tsx`.
+- Tests: `tests/memorize.test.ts`.
 
 ## Video practice (shelved)
 

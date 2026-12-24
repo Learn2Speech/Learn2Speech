@@ -19,6 +19,7 @@ export default function AuthButton() {
     const supabase = createClient();
     const [showConfirm, setShowConfirm] = useState(false);
     const [showDelete, setShowDelete] = useState(false);
+    const [leaving, setLeaving] = useState(false);
     useEffect(() => {
         async function check() {
             const {data} = await supabase.auth.getUser();
@@ -28,10 +29,13 @@ export default function AuthButton() {
         check();
     }, [supabase]);
     async function Logout() {
+        setLeaving(true)
         await finishSaving() // a setting changed a moment ago still reaches the account
         const {error} = await supabase.auth.signOut()
         if (error) {
             setErrorMessage(authErrorText(error))
+            setShowConfirm(false)
+            setLeaving(false)
         } else {
             leaveNow("/") // full reload, so the next person on this computer can't go back to an unsent recording
         }
@@ -69,7 +73,7 @@ export default function AuthButton() {
                 <DeleteAccountDialog open={showDelete} onClose={() => setShowDelete(false)} />
                 {/* The popup lives here in the code but is drawn on top of the whole page.
                     It only appears while its "open" prop is true. */}
-                <Dialog open={showConfirm} onOpenChange={() => setShowConfirm(false)}>
+                <Dialog open={showConfirm} onOpenChange={() => { if (!leaving) setShowConfirm(false) }}>
                     <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
                         <DialogHeader>
                             <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Log out?</DialogTitle>
@@ -78,8 +82,8 @@ export default function AuthButton() {
                             </DialogDescription>
                         </DialogHeader>
                         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                            <Button onClick={() => setShowConfirm(false)} variant="outline" className="h-12 px-6 text-base">Cancel</Button>
-                            <Button onClick={() => { setShowConfirm(false); Logout(); }} variant="destructive" className="h-12 px-6 text-base">Yes, log out</Button>
+                            <Button onClick={() => setShowConfirm(false)} variant="outline" disabled={leaving} className="h-12 px-6 text-base">Cancel</Button>
+                            <Button onClick={Logout} disabled={leaving} variant="destructive" className="h-12 px-6 text-base">{leaving ? "Logging out..." : "Yes, log out"}</Button>
                         </div>
                     </DialogContent>
                 </Dialog>

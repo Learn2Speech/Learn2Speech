@@ -108,7 +108,7 @@ export default function SignUpPage() {
     return (
         <AuthCard
             title="Welcome to Learn2Speech"
-            subtitle="Create a free account and get feedback on your first speech in minutes."
+            subtitle="Create a free account and get feedback on your first speech in seconds."
             footer={<p>Already have an account? <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">Log in</Link></p>}>
             <form onSubmit={newSubmission} className="space-y-4">
                 <div className="space-y-2">

@@ -16,20 +16,18 @@ export default function TopicBar({topic, onChange, onRemove, locked, className}:
     return (
         <div className={cn("flex w-full items-center justify-between gap-4", className)}>
             <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-0.5"><p className="text-sm font-medium text-muted-foreground">Topic</p><HelpTip topic="topic" /></div>
-                {topic
-                    ? <p className="text-lg leading-snug font-semibold break-words">{topic}</p>
-                    : <p className="text-lg leading-snug">Optional</p>}
+                <div className="flex items-center gap-0.5"><p className={cn("font-medium", topic && "text-sm text-muted-foreground")}>Topic</p><HelpTip topic="topic" /></div>
+                {topic && <p className="text-lg leading-snug font-semibold break-words">{topic}</p>}
             </div>
             {!locked && (
                 <div className="flex shrink-0 gap-1">
                     {topic ? (
                         <>
-                            <Button type="button" variant="outline" onClick={onChange} data-topic-button className="h-10"><Pencil /> Change</Button>
+                            <Button type="button" variant="ghost" size="icon" onClick={onChange} data-topic-button aria-label="Change topic" title="Change topic" className="size-10"><Pencil /></Button>
                             <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label="Go topic-free" title="Go topic-free" className="size-10"><X /></Button>
                         </>
                     ) : (
-                        <Button type="button" variant="outline" onClick={onChange} data-topic-button className="h-10"><Plus /> Add a topic</Button>
+                        <Button type="button" variant="outline" onClick={onChange} data-topic-button aria-label="Add a topic" className="h-10"><Plus /> Add</Button>
                     )}
                 </div>
             )}
