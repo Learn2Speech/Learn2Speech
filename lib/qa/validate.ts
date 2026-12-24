@@ -49,7 +49,7 @@ export function parseEvaluation(raw: string): Evaluation | null {
   if (typeof reaction !== "string" || typeof tip !== "string" || typeof stronger !== "string") return null;
   if (!isScore(answered) || !isScore(support) || !isScore(clarity)) return null;
   const r = cut(cleanText(reaction), MAX_REACTION_CHARS), t = cut(cleanText(tip), MAX_TIP_CHARS);
-  const s = cut(firstWords(cleanText(stronger), MAX_STRONGER_WORDS), MAX_STRONGER_CHARS);
+  const s = cut(wholeSentences(cleanText(stronger), MAX_STRONGER_WORDS), MAX_STRONGER_CHARS);
   if (!r || !t || !s) return null;
   return { reaction: r, answered, support, clarity, tip: t, stronger: s };
 }
@@ -60,6 +60,15 @@ export function readEvaluation(x: unknown): Evaluation | null {
   return parseEvaluation(JSON.stringify(x));
 }
 
+// Too long: keep the whole sentences that fit (the coach often runs a little over), so the answer never stops
+// mid-sentence. Only when not even half the limit ends a sentence is it cut at a word with "...".
+function wholeSentences(text: string, n: number): string {
+  const words = text.split(" ");
+  if (words.length <= n) return text;
+  let end = -1;
+  for (let i = 0; i < n; i++) if (/[.!?]["”’)]?$/.test(words[i])) end = i;
+  return end + 1 >= n / 2 ? words.slice(0, end + 1).join(" ") : firstWords(text, n);
+}
 function firstWords(text: string, n: number): string {
   const words = text.split(" ");
   return words.length <= n ? text : `${words.slice(0, n).join(" ").replace(/[,;:]$/, "")}...`;

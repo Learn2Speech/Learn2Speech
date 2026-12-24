@@ -111,3 +111,11 @@ test("summary: tied parts are named together, an even round says so", () => {
   const flat: Evaluation = { ...(good as Evaluation), answered: "okay", support: "okay", clarity: "okay" };
   assert.equal(roundSummary(1, [answer(0, 1, flat)]).headline, "Even across the board. Try the stronger answers out loud to move up.");
 });
+
+test("evaluation: a long stronger answer keeps whole sentences instead of stopping mid-sentence", () => {
+  const sentence = "My school starts at 7:30 and half the class is asleep by then."; // 13 words
+  const long = Array.from({ length: 6 }, () => sentence).join(" "); // 78 words
+  const e = parseEvaluation(JSON.stringify({ ...good, stronger: long }))!;
+  assert.equal(e.stronger, Array.from({ length: 4 }, () => sentence).join(" ")); // 52 words, ends on a full stop
+  assert.ok(!e.stronger.endsWith("..."));
+});
