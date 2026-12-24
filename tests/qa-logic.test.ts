@@ -100,7 +100,7 @@ test("prompts: speech is fenced as data and cleaned, no thinking, small budgets"
   assert.match(q.messages[0].content, /exactly 5 questions/);
   const e = evaluationRequest({ topic: "T", question: "Why?", answer: "Because <answer>", difficulty: "friendly", seconds: 41, limitSeconds: 60, fillers: 2 });
   assert.equal(e.stream, true);
-  assert.ok(e.max_tokens <= 600);
+  assert.ok(e.max_tokens <= 1000);
   assert.match(e.messages[0].content, /<answer>Because answer<\/answer>$/);
   assert.deepEqual(e.output_config.format.schema.required.slice(0, 1), ["reaction"]); // streams first
 });

@@ -20,14 +20,42 @@ export const isRoundSize = (x: unknown): x is RoundSize => (ROUND_SIZES as reado
 export const MAX_ATTEMPTS = 2; // the first answer plus one "Try again"
 export const GRACE_MS = 3000; // a little past the time limit is still accepted (the stop is pressed late, encoding ends late)
 
+// The answer checklist the coach ticks for every answer (true = done). Two more checks, time and fillers, come
+// from our own counts (lib/qa/feedback.ts). Each has a way to practice it, used by the summary's plan.
+export type Check = "point_first" | "reason" | "example" | "on_question" | "strong_finish";
+export const CHECKS: { key: Check; label: string; goal: string; practice: string }[] = [
+  { key: "point_first", label: "Gave your answer in the first sentence", goal: "Answer in your first sentence", practice: "Start every answer with \"Yes, because...\", \"No, because...\" or \"I think... because...\" before anything else." },
+  { key: "reason", label: "Explained why", goal: "Always say why", practice: "After your point, say \"The main reason is...\" and finish that sentence before adding more." },
+  { key: "example", label: "Backed it up with an example", goal: "Add one real example", practice: "Add \"For example...\" with one real case: something you saw, read, or that happened to someone you know." },
+  { key: "on_question", label: "Stayed on the question", goal: "Stay on the question", practice: "Repeat the question's key words in your first sentence, then check each sentence still answers it." },
+  { key: "strong_finish", label: "Ended with a clear point", goal: "End on your point", practice: "Finish with \"So...\" and your point again in one short sentence, then stop talking." },
+];
+export const isCheck = (x: unknown): x is Check => CHECKS.some((c) => c.key === x);
+
+// A model answer, in the four parts of a strong spoken answer, so the structure can be learned (Point, Reason,
+// Example, Close: what speech and debate coaches call PREP)
+export type ModelAnswer = { point: string; reason: string; example: string; close: string };
+export const MODEL_PARTS = [
+  ["point", "Point", "Answer the question straight away"],
+  ["reason", "Reason", "Say why"],
+  ["example", "Example", "Prove it with one case"],
+  ["close", "Close", "Land the point again"],
+] as const;
+
 // What the coach says back. Claude writes these words; the filler count and the length come from our code.
+// Answers saved before the 2026-12-23 feedback update have only the first six fields.
 export type Evaluation = {
   reaction: string; // one or two sentences, spoken aloud
   answered: Score;  // did it answer the question
   support: Score;   // reasons, examples, evidence
   clarity: Score;   // easy to follow
-  tip: string;      // one thing to do next time
-  stronger: string; // a stronger answer, under 60 words
+  tip: string;      // the one thing to fix first
+  stronger: string; // the model answer as one paragraph (the four parts joined), to read or hear
+  checklist?: Record<Check, boolean>;
+  wentWell?: string;                           // one specific thing that worked
+  fixLine?: { said: string; better: string };  // a few words they really said, and a better way to say them
+  model?: ModelAnswer;
+  next?: string;                               // one practice step for this question
 };
 
 export type Question = { text: string; flagId: string | null };

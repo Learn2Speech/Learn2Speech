@@ -457,8 +457,17 @@ Migration **0017** (adds tables only; ask before running it).
 - Routes: `app/api/qa/rounds` (start), `.../[roundId]/answers` (a stream of JSON lines; the unique
   round + question + attempt row stops paying twice; `reuse=1` re-runs only the coach on a saved transcript),
   `.../progress`, `app/api/qa/flags`.
+- Feedback (Dec 23): the reply is read while it streams (`lib/qa/feedback.ts` partialEvaluation): scores, a 5-item
+  checklist from Claude plus 2 counted in code (time, fillers; `countChecks`), what worked, the one fix with a line
+  said better (kept only if the quote is in the transcript), a model answer in Point / Reason / Example / Close, and
+  a practice step. The coach hops, nods or tilts by mood (`moodOf`, `data-mood` in globals.css). The summary adds the
+  checklist across the round and a 3-step plan worked out in code (`lib/qa/summary.ts`).
+- Voices: `lib/qa/voices.ts` (12 natural AssemblyAI voices plus the device's own), `components/qa/voice-panel.tsx`
+  (picker with Hear, opened from the session top bar, setup and Settings; setting `qa_voice_id`),
+  `app/api/qa/voice` (speaks only the user's own coach text or a fixed sample; limits `lib/qa/voice-limits.ts`,
+  counted as `voice` in `qa_usage_log`, migration 0018).
 - Page: `app/questions/[id]/page.tsx`; `components/qa/qa-session.tsx`, `coach.tsx` (the logo with a blue glow, five
-  states, `.coach` in globals.css), `use-coach-voice.ts` (setting `qa_voice`), `use-answer-recorder.ts` (32 kbps;
+  states, `.coach` in globals.css), `use-coach-voice.ts` (settings `qa_voice`, `qa_voice_id`), `use-answer-recorder.ts` (32 kbps;
   silence is never sent), `qa-entry.tsx`. Summary: `lib/qa/summary.ts`. Data for pages: `lib/qa/load.ts`.
 - Also: data download (`lib/download/my-data.ts`), Privacy Policy, Settings switch, `/questions` needs a login (proxy).
 - Microphone: Permissions-Policy stays `microphone=(self)` site-wide. Per-page values don't work in this app: the

@@ -42,7 +42,9 @@ async function viaSync(audio: Blob): Promise<ClipTranscript> {
     method: "POST",
     headers: { authorization: key(), "X-AAI-Model": SYNC_MODEL },
     body: form,
-    signal: AbortSignal.timeout(25_000), // their own deadline is 30 seconds
+    // A 90-second clip comes back in about a second. If nothing has come back in 8, the usual transcriber
+    // (about 5 seconds) is the faster way out.
+    signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) throw new Error(`status ${response.status}: ${(await response.text()).slice(0, 200)}`);
   const data = await response.json() as { text?: string; words?: { text?: string }[]; audio_duration_ms?: number };

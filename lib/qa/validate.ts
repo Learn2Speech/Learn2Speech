@@ -1,6 +1,6 @@
 // Claude's replies and anything a person said are outside our control, so they are checked here before they are
 // saved or shown. Nothing from a reply is kept unless it has exactly the shape we expect.
-import type { Evaluation, Score } from "@/lib/qa/types";
+import { CHECKS, type Check, type Evaluation, type ModelAnswer, type Score } from "@/lib/qa/types";
 
 export const MAX_QUESTION_CHARS = 220;
 export const MAX_REACTION_CHARS = 260;
@@ -38,26 +38,78 @@ export function parseQuestions(raw: string, count: number): string[] | null {
   return null;
 }
 
-// The answer call's reply. Every field must be there with the right type; the long ones are cleaned and cut at a
-// word if they run long (a reply that is a little long is still useful), the stronger answer to 60 words.
-export function parseEvaluation(raw: string): Evaluation | null {
+export const MAX_LINE_CHARS = 240; // went well, better, next step, each model part
+export const MAX_SAID_CHARS = 140;
+
+const line = (x: unknown, max = MAX_LINE_CHARS) => (typeof x === "string" ? cut(cleanText(x), max) : "");
+// letters and digits only, for checking a quote really comes from the transcript
+const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+function readChecklist(x: unknown): Record<Check, boolean> | undefined {
+  if (typeof x !== "object" || x === null) return undefined;
+  const c = x as Record<string, unknown>;
+  if (!CHECKS.every(({ key }) => typeof c[key] === "boolean")) return undefined;
+  return Object.fromEntries(CHECKS.map(({ key }) => [key, c[key] as boolean])) as Record<Check, boolean>;
+}
+
+// The core every evaluation needs (old saved ones too): reaction, three scores, tip, stronger
+function core(reaction: unknown, answered: unknown, support: unknown, clarity: unknown, tip: unknown): Omit<Evaluation, "stronger"> | null {
+  if (!isScore(answered) || !isScore(support) || !isScore(clarity)) return null;
+  const r = line(reaction, MAX_REACTION_CHARS), t = line(tip, MAX_TIP_CHARS);
+  if (!r || !t) return null;
+  return { reaction: r, answered, support, clarity, tip: t };
+}
+
+// The answer call's reply (Claude's field names, lib/qa/prompts.ts). The core must be there with the right types;
+// the rest is kept only when it checks out. Long text is cut at a word (a reply that's a little long is still
+// useful). `said` must really be words from the transcript, or the "say it better" pair is dropped.
+export function parseEvaluation(raw: string, transcript?: string): Evaluation | null {
   let data: unknown;
   try { data = JSON.parse(raw); } catch { return null; }
   const d = data as Record<string, unknown> | null;
   if (typeof d !== "object" || d === null) return null;
-  const { reaction, answered, support, clarity, tip, stronger } = d;
-  if (typeof reaction !== "string" || typeof tip !== "string" || typeof stronger !== "string") return null;
-  if (!isScore(answered) || !isScore(support) || !isScore(clarity)) return null;
-  const r = cut(cleanText(reaction), MAX_REACTION_CHARS), t = cut(cleanText(tip), MAX_TIP_CHARS);
-  const s = cut(wholeSentences(cleanText(stronger), MAX_STRONGER_WORDS), MAX_STRONGER_CHARS);
-  if (!r || !t || !s) return null;
-  return { reaction: r, answered, support, clarity, tip: t, stronger: s };
+  const base = core(d.reaction, d.answered, d.support, d.clarity, d.tip);
+  if (!base) return null;
+  const model: ModelAnswer = { point: line(d.model_point), reason: line(d.model_reason), example: line(d.model_example), close: line(d.model_close) };
+  const hasModel = Boolean(model.point && model.reason && model.example && model.close);
+  // replies from before the model answer had parts send one paragraph
+  const stronger = hasModel ? [model.point, model.reason, model.example, model.close].join(" ")
+    : typeof d.stronger === "string" ? cut(wholeSentences(cleanText(d.stronger), MAX_STRONGER_WORDS), MAX_STRONGER_CHARS) : "";
+  if (!stronger) return null;
+  const evaluation: Evaluation = { ...base, stronger };
+  const checklist = readChecklist(d.checklist);
+  if (checklist) evaluation.checklist = checklist;
+  const wentWell = line(d.went_well);
+  if (wentWell) evaluation.wentWell = wentWell;
+  const said = line(d.said, MAX_SAID_CHARS), better = line(d.better);
+  if (said && better && bare(said).length >= 3 && (transcript === undefined || bare(transcript).includes(bare(said)))) evaluation.fixLine = { said, better };
+  if (hasModel) evaluation.model = model;
+  const next = line(d.next_step);
+  if (next) evaluation.next = next;
+  return evaluation;
 }
 
-// A saved evaluation read back from the database (jsonb), checked the same way before it's shown
+// A saved evaluation read back from the database (jsonb, our own field names), checked again before it's shown
 export function readEvaluation(x: unknown): Evaluation | null {
   if (typeof x !== "object" || x === null) return null;
-  return parseEvaluation(JSON.stringify(x));
+  const d = x as Record<string, unknown>;
+  const base = core(d.reaction, d.answered, d.support, d.clarity, d.tip);
+  const stronger = line(d.stronger, 1100);
+  if (!base || !stronger) return null;
+  const evaluation: Evaluation = { ...base, stronger };
+  const checklist = readChecklist(d.checklist);
+  if (checklist) evaluation.checklist = checklist;
+  const wentWell = line(d.wentWell);
+  if (wentWell) evaluation.wentWell = wentWell;
+  const f = d.fixLine as Record<string, unknown> | null | undefined;
+  const said = line(f?.said, MAX_SAID_CHARS), better = line(f?.better);
+  if (said && better) evaluation.fixLine = { said, better };
+  const m = d.model as Record<string, unknown> | null | undefined;
+  const model: ModelAnswer = { point: line(m?.point), reason: line(m?.reason), example: line(m?.example), close: line(m?.close) };
+  if (model.point && model.reason && model.example && model.close) evaluation.model = model;
+  const next = line(d.next);
+  if (next) evaluation.next = next;
+  return evaluation;
 }
 
 // Too long: keep the whole sentences that fit (the coach often runs a little over), so the answer never stops
