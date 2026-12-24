@@ -82,7 +82,8 @@ function NavLinks({ activePath }: { activePath: string | null }) {
 function TipsRows({ hub: { title, href, Icon, hint }, isActive }: { hub: NavItem; isActive: (href: string) => boolean }) {
   const [open, setOpen] = useState(false);
   const link = (to: string, label: string) => (
-    <DropdownMenuItem key={to} data-sound="select" className="cursor-pointer rounded-full px-3 py-1.5 text-sm"
+    <DropdownMenuItem key={to} data-sound="select" // teal marks the page you're on; the underline keeps keyboard focus visible on it
+      className="cursor-pointer rounded-full px-3 py-1.5 text-sm underline-offset-4 aria-[current=page]:bg-teal aria-[current=page]:text-teal-foreground aria-[current=page]:focus:underline"
       render={<Link href={to} prefetch={false} aria-current={isActive(to) && to !== href ? "page" : undefined} />}>
       {label}
     </DropdownMenuItem>
@@ -96,7 +97,7 @@ function TipsRows({ hub: { title, href, Icon, hint }, isActive }: { hub: NavItem
           <span className="block font-medium">{title}</span>
           <span className="block text-sm text-muted-foreground">{hint}</span>
         </span>
-        <ChevronDown aria-hidden="true" className={cn("size-4 transition-[rotate] duration-200", open && "rotate-180")} />
+        <ChevronDown aria-hidden="true" className={cn("size-4 transition-[rotate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]", open && "rotate-180")} />
       </DropdownMenuItem>
       {/* two a row so the menu stays short; the hub itself comes first */}
       {open && (
