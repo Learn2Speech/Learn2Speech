@@ -41,7 +41,7 @@ const SECTIONS: Section[] = [
     heading: "Cookies and browser storage",
     points: [
       "Login cookie: set by our login provider, Supabase, so you stay signed in. The app can't work without it, so it can't be turned off; logging out removes it.",
-      "Settings saved in your browser (not cookies): the app settings listed under practice settings above, which login they belong to, when you were last active (to log you out after 30 minutes away), that you closed the cookie notice, and that you've seen the welcome for new accounts. While you're logged in, the app settings are also saved with your account; logging out goes back to light mode and removes the others from the browser. While a recording is uploading, the address of the unfinished upload is also kept, so a dropped connection can carry on where it stopped; it's removed when the upload finishes. Clearing your browser's site data removes them.",
+      "Settings saved in your browser (not cookies): the app settings listed under practice settings above, which login they belong to, when you were last active (to log you out after 30 minutes away), that you closed the cookie notice, that you've seen the welcome for new accounts, and in Memorize mode the script you're learning, its round and the words you peeked at (it reaches us only if you record a final take). While you're logged in, the app settings are also saved with your account; logging out goes back to light mode and removes the others from the browser. While a recording is uploading, the address of the unfinished upload is also kept, so a dropped connection can carry on where it stopped; it's removed when the upload finishes. Clearing your browser's site data removes them.",
       "Sign-in return cookie: when you press Continue with Google, a cookie remembers for up to 10 minutes which Learn2Speech page to bring you back to, and is removed as soon as you're back.",
       "For one browser tab only: if the age check at sign-up doesn't pass, the tab remembers it until you close it.",
       "We don't use advertising, analytics or tracking cookies, and nothing follows you to other websites.",
@@ -93,7 +93,7 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <ReadingPage title="Privacy Policy" updated="Last updated December 23, 2026" sections={SECTIONS}>
+    <ReadingPage title="Privacy Policy" updated="Last updated December 24, 2026" sections={SECTIONS}>
       Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
       {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
     </ReadingPage>

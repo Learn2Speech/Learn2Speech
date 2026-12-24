@@ -8,6 +8,7 @@ import { sessionId } from "@/components/auth/session-timeout";
 import { announceSettings, forgetUnsaved, LOGGED_OUT, OWNER_KEY, readSetting, readStored, saveToAccount, writeStored } from "@/components/settings/use-setting";
 import { atLogin, fromAccount, pickValid, SETTING_NAMES, SETTINGS } from "@/lib/settings/settings";
 import { createClient } from "@/lib/supabase";
+import { MEMORIZE_KEY } from "@/lib/memorize/memorize";
 
 export default function SettingsSync() {
   const { setTheme } = useTheme();
@@ -23,6 +24,7 @@ export default function SettingsSync() {
         forgetUnsaved();
         writeStored(OWNER_KEY, LOGGED_OUT);
         for (const name of SETTING_NAMES) if (name !== "theme") writeStored(SETTINGS[name].key, null);
+        writeStored(MEMORIZE_KEY, null); // a script being memorized is personal too
         theme.current("light");
         announceSettings();
         return;
