@@ -106,8 +106,8 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     // personal goals, judged now (lib/goals): changing a goal re-judges old recordings without re-analyzing them
     const { data: { user } } = await supabase.auth.getUser();
     const goals = readGoals(user?.user_metadata?.goals);
-    // Q&A practice (lib/qa): impromptu runs only, because their topic comes from our own list
-    const qa = impromptu && user ? await qaOverview(supabase, user.id, recording.id) : null;
+    // Q&A practice (lib/qa): any finished recording with words (impromptu, Record or Upload)
+    const qa = user && recording.status === "done" && recording.transcript?.text?.trim() ? await qaOverview(supabase, user.id, recording.id) : null;
     // the share card (components/results/share-card.tsx): numbers only, made in the browser
     const typedTopic = !impromptu && recording.feedback.topic ? recording.feedback.topic : null;
     const share = (

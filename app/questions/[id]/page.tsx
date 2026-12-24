@@ -1,4 +1,4 @@
-// /questions/<recording id>: the full-screen Q&A session for one finished impromptu run (components/qa/qa-session.tsx).
+// /questions/<recording id>: the full-screen Q&A session for one finished recording (components/qa/qa-session.tsx).
 // No top bar or footer, so nothing competes with the question; Exit goes back to the results.
 // ?round=<id> reviews a finished round; ?flagged=1 opens with "Practice flagged" first. Owner-only (row level security).
 import type { Metadata } from "next";

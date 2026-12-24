@@ -1,4 +1,4 @@
-// "Ready for questions?" on an impromptu run's results (app/(app)/(workspace)/history/[id]/page.tsx): start, resume
+// "Ready for questions?" on a finished recording's results (app/(app)/(workspace)/history/[id]/page.tsx): start, resume
 // or review a round of Q&A, and the questions flagged to practice again with their latest scores.
 import Link from "next/link";
 import { Flag, Mic, Play } from "lucide-react";

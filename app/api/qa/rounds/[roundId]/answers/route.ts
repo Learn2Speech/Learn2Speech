@@ -43,7 +43,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
   const round = await loadRound(supabase, roundId); // row level security: only your own round exists
   if (!round || round.status !== "active") return json({ error: "This round has ended. Start a new one." }, 404);
   const recording = await loadQaRecording(supabase, round.recording_id);
-  if (!recording) return json({ error: "Questions are only for finished impromptu runs." }, 404);
+  if (!recording) return json({ error: "Questions are only for finished recordings with words in them." }, 404);
 
   let form: FormData;
   try { form = await request.formData(); } catch { return json({ error: "The recording didn't arrive. Please try again." }, 400); }

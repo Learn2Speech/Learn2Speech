@@ -434,7 +434,7 @@ Owner only: the results page, not the printable report or the share card.
 - `components/results/use-recording-audio.ts`: `playFrom(seconds, untilSeconds)` can stop by itself.
 - Tests: `tests/unclear-words.test.ts`.
 
-## Q&A practice (impromptu results, /questions/<id>)
+## Q&A practice (any finished recording's results, /questions/<id>)
 
 After an impromptu run, a coach asks follow-up questions out loud and reacts to each spoken answer. "Ready for
 questions?" sits under the numbers on the results page (start, resume, review, flagged questions with their last
