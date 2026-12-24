@@ -6,6 +6,9 @@ import ReadingPage from "@/components/reading-page";
 import { buttonVariants } from "@/components/ui/button";
 import { findTip, TIPS } from "@/lib/tips/tips";
 
+// short, prebuilt pages: nothing to stream in, so no instant-navigation shell (silences the dev console error)
+export const instant = false;
+
 export function generateStaticParams() {
   return TIPS.map(({ slug }) => ({ slug }));
 }
