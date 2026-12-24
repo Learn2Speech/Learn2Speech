@@ -2,6 +2,7 @@
 // is happening: idle, speaking (bars talk), listening (the glow follows your voice), thinking (bars ripple) and
 // reacting (one small pop). Motion and the glow's pulse live in globals.css (.coach) and stop with reduced motion;
 // the state is also said in words by the session, so nothing depends on seeing this. Decorative: aria-hidden.
+import type { Mood } from "@/lib/qa/feedback";
 import { cn } from "@/lib/utils";
 
 export type CoachState = "idle" | "speaking" | "listening" | "thinking" | "reacting";
@@ -14,9 +15,11 @@ const BARS = [
   { x: 316, y: 120, h: 40 },
 ];
 
-export default function Coach({ state, level = 0, className }: { state: CoachState; level?: number; className?: string }) {
+// mood: how the coach takes an answer (lib/qa/feedback.ts moodOf): a hop for a great one, a nod for a good one, a
+// thoughtful tilt for one that needs work. Shown once when it's set; the session also says it in words.
+export default function Coach({ state, mood, level = 0, className }: { state: CoachState; mood?: Mood | null; level?: number; className?: string }) {
   return (
-    <div aria-hidden="true" data-state={state} style={{ "--level": Math.min(1, Math.max(0, level)) } as React.CSSProperties}
+    <div aria-hidden="true" data-state={state} data-mood={mood ?? undefined} style={{ "--level": Math.min(1, Math.max(0, level)) } as React.CSSProperties}
       className={cn("coach relative grid place-items-center", className)}>
       <div className="coach-aura absolute inset-[6%] rounded-full bg-aura blur-2xl" />
       <svg viewBox="0 0 440 360" className="coach-body relative w-[62%]">

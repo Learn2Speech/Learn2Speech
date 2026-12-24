@@ -3,8 +3,9 @@
 // of audio to re-run only the coach on a transcript that is already saved (free).
 // The audio is never stored: it's checked, sent to AssemblyAI from memory, and dropped (lib/qa/transcribe.ts).
 // The reply is a stream of JSON lines:
-//   {"type":"heard","seconds":41,"fillers":2}   the transcript is in (counted in code)
+//   {"type":"heard","answerId":"...","seconds":41,"fillers":2,"text":"..."}  the transcript is in (counted in code)
 //   {"type":"text","t":"..."}                  pieces of the coach's JSON reply as Claude writes them
+//   {"type":"reaction"}                        the reaction is saved, so /api/qa/voice can say it (natural voices)
 //   {"type":"done","answerId":"...","evaluation":{...}}  checked and saved
 //   {"type":"silent"} / {"type":"error","error":"...","saved":true|false}  saved: retry with reuse=1, else send the audio again
 import { createAdminSupabase } from "@/lib/supabase-admin";
@@ -15,6 +16,7 @@ import { findFillers } from "@/lib/metrics/fillers";
 import { streamClaude } from "@/lib/qa/claude";
 import { billableAnswers } from "@/lib/qa/limits";
 import { evaluationRequest } from "@/lib/qa/prompts";
+import { partialString } from "@/lib/qa/partial-json";
 import { json, loadQaRecording, loadRound } from "@/lib/qa/server";
 import { transcribeClip } from "@/lib/qa/transcribe";
 import { DIFFICULTIES, GRACE_MS, MAX_ATTEMPTS } from "@/lib/qa/types";
@@ -61,7 +63,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
     if (!ALLOWED_TYPES.includes(type) || !looksLikeAudio(new Uint8Array(await audio.slice(0, 4096).arrayBuffer()))) {
       return json({ error: "That recording isn't in a format we can use." }, 415);
     }
-    bytes = audio;
+    // Read it all into memory now, while the request is open. Handing the uploaded file itself on to AssemblyAI
+    // after the reply had started streaming once left their fast transcriber waiting until our time limit.
+    bytes = new Blob([await audio.arrayBuffer()], { type: audio.type });
   }
 
   const admin = createAdminSupabase();
@@ -144,21 +148,31 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
         }
         saved = true;
         const seconds = Math.round(durationMs / 1000);
-        send({ type: "heard", seconds, fillers });
+        send({ type: "heard", answerId, seconds, fillers, text: transcript });
 
         const t1 = Date.now();
-        let reply;
+        let reply, written = "", reactionSaved = false;
         try {
           reply = await streamClaude(evaluationRequest({
             topic: recording.topic, question: round.questions[index].text, answer: transcript, difficulty: round.difficulty,
             seconds, limitSeconds: limitMs / 1000, fillers,
-          }), (t) => send({ type: "text", t }), AbortSignal.timeout(30_000));
+          }), (t) => {
+            send({ type: "text", t });
+            written += t;
+            // the reaction is complete: save it now, so a natural voice can start saying it while the rest is written
+            if (!reactionSaved && partialString(written, "reaction")?.complete) {
+              reactionSaved = true;
+              const reaction = cleanText(partialString(written, "reaction")!.text).slice(0, 260);
+              void admin.from("qa_answers").update({ evaluation: { reaction } }).eq("id", answerId).eq("status", "evaluating")
+                .then(() => send({ type: "reaction" }), () => {});
+            }
+          }, AbortSignal.timeout(30_000));
         } catch (err) {
           await backTo("failed"); // the transcript stays, so the retry is free
           throw err;
         }
         timing.claudeFirstMs = reply.firstMs; timing.claudeMs = Date.now() - t1;
-        const evaluation = parseEvaluation(reply.text);
+        const evaluation = parseEvaluation(reply.text, transcript);
         if (!evaluation) {
           await backTo("failed");
           throw new UserFacingError("The coach's reply came back garbled. Press Try again: it won't use up an answer.");

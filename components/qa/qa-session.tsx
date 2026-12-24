@@ -1,28 +1,34 @@
 "use client";
 // The Q&A session (app/questions/[id]): the coach asks a question out loud, a 3-second beat, you answer against a
-// countdown, press Done, and the coach reacts (spoken), then scores the answer and offers a tip and a stronger answer.
-// Flag, Try again (once per question), Next; a summary worked out in code at the end.
-// Costs and limits: lib/qa/limits.ts. The server does all the checking; this page only shows what's left.
+// countdown, press Done, and the coach reacts (spoken, and with a hop, nod or tilt), then the feedback fills in as
+// it's written: scores, an answer checklist, what worked, the one fix, a line said better, a model answer in four
+// parts, and a practice step. Flag, Try again (once per question), Next; a summary with a plan at the end.
+// Costs and limits: lib/qa/limits.ts and lib/qa/voice-limits.ts. The server does all the checking.
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Flag, Mic, RotateCcw, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, AudioLines, Check, ChevronDown, Flag, Mic, Play, RotateCcw, SkipForward, Square, X } from "lucide-react";
 import Coach, { type CoachState } from "@/components/qa/coach";
 import { useAnswerRecorder } from "@/components/qa/use-answer-recorder";
-import { useCoachVoice } from "@/components/qa/use-coach-voice";
+import { useCoachVoice, type CoachVoice } from "@/components/qa/use-coach-voice";
+import VoicePanel from "@/components/qa/voice-panel";
 import { Rating } from "@/components/results/impromptu-review";
 import { Button, buttonVariants } from "@/components/ui/button";
 import Segments from "@/components/ui/segments";
 import { playSound } from "@/components/ui-sounds";
 import { useLeaveWarning } from "@/components/leave-page";
+import { countChecks, moodOf, MOOD_WORDS, partialEvaluation, type Mood, type PartialEvaluation } from "@/lib/qa/feedback";
 import { QA_USER_DAILY_ROUNDS, sizesThatFit, type QaLeft } from "@/lib/qa/limits";
-import { partialString } from "@/lib/qa/partial-json";
 import { latestAnswers, roundSummary } from "@/lib/qa/summary";
-import { DIFFICULTIES, DIFFICULTY_NAMES, MAX_ATTEMPTS, ROUND_SIZES, SCORE_PARTS, type AnswerRow, type Difficulty, type Evaluation, type RoundRow, type RoundSize } from "@/lib/qa/types";
+import {
+  CHECKS, DIFFICULTIES, DIFFICULTY_NAMES, MAX_ATTEMPTS, MODEL_PARTS, ROUND_SIZES, SCORE_PARTS,
+  type AnswerRow, type Check as CheckKey, type Difficulty, type Evaluation, type ModelAnswer, type RoundRow, type RoundSize, type Score,
+} from "@/lib/qa/types";
 import { cn } from "@/lib/utils";
 
 type Stage = "setup" | "starting" | "paused" | "asking" | "ready" | "recording" | "sending" | "feedback" | "problem" | "summary";
 type Problem = { message: string; retry: "record" | "resend" | "reuse" | "start" | null };
-type Live = { reaction: string; heard: { seconds: number; fillers: number } | null };
+type Heard = { seconds: number; fillers: number; text: string };
+type Live = { heard: Heard | null; reply: PartialEvaluation | null };
 
 const READY_SECONDS = 3;
 const WARN_SECONDS = 10;
@@ -37,8 +43,11 @@ export type SessionProps = {
   startFlagged: boolean;
 };
 
+const questionClip = (round: RoundRow, i: number) => ({ text: round.questions[i]?.text ?? "", src: `/api/qa/voice?what=question&round=${round.id}&i=${i}` });
+
 export default function QaSession({ recordingId, topic, round: initial, flagged: initialFlagged, left: initialLeft, startFlagged }: SessionProps) {
   const voice = useCoachVoice();
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [stage, setStage] = useState<Stage>(initial ? (initial.status === "done" ? "summary" : "paused") : "setup");
   const [round, setRound] = useState(initial);
   const [answers, setAnswers] = useState<AnswerRow[]>(initial?.answers ?? []);
@@ -50,9 +59,8 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   const sizes = sizesThatFit(left.answersLeft);
   const [count, setCount] = useState<RoundSize>(3);
   const [problem, setProblem] = useState<Problem | null>(null);
-  const [live, setLive] = useState<Live>({ reaction: "", heard: null });
+  const [live, setLive] = useState<Live>({ heard: null, reply: null });
   const [clock, setClock] = useState({ start: 0, now: 0 });
-  const [reacting, setReacting] = useState(false);
   const run = useRef(0); // bumped on every step, so a late timer or speech from an earlier step does nothing
   const lastBlob = useRef<Blob | null>(null);
   const coachBox = useRef<HTMLDivElement>(null);
@@ -71,11 +79,17 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   // move focus to the new step's heading, so keyboard and screen reader users land on what changed
   const doneButton = useRef<HTMLButtonElement>(null);
   const replyBox = useRef<HTMLDivElement>(null);
+  const replyShown = stage === "sending" && Boolean(live.reply?.reaction);
   useEffect(() => {
     if (stage === "recording") doneButton.current?.focus();
-    else if (stage === "feedback") replyBox.current?.focus();
+    else if (stage === "feedback" || replyShown) replyBox.current?.focus();
     else if (["setup", "summary", "asking", "paused"].includes(stage)) focusTarget.current?.focus();
-  }, [stage, index]);
+  }, [stage, index, replyShown]);
+
+  // while you read the feedback, the next question's voice clip loads, so it plays without a wait
+  useEffect(() => {
+    if (stage === "feedback" && round && index + 1 < round.questions.length) voice.prefetch(questionClip(round, index + 1));
+  }, [stage, round, index, voice]);
 
   // The clock for the ready beat and the answer. Each tick also moves on when time is up: ready beat over ->
   // record; answer time over -> stop. The tick reads the latest render through a ref.
@@ -115,7 +129,6 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
     void send(recorded.blob, attempt);
   }
 
-
   function readySeconds() {
     // with no voice the question has to be read, so the beat grows with its length
     if (voice.on && voice.available) return READY_SECONDS;
@@ -125,12 +138,11 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   async function ask(i: number, r = round) {
     const token = ++run.current;
     setIndex(i);
-    setLive({ reaction: "", heard: null });
+    setLive({ heard: null, reply: null });
     setProblem(null);
     setStage("asking");
     playSound("pop");
-    const text = r?.questions[i]?.text;
-    if (text) await voice.speak(text);
+    if (r?.questions[i]) await voice.speak(questionClip(r, i));
     if (token === run.current) void getReady();
   }
 
@@ -166,7 +178,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
     const token = ++run.current;
     if (!round) return;
     setStage("sending");
-    setLive({ reaction: "", heard: null });
+    setLive({ heard: null, reply: null });
     const form = new FormData();
     form.set("index", String(index));
     form.set("attempt", String(tryNumber));
@@ -188,9 +200,14 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
     }
     if (blob) setLeft((l) => ({ ...l, answersLeft: Math.max(0, l.answersLeft - 1) }));
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = "", reply = "", spoke = false, finished = false;
-    let heard: { seconds: number; fillers: number } | null = null;
-    let speaking: Promise<void> = Promise.resolve();
+    let buffer = "", reply = "", spoke = false, finished = false, answerId = "";
+    let heard: Heard | null = null;
+    // the reaction, spoken once: a device voice as soon as it's written; a natural voice once the server has saved it
+    const sayReaction = (text: string) => {
+      if (spoke || !text) return;
+      spoke = true;
+      void voice.speak({ text, src: answerId ? `/api/qa/voice?what=reaction&answer=${answerId}` : undefined });
+    };
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -200,21 +217,21 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
         const line = buffer.slice(0, end);
         buffer = buffer.slice(end + 1);
         if (!line.trim()) continue;
-        let msg: { type: string; t?: string; seconds?: number; fillers?: number; evaluation?: Evaluation; answerId?: string; error?: string; saved?: boolean };
+        let msg: { type: string; t?: string; text?: string; seconds?: number; fillers?: number; evaluation?: Evaluation; answerId?: string; error?: string; saved?: boolean };
         try { msg = JSON.parse(line); } catch { continue; }
         if (token !== run.current) return;
-        if (msg.type === "heard") { heard = { seconds: msg.seconds ?? 0, fillers: msg.fillers ?? 0 }; setLive((l) => ({ ...l, heard })); }
+        if (msg.type === "heard") {
+          heard = { seconds: msg.seconds ?? 0, fillers: msg.fillers ?? 0, text: msg.text ?? "" };
+          answerId = msg.answerId ?? "";
+          setLive((l) => ({ ...l, heard }));
+        }
         if (msg.type === "text") {
           reply += msg.t ?? "";
-          const reaction = partialString(reply, "reaction");
-          if (reaction) setLive((l) => ({ ...l, reaction: reaction.text }));
-          // say the reaction as soon as it's complete, while the scores are still being written
-          if (reaction?.complete && !spoke) {
-            spoke = true;
-            setReacting(true);
-            speaking = voice.speak(reaction.text).finally(() => setReacting(false));
-          }
+          const partial = partialEvaluation(reply);
+          setLive((l) => ({ ...l, reply: partial }));
+          if (partial.reactionDone && !voice.natural) sayReaction(partial.reaction ?? "");
         }
+        if (msg.type === "reaction") sayReaction(partialEvaluation(reply).reaction ?? "");
         if (msg.type === "silent") {
           setProblem({ message: "We couldn't make out any words. That used 1 answer, but not your Try again. Speak a little louder and answer again.", retry: "record" });
           setStage("problem");
@@ -227,16 +244,17 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
         }
         if (msg.type === "done" && msg.evaluation && msg.answerId) {
           const evaluation = msg.evaluation, id = msg.answerId;
+          answerId = id;
           setAnswers((list) => [...list.filter((a) => !(a.question_index === index && a.attempt === tryNumber)), {
-            id, question_index: index, attempt: tryNumber, status: "done", transcript: null, evaluation,
-            // the counts from our code, sent before the coach's reply
+            id, question_index: index, attempt: tryNumber, status: "done", evaluation,
+            // the transcript and counts from our code, sent before the coach's reply
+            transcript: heard?.text || current?.transcript || null,
             duration_ms: heard ? heard.seconds * 1000 : null, filler_count: heard?.fillers ?? null, created_at: new Date().toISOString(),
           }]);
           finished = true;
-          if (!spoke) { setReacting(true); speaking = voice.speak(evaluation.reaction).finally(() => setReacting(false)); }
+          sayReaction(evaluation.reaction);
           playSound("done");
           setStage("feedback");
-          void speaking;
         }
       }
     }
@@ -317,15 +335,21 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
     else if (problem.retry === "reuse") void send(null, attempt);
   }
 
-  const coachState: CoachState = reacting || voice.speaking ? (stage === "asking" ? "speaking" : "reacting")
+  // the coach's mood: as soon as the three scores are written, so it reacts while it starts talking
+  const shown: View | null = stage === "feedback" && current?.evaluation ? viewOf(current.evaluation)
+    : stage === "sending" && live.reply?.reaction ? viewOfPartial(live.reply) : null;
+  const mood: Mood | null = shown?.answered && shown.support && shown.clarity ? moodOf({ answered: shown.answered, support: shown.support, clarity: shown.clarity }) : null;
+  const coachState: CoachState = voice.speaking ? "speaking"
     : stage === "recording" ? "listening"
-    : stage === "sending" || stage === "starting" ? "thinking"
+    : (stage === "sending" && !shown) || stage === "starting" ? "thinking"
     : "idle";
   const coachWords: Record<CoachState, string> = {
-    idle: "", speaking: "The coach is asking.", listening: "Listening to your answer.", thinking: "The coach is thinking.", reacting: "The coach is replying.",
+    idle: "", speaking: "The coach is talking.", listening: "Listening to your answer.", thinking: "The coach is thinking.", reacting: "The coach is replying.",
   };
   const flaggedCount = flagged.size;
   const recordLeft = Math.max(0, Math.ceil(limit - elapsed));
+  const feedbackAnswer: Pick<AnswerRow, "transcript" | "duration_ms" | "filler_count"> | null = stage === "feedback" && current ? current
+    : live.heard ? { transcript: live.heard.text, duration_ms: live.heard.seconds * 1000, filler_count: live.heard.fillers } : null;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 pt-4 pb-10 sm:px-8">
@@ -336,26 +360,27 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
         {round && stage !== "setup" && stage !== "summary" && stage !== "starting" && (
           <p className="text-sm font-medium tabular-nums" aria-live="polite">{index + 1} of {round.questions.length}</p>
         )}
-        {voice.available ? (
-          <Button variant="ghost" size="icon" className="max-sm:size-11" aria-pressed={voice.on} aria-label="Coach's voice"
-            onClick={() => voice.setOn(!voice.on)}>
-            {voice.on ? <Volume2 /> : <VolumeX />}
-          </Button>
-        ) : <span className="size-9" aria-hidden="true" />}
+        <Button variant="ghost" className="max-sm:h-11" onClick={() => setVoiceOpen(true)}>
+          <AudioLines /> {voice.on ? "Voice" : "Voice off"}
+        </Button>
       </header>
+      <VoicePanel voice={voice} open={voiceOpen} onOpenChange={setVoiceOpen} />
 
       <div ref={coachBox} className="mt-4 flex flex-col items-center">
-        <Coach state={coachState} className={stage === "setup" ? "size-24 sm:size-40" : "size-36 sm:size-48"} />
+        {/* keyed on the answer, so the coach's reaction plays once per answer */}
+        <Coach key={mood ? `${index}-${attempt}` : "coach"} state={coachState} mood={mood}
+          className={stage === "setup" ? "size-24 sm:size-40" : "size-36 sm:size-48"} />
+        <p className={cn("min-h-6 text-sm font-semibold", !mood && "invisible")} aria-live="polite">{mood ? MOOD_WORDS[mood] : ""}</p>
         <p role="status" className="sr-only">{coachWords[coachState]}</p>
       </div>
 
-      <main id="main" className="mt-4 flex flex-1 flex-col gap-6">
+      <main id="main" className="mt-2 flex flex-1 flex-col gap-6">
         {stage === "setup" || stage === "starting" ? (
           <Setup topic={topic} difficulty={difficulty} setDifficulty={setDifficulty} count={sizes.includes(count) ? count : (sizes[sizes.length - 1] ?? 3)}
             setCount={setCount} sizes={sizes} left={left} flaggedCount={flaggedCount} starting={stage === "starting"}
-            preferFlagged={startFlagged} onStart={start} problem={problem} focusRef={focusTarget} />
+            preferFlagged={startFlagged} onStart={start} problem={problem} focusRef={focusTarget} voice={voice} onVoice={() => setVoiceOpen(true)} />
         ) : stage === "summary" && round ? (
-          <Summary round={round} answers={answers} flagged={flagged} onFlag={toggleFlag} recordingId={recordingId}
+          <Summary round={round} answers={answers} flagged={flagged} onFlag={toggleFlag} recordingId={recordingId} voice={voice}
             canStart={left.roundsLeft > 0 && sizes.length > 0} canFlagged={flaggedCount > 0 && flaggedCount <= left.answersLeft}
             onNew={() => { setProblem(null); setStage("setup"); }} onFlagged={() => void start(true)} focusRef={focusTarget} />
         ) : round && question ? (
@@ -365,7 +390,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
               <h1 ref={focusTarget} tabIndex={-1} dir="auto" className="mx-auto mt-2 max-w-[34ch] text-2xl leading-snug font-semibold text-balance outline-none sm:text-3xl">
                 {question.text}
               </h1>
-              {voice.available && voice.on && stage === "asking" && (
+              {voice.on && voice.available && stage === "asking" && (
                 <Button variant="ghost" className="mt-2" onClick={() => void getReady()}>Skip to answering</Button>
               )}
             </div>
@@ -408,20 +433,27 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
               </div>
             )}
 
-            {stage === "sending" && (
-              <div className="bubble from-coach bg-accent p-6 sm:p-8" aria-live="polite">
-                <p className="text-sm text-muted-foreground">
-                  {live.heard ? `${live.heard.seconds} seconds · ${live.heard.fillers} filler ${live.heard.fillers === 1 ? "word" : "words"}` : "Listening back to your answer..."}
-                </p>
-                <p className="mt-2 min-h-14 text-xl leading-snug font-semibold">{live.reaction || "..."}</p>
+            {stage === "sending" && !shown && (
+              <div className="space-y-4" aria-live="polite">
+                {live.heard?.text && (
+                  <div className="say bubble from-you on-teal bg-teal p-6">
+                    <p className="text-sm font-medium">What I heard</p>
+                    <p dir="auto" className="mt-1 leading-relaxed">{live.heard.text}</p>
+                  </div>
+                )}
+                <div className="bubble from-coach bg-accent p-6 sm:p-8">
+                  <p className="text-sm text-muted-foreground">{live.heard ? "Thinking about your answer..." : "Listening back to your answer..."}</p>
+                  <p className="mt-2 text-xl font-semibold" aria-hidden="true">...</p>
+                </div>
               </div>
             )}
 
-            {stage === "feedback" && current?.evaluation && (
-              <Feedback boxRef={replyBox} answer={current} evaluation={current.evaluation} flagged={flagged.has(question.text)}
-                onFlag={() => toggleFlag(current.id, question.text)}
-                canRetry={attempt < MAX_ATTEMPTS && current.attempt < MAX_ATTEMPTS && left.answersLeft > 0}
-                retryNote={current.attempt < MAX_ATTEMPTS && left.answersLeft === 0 ? "No answers left today for a second try." : null}
+            {shown && feedbackAnswer && (
+              <Feedback boxRef={replyBox} view={shown} answer={feedbackAnswer} limit={limit} done={stage === "feedback"} voice={voice}
+                modelClip={stage === "feedback" && current ? { text: current.evaluation?.stronger ?? "", src: `/api/qa/voice?what=model&answer=${current.id}` } : null}
+                flagged={flagged.has(question.text)} onFlag={() => current && toggleFlag(current.id, question.text)}
+                canRetry={attempt < MAX_ATTEMPTS && (current?.attempt ?? 1) < MAX_ATTEMPTS && left.answersLeft > 0}
+                retryNote={(current?.attempt ?? 1) < MAX_ATTEMPTS && left.answersLeft === 0 ? "No answers left today for a second try." : null}
                 onRetry={tryAgain} onNext={next} last={index + 1 >= round.questions.length} />
             )}
 
@@ -443,14 +475,30 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   );
 }
 
-function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left, flaggedCount, starting, preferFlagged, onStart, problem, focusRef }: {
+// What the feedback shows, from a finished evaluation or from the part of the reply that has arrived so far
+type View = {
+  reaction?: string; answered?: Score; support?: Score; clarity?: Score;
+  checklist?: Partial<Record<CheckKey, boolean>>; wentWell?: string; tip?: string; said?: string; better?: string;
+  model: Partial<ModelAnswer>; stronger?: string; next?: string;
+};
+function viewOf(e: Evaluation): View {
+  return { ...e, said: e.fixLine?.said, better: e.fixLine?.better, model: e.model ?? {} };
+}
+function viewOfPartial(p: PartialEvaluation): View {
+  return { ...p };
+}
+
+function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left, flaggedCount, starting, preferFlagged, onStart, problem, focusRef, voice, onVoice }: {
   topic: string; difficulty: Difficulty; setDifficulty: (d: Difficulty) => void; count: RoundSize; setCount: (n: RoundSize) => void;
   sizes: RoundSize[]; left: QaLeft; flaggedCount: number; starting: boolean; preferFlagged: boolean;
   onStart: (fromFlags: boolean) => void; problem: Problem | null; focusRef: React.RefObject<HTMLHeadingElement | null>;
+  voice: CoachVoice; onVoice: () => void;
 }) {
   const canStart = left.roundsLeft > 0 && sizes.length > 0 && !starting;
   const canFlagged = flaggedCount > 0 && flaggedCount <= left.answersLeft && !starting && left.blocked === null;
   const hidden = ROUND_SIZES.filter((n) => !sizes.includes(n));
+  const voiceName = !voice.on ? "Off" : voice.voices.find((v) => v.id === voice.choice)?.name
+    ?? (voice.choice.startsWith("device:") ? voice.choice.slice(7) : "This device's voice");
   return (
     <div className="space-y-5 sm:space-y-7">
       <div className="text-center">
@@ -473,6 +521,11 @@ function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left,
           {hidden.length > 0 && sizes.length > 0 && (
             <p className="text-sm text-muted-foreground">A round of {hidden.join(" or ")} needs more answers than you have left today.</p>
           )}
+        </div>
+        {/* phones use the Voice button in the top bar, so Start stays on the first screen */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:hidden">
+          <p><span className="text-sm font-medium">Coach&apos;s voice</span><span className="block text-muted-foreground">{voiceName}</span></p>
+          <Button variant="outline" className="border-foreground/30!" onClick={onVoice}><AudioLines /> Change</Button>
         </div>
         <p className="text-sm">
           Today: {left.roundsLeft} of {QA_USER_DAILY_ROUNDS} rounds and {left.answersLeft} answers left. Each answer and each second try uses one.
@@ -504,61 +557,155 @@ function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left,
   );
 }
 
-function Scores({ evaluation }: { evaluation: Evaluation }) {
+// one line that's still being written shows a soft placeholder instead of jumping in later
+const Pending = () => <span className="text-muted-foreground" aria-hidden="true">...</span>;
+
+function Tick({ met, label, note }: { met: boolean | undefined; label: string; note?: string }) {
   return (
-    <ul className="space-y-2">
-      {SCORE_PARTS.map(([part, label]) => (
-        <li key={part} className="flex items-center justify-between gap-3"><span>{label}</span><Rating rating={evaluation[part]} /></li>
-      ))}
-    </ul>
+    <li className="flex gap-2.5">
+      {met === undefined ? <span className="mt-0.5 size-5 shrink-0 rounded-full bg-background" aria-hidden="true" />
+        : met ? <Check className="mt-0.5 size-5 shrink-0 text-green-800 dark:text-green-400" aria-hidden="true" />
+        : <X className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />}
+      <span>
+        <span className="sr-only">{met === undefined ? "Checking: " : met ? "Done: " : "Not yet: "}</span>{label}
+        {note && <span className="block text-sm text-muted-foreground">{note}</span>}
+      </span>
+    </li>
   );
 }
 
-function Feedback({ boxRef, answer, evaluation, flagged, onFlag, canRetry, retryNote, onRetry, onNext, last }: {
-  boxRef: React.RefObject<HTMLDivElement | null>; answer: AnswerRow; evaluation: Evaluation; flagged: boolean; onFlag: () => void; canRetry: boolean; retryNote: string | null;
-  onRetry: () => void; onNext: () => void; last: boolean;
-}) {
+function ModelParts({ model, stronger }: { model: Partial<ModelAnswer>; stronger?: string }) {
+  const hasParts = MODEL_PARTS.some(([key]) => model[key]);
+  if (!hasParts) return <p className="mt-2 text-lg leading-relaxed">{stronger || <Pending />}</p>;
   return (
-    <div className="space-y-6">
+    <ol className="mt-3 space-y-3">
+      {MODEL_PARTS.map(([key, label, hint]) => (
+        <li key={key} className="grid gap-x-4 sm:grid-cols-[7.5rem_1fr]">
+          <p className="text-sm font-semibold">{label}<span className="block font-normal opacity-80 max-sm:inline max-sm:before:content-['·_']">{hint}</span></p>
+          <p className="text-lg leading-relaxed">{model[key] || <Pending />}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function HearButton({ voice, clip, label }: { voice: CoachVoice; clip: { text: string; src: string } | null; label: string }) {
+  const [playing, setPlaying] = useState(false);
+  if (!clip || !voice.available) return null;
+  return (
+    <Button variant="ghost" size="sm" className="h-10" aria-label={playing ? `Stop ${label}` : `Hear ${label}`}
+      onClick={() => {
+        if (playing) { voice.stop(); return; }
+        setPlaying(true);
+        void voice.speak(clip, voice.choice, true).finally(() => setPlaying(false));
+      }}>
+      {playing ? <Square /> : <Play />} {playing ? "Stop" : "Hear it"}
+    </Button>
+  );
+}
+
+function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged, onFlag, canRetry, retryNote, onRetry, onNext, last }: {
+  boxRef: React.RefObject<HTMLDivElement | null>; view: View; answer: Pick<AnswerRow, "transcript" | "duration_ms" | "filler_count">; limit: number;
+  done: boolean; voice: CoachVoice; modelClip: { text: string; src: string } | null; flagged: boolean; onFlag: () => void;
+  canRetry: boolean; retryNote: string | null; onRetry: () => void; onNext: () => void; last: boolean;
+}) {
+  const counted = countChecks(answer.duration_ms, answer.filler_count, limit);
+  const quote = view.said && view.better ? view.said : null;
+  return (
+    <div className="space-y-5" aria-busy={!done}>
       <div ref={boxRef} tabIndex={-1} className="say bubble from-coach bg-accent p-6 outline-none sm:p-8">
-        <p className="text-xl leading-snug font-semibold">{evaluation.reaction}</p>
+        <p className="text-xl leading-snug font-semibold">{view.reaction}</p>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div className="rounded-[1.75rem] bg-accent p-6">
+
+      {answer.transcript && (
+        <details className="group rounded-[1.75rem] bg-accent px-6 py-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+            What you said <ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <p dir="auto" className="mt-3 leading-relaxed text-muted-foreground"><Highlight text={answer.transcript} part={quote} /></p>
+        </details>
+      )}
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <section className="rounded-[1.75rem] bg-accent p-6">
           <h2 className="text-lg font-semibold">How it went</h2>
-          <div className="mt-3"><Scores evaluation={evaluation} /></div>
+          <ul className="mt-3 space-y-2">
+            {SCORE_PARTS.map(([part, label]) => (
+              <li key={part} className="flex items-center justify-between gap-3"><span>{label}</span>{view[part] ? <Rating rating={view[part]} /> : <Pending />}</li>
+            ))}
+          </ul>
           {answer.duration_ms !== null && (
             <p className="mt-4 text-sm text-muted-foreground">
-              {Math.round(answer.duration_ms / 1000)} seconds{answer.filler_count !== null ? ` · ${answer.filler_count} filler ${answer.filler_count === 1 ? "word" : "words"}` : ""}
+              {Math.round(answer.duration_ms / 1000)} of {limit} seconds{answer.filler_count !== null ? ` · ${answer.filler_count} filler ${answer.filler_count === 1 ? "word" : "words"}` : ""}
             </p>
           )}
+        </section>
+        <section className="rounded-[1.75rem] bg-accent p-6">
+          <h2 className="text-lg font-semibold">Answer checklist</h2>
+          <ul className="mt-3 space-y-2">
+            {CHECKS.map((c) => <Tick key={c.key} met={view.checklist?.[c.key]} label={c.label} />)}
+            {counted.map((c) => <Tick key={c.key} met={c.met} label={c.label} note={c.note} />)}
+          </ul>
+        </section>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <section className="rounded-[1.75rem] bg-accent p-6">
+          <h2 className="text-lg font-semibold">What worked</h2>
+          <p className="mt-2">{view.wentWell || <Pending />}</p>
+        </section>
+        <section className="rounded-[1.75rem] bg-accent p-6">
+          <h2 className="text-lg font-semibold">Fix this first</h2>
+          <p className="mt-2">{view.tip || <Pending />}</p>
+          {view.said && (
+            <div className="mt-4 space-y-2 text-sm">
+              <p><span className="font-semibold">You said:</span> <q className="text-muted-foreground">{view.said}</q></p>
+              <p><span className="font-semibold">Try:</span> <q>{view.better || "..."}</q></p>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="bubble from-you on-teal bg-teal p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">A model answer</h2>
+          {done && <HearButton voice={voice} clip={modelClip} label="the model answer" />}
         </div>
-        <div className="rounded-[1.75rem] bg-accent p-6">
-          <h2 className="text-lg font-semibold">Next time</h2>
-          <p className="mt-3">{evaluation.tip}</p>
+        <ModelParts model={view.model} stronger={view.stronger} />
+      </section>
+
+      <section className="rounded-[1.75rem] border border-foreground/15 p-6">
+        <h2 className="text-lg font-semibold">Practice this</h2>
+        <p className="mt-2">{view.next || (done ? "Answer it again out loud, using the model answer's four parts in your own words." : <Pending />)}</p>
+      </section>
+
+      {done ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button className="h-12 px-6 text-base" onClick={onNext}>{last ? "See the summary" : "Next question"}</Button>
+          {canRetry && <Button variant="outline" size="lg" className="h-12 px-6" onClick={onRetry}><RotateCcw /> Try again</Button>}
+          <Button variant="ghost" className="h-12" aria-pressed={flagged} onClick={onFlag}>
+            <Flag className={cn(flagged && "fill-current")} /> {flagged ? "Flagged" : "Flag to practice"}
+          </Button>
         </div>
-      </div>
-      <div className="bubble from-you on-teal bg-teal p-6 sm:p-8">
-        <h2 className="text-sm font-medium">A stronger answer</h2>
-        <p className="mt-2 text-lg leading-relaxed">{evaluation.stronger}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button className="h-12 px-6 text-base" onClick={onNext}>{last ? "See the summary" : "Next question"}</Button>
-        {canRetry && <Button variant="outline" size="lg" className="h-12 px-6" onClick={onRetry}><RotateCcw /> Try again</Button>}
-        <Button variant="ghost" className="h-12" aria-pressed={flagged} onClick={onFlag}>
-          <Flag className={cn(flagged && "fill-current")} /> {flagged ? "Flagged" : "Flag to practice"}
-        </Button>
-      </div>
-      {retryNote && <p className="text-sm text-muted-foreground">{retryNote}</p>}
+      ) : <p className="text-sm text-muted-foreground" role="status">The coach is still writing...</p>}
+      {done && retryNote && <p className="text-sm text-muted-foreground">{retryNote}</p>}
     </div>
   );
 }
 
-function Summary({ round, answers, flagged, onFlag, recordingId, canStart, canFlagged, onNew, onFlagged, focusRef }: {
-  round: RoundRow; answers: AnswerRow[]; flagged: Set<string>; onFlag: (answerId: string, text: string) => void; recordingId: string;
+// the transcript with the quoted words marked, when they're found in it
+function Highlight({ text, part }: { text: string; part: string | null }) {
+  const at = part ? text.toLowerCase().indexOf(part.toLowerCase()) : -1;
+  if (!part || at === -1) return <>{text}</>;
+  return <>{text.slice(0, at)}<mark className="rounded bg-primary/15 px-0.5 text-foreground">{text.slice(at, at + part.length)}</mark>{text.slice(at + part.length)}</>;
+}
+
+function Summary({ round, answers, flagged, onFlag, recordingId, voice, canStart, canFlagged, onNew, onFlagged, focusRef }: {
+  round: RoundRow; answers: AnswerRow[]; flagged: Set<string>; onFlag: (answerId: string, text: string) => void; recordingId: string; voice: CoachVoice;
   canStart: boolean; canFlagged: boolean; onNew: () => void; onFlagged: () => void; focusRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
-  const summary = roundSummary(round.questions.length, answers);
+  const limit = DIFFICULTIES[round.difficulty].seconds;
+  const summary = roundSummary(round.questions.length, answers, round.difficulty, limit);
   const latest = latestAnswers(answers);
   return (
     <div className="space-y-8">
@@ -567,10 +714,42 @@ function Summary({ round, answers, flagged, onFlag, recordingId, canStart, canFl
         <h1 ref={focusRef} tabIndex={-1} className="mx-auto mt-2 max-w-[30ch] text-3xl font-bold text-balance outline-none">{summary.headline}</h1>
         {summary.answered > 0 && (
           <p className="mt-2 text-muted-foreground">
-            {summary.fillers} filler {summary.fillers === 1 ? "word" : "words"} in all{summary.averageSeconds !== null ? ` · ${summary.averageSeconds} seconds per answer on average` : ""}
+            {summary.fillers} filler {summary.fillers === 1 ? "word" : "words"} in all{summary.averageSeconds !== null ? ` · ${summary.averageSeconds} of ${limit} seconds per answer on average` : ""}
           </p>
         )}
       </div>
+
+      {summary.plan.length > 0 && (
+        <section className="on-teal rounded-[1.75rem] bg-teal p-6 sm:p-8">
+          <h2 className="text-xl font-semibold">Your plan for next time</h2>
+          <ol className="mt-4 space-y-4">
+            {summary.plan.map((p, i) => (
+              <li key={p.title} className="flex gap-4">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-background/15 font-bold tabular-nums" aria-hidden="true">{i + 1}</span>
+                <span><span className="block font-semibold">{p.title}</span><span className="block leading-relaxed opacity-90">{p.detail}</span></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {summary.checks.length > 0 && (
+        <section className="rounded-[1.75rem] bg-accent p-6 sm:p-8">
+          <h2 className="text-xl font-semibold">Answer checklist, this round</h2>
+          <p className="mt-1 text-sm text-muted-foreground">How many answers did each one. Weakest first.</p>
+          <ul className="mt-4 space-y-3">
+            {summary.checks.map((c) => (
+              <li key={c.key}>
+                <div className="flex items-baseline justify-between gap-3"><span>{c.label}</span><span className="text-sm font-semibold tabular-nums">{c.met} of {c.of}</span></div>
+                <div className="mt-1 h-2 rounded-full bg-background" aria-hidden="true">
+                  <div className="h-2 rounded-full bg-(--teal-mark)" style={{ width: `${(c.met / c.of) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {summary.answered > 0 && (
         <ul className="grid gap-4 sm:grid-cols-3">
           {summary.parts.map((p) => (
@@ -581,25 +760,57 @@ function Summary({ round, answers, flagged, onFlag, recordingId, canStart, canFl
           ))}
         </ul>
       )}
-      <ol className="space-y-3">
-        {round.questions.map((q, i) => {
-          const a = latest.get(i);
-          return (
-            <li key={i} className="rounded-[1.75rem] bg-accent p-5 sm:p-6">
-              <p dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</p>
-              {a ? (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {SCORE_PARTS.map(([part, label]) => <span key={part} className="flex items-center gap-1.5 text-sm"><span className="sr-only">{label}:</span><Rating rating={a.evaluation[part]} /></span>)}
-                  <Button variant="ghost" size="sm" className="ml-auto" aria-pressed={flagged.has(q.text)} onClick={() => onFlag(a.id, q.text)}>
-                    <Flag className={cn(flagged.has(q.text) && "fill-current")} /> {flagged.has(q.text) ? "Flagged" : "Flag"}
-                  </Button>
-                </div>
-              ) : <p className="mt-2 text-sm text-muted-foreground">Skipped</p>}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="text-sm text-muted-foreground">Scores in order: answered the question, reasons and examples, easy to follow.</p>
+
+      <section>
+        <h2 className="text-xl font-semibold">Every answer</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Open one to see what you said, what to fix and its model answer.</p>
+        <ol className="mt-4 space-y-3">
+          {round.questions.map((q, i) => {
+            const a = latest.get(i);
+            const e = a?.evaluation;
+            return (
+              <li key={i} className="rounded-[1.75rem] bg-accent">
+                {a && e ? (
+                  <details className="group">
+                    <summary className="cursor-pointer list-none rounded-[1.75rem] p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-6">
+                      <span className="flex items-start justify-between gap-3">
+                        <span dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</span>
+                        <ChevronDown className="mt-0.5 size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                      </span>
+                      <span className="mt-3 flex flex-wrap items-center gap-2">
+                        {SCORE_PARTS.map(([part, label]) => <span key={part} className="flex items-center gap-1.5 text-sm"><span className="sr-only">{label}:</span><Rating rating={e[part]} /></span>)}
+                      </span>
+                    </summary>
+                    <div className="space-y-4 px-5 pb-5 sm:px-6 sm:pb-6">
+                      {a.transcript && <p className="leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">You said: </span><Highlight text={a.transcript} part={e.fixLine?.said ?? null} /></p>}
+                      {e.wentWell && <p><span className="font-semibold">What worked: </span>{e.wentWell}</p>}
+                      <p><span className="font-semibold">Fix this first: </span>{e.tip}</p>
+                      {e.fixLine && <p className="text-sm"><span className="font-semibold">Instead of</span> <q>{e.fixLine.said}</q><span className="font-semibold">, try</span> <q>{e.fixLine.better}</q></p>}
+                      <div className="bubble from-you on-teal bg-teal p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-semibold">A model answer</p>
+                          <HearButton voice={voice} clip={{ text: e.stronger, src: `/api/qa/voice?what=model&answer=${a.id}` }} label={`the model answer to question ${i + 1}`} />
+                        </div>
+                        <ModelParts model={e.model ?? {}} stronger={e.stronger} />
+                      </div>
+                      {e.next && <p><span className="font-semibold">Practice this: </span>{e.next}</p>}
+                      <Button variant="ghost" size="sm" aria-pressed={flagged.has(q.text)} onClick={() => onFlag(a.id, q.text)}>
+                        <Flag className={cn(flagged.has(q.text) && "fill-current")} /> {flagged.has(q.text) ? "Flagged" : "Flag to practice"}
+                      </Button>
+                    </div>
+                  </details>
+                ) : (
+                  <div className="p-5 sm:p-6">
+                    <p dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</p>
+                    <p className="mt-2 text-sm text-muted-foreground">Skipped</p>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
       <div className="flex flex-wrap justify-center gap-3">
         <Link href={`/history/${recordingId}`} className={buttonVariants({ className: "h-12 px-6 text-base" })}>Back to your results</Link>
         {canStart && <Button variant="outline" size="lg" className="h-12 px-6" onClick={onNew}>New round</Button>}
