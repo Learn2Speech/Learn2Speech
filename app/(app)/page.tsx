@@ -10,6 +10,7 @@ import PaceSpecimen from "@/components/home/pace-specimen";
 import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/home/sample-result";
 import Reveal from "@/components/reveal";
 import Welcome from "@/components/onboarding/welcome";
+import TodaysTopic from "@/components/daily/todays-topic";
 import { buttonVariants } from "@/components/ui/button";
 
 // what Google shows for the home page, in the words people search with
@@ -84,6 +85,8 @@ export default function Home() {
     <main className="flex-1">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }} />
       <Hero />
+      {/* Topic of the day: the same impromptu question for everyone, before signing up */}
+      <TodaysTopic />
 
       {/* a tinted band across the whole page, so the sections don't float on one empty background */}
       <section className="bg-accent">

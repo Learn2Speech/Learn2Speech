@@ -311,6 +311,12 @@ old look, so take the reasons from them, not the styling.
   Back a level (outline) and Next round (orange), Lines to work on, an optional Final take box. Right: the script in large
   type; hidden words are underlined blanks sized to the word (real buttons named "Peek"), and peeked words get the soft
   orange highlight. Phones: controls, then the script, then the extras. `components/memorize/memorize.tsx`.
+- **2026-12-24: Topic of the day.** A "Today's topic · #N" box under the hero on home (coach bubble, accent, one
+  orange "Try today's topic"), the same label in the Impromptu topic box with a "Today's topic" ghost button
+  beside "New topic", and on results a box with four coloured squares, each with its label and rating in words
+  (colour is never the only signal), plus "Share your grid". The squares use green, amber and red only as a
+  data mark, like Wordle. The day comes from the browser, so the server renders an invisible placeholder of the
+  same size. `components/daily/*`.
 - **2026-12-24: Home, fuller.** The product owner saw too much white space. "How it works" sits on a tinted band across the
   page, its three examples are equally tall, the "um" bubble fills its column, and the privacy promise moved beside the questions, where
   there was an empty column. The slogan is the biggest text; section headings are one size under it. The example speech plays

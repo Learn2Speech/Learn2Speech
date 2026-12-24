@@ -20,9 +20,9 @@
 //   components/practice    - the shared "Get feedback" step that sends all of the above
 import VoiceRays from "@/components/voice-rays";
 import {reducedMotion} from "@/components/motion";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from "react";
 import {setSetting, useSetting} from "@/components/settings/use-setting";
-import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
+import {CalendarDays, CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
 import SwitchToggle from "@/components/ui/switch-toggle";
@@ -45,6 +45,8 @@ import MicCheck from "@/components/record/mic-check";
 import {micProblem, MicPermissionNote, useMicPermission} from "@/components/record/mic-permission";
 import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
 import TopicReel from "@/components/impromptu/topic-reel";
+import {useToday} from "@/components/daily/use-today";
+import {DAILY_LENGTH, dailyTopic} from "@/lib/daily/daily-topic";
 import {formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, randomTopic, type ImpromptuInfo, type SpeechLength} from "@/lib/impromptu/topics";
 import {holdSounds, playSound} from "@/components/ui-sounds";
 import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
@@ -99,8 +101,13 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [pickedTopic, setTopic] = useState("");
     const [pickedLength, setLength] = useState<SpeechLength | null>(null);
     const savedLength = Number(useSetting("speech_length")) || null; // the length you picked last time
-    const topic = pickedTopic || earlier?.impromptu?.topic || "";
-    const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? savedLength ?? 120;
+    // Topic of the day (lib/daily/daily-topic.ts): /impromptu?daily=1 starts on it, and the topic box can switch to
+    // it. It runs for DAILY_LENGTH unless the speaker changes the length.
+    const today = useToday();
+    const todays = mode === "impromptu" && today ? dailyTopic(today) : "";
+    const wantsDaily = useSyncExternalStore(noSubscribe, wantsDailyFromUrl, () => false);
+    const topic = pickedTopic || earlier?.impromptu?.topic || (wantsDaily ? todays : "");
+    const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? (todays && topic === todays ? DAILY_LENGTH : savedLength ?? 120);
     const thinkFirst = useSetting("think_first") !== "off";
     // the topic + length the current take was recorded with (null for free practice). Saved with the
     // recording, so changing the choices afterwards can't mislabel a take.
@@ -185,6 +192,12 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
 
     function newTopic() {
         setTopic(randomTopic(topic));
+        setMessage("");
+        clearTake();
+    }
+
+    function todaysTopic() {
+        setTopic(todays);
         setMessage("");
         clearTake();
     }
@@ -349,7 +362,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         {usage?.blocked && !active && <LimitReached usage={usage} />}
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
                         {impromptuMode && (
-                            <ImpromptuTopic topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} locked={active} />
+                            <ImpromptuTopic topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} locked={active}
+                                day={todays ? today : null} isToday={!!todays && topic === todays} onToday={todaysTopic} />
                         )}
                         {(!impromptuMode || topic) && (
                             <>
@@ -482,11 +496,17 @@ function Kbd({children}: {children: React.ReactNode}) {
 const STEP_CLASS = "flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
 
 // The coach asks you the topic; "New topic" swaps it for another
-function ImpromptuTopic({topic, drawn, onNewTopic, locked}: {
+const noSubscribe = () => () => {};
+const wantsDailyFromUrl = () => new URLSearchParams(window.location.search).has("daily");
+
+function ImpromptuTopic({topic, drawn, onNewTopic, locked, day, isToday, onToday}: {
     topic: string;
     drawn: boolean; // picked here (spins in), not brought back by a redo
     onNewTopic: () => void;
     locked: boolean;
+    day: number | null; // today's Topic of the day number (null until the browser knows the date)
+    isToday: boolean; // the topic on screen is today's
+    onToday: () => void;
 }) {
     if (!topic) {
         return (
@@ -500,11 +520,17 @@ function ImpromptuTopic({topic, drawn, onNewTopic, locked}: {
     }
     return (
         <div className="bubble from-coach mx-auto w-full max-w-2xl bg-accent px-6 py-4 text-left sm:px-9 sm:py-6">
-            <div className="flex min-h-11 items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">Your topic</p>
-                {!locked && <Button variant="ghost" onClick={onNewTopic} data-sound="none" className="-mr-3 h-11"><Shuffle /> New topic</Button>}
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+                <p className="text-sm text-muted-foreground">{isToday && day ? <>Today&apos;s topic · #{day}</> : "Your topic"}</p>
+                {!locked && (
+                    <div className="-mr-3 flex flex-wrap">
+                        {day && !isToday && <Button variant="ghost" onClick={onToday} data-sound="none" className="h-11"><CalendarDays /> Today&apos;s topic</Button>}
+                        <Button variant="ghost" onClick={onNewTopic} data-sound="none" className="h-11"><Shuffle /> New topic</Button>
+                    </div>
+                )}
             </div>
             <TopicReel topic={topic} spinFirst={drawn} className="text-xl leading-[1.25] font-semibold sm:text-3xl" />
+            {isToday && <p className="mt-2 text-sm text-muted-foreground">Everyone has this one today. Your first take goes on your score grid; more takes are practice.</p>}
         </div>
     );
 }
