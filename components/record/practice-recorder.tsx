@@ -52,6 +52,7 @@ import {holdSounds, playSound} from "@/components/ui-sounds";
 import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {cn} from "@/lib/utils";
 import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
+import {useMemorizeScript} from "@/components/memorize/use-memorize-script";
 
 // stop automatically so a forgotten recording can't grow past the 50 MB upload limit
 const MAX_SECONDS = 10 * 60;
@@ -113,7 +114,9 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [take, setTake] = useState<ImpromptuInfo | null>(null);
 
     // free practice: a pasted script (components/script); a redo brings back the earlier take's script
-    const scriptFlow = useScript(earlier ? earlier.script : undefined);
+    // /record?memorize=1 brings the script from Memorize mode, folded away so the take is from memory
+    const fromMemory = useMemorizeScript();
+    const scriptFlow = useScript(earlier ? earlier.script : fromMemory ?? undefined);
     // the typed topic, its popups, and the "Get feedback" step (impromptu takes ignore the typed topic and script)
     const topicFlow = useGetFeedback({
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
@@ -453,7 +456,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                     onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
                             )}
                             {!impromptuMode && <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} locked={active} />}
-                            {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} />}
+                            {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} fromMemory={Boolean(fromMemory) && scriptFlow.script === fromMemory} />}
                             {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}
                         </section>
                     )}

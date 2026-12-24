@@ -8,11 +8,12 @@ import {Button} from "@/components/ui/button";
 import {countWords} from "@/lib/script/compare-script";
 import {cn} from "@/lib/utils";
 
-export default function ScriptBar({script, onEdit, onRemove, locked, className}: {
+export default function ScriptBar({script, onEdit, onRemove, locked, fromMemory, className}: {
     script: string | null;
     onEdit: () => void;
     onRemove: () => void;
     locked?: boolean;
+    fromMemory?: boolean; // the final take from Memorize mode: no fold-out, the take is from memory
     className?: string;
 }) {
     return (
@@ -20,7 +21,7 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
             <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-0.5"><p className={cn("font-medium", script && "text-sm text-muted-foreground")}>Script</p><HelpTip topic="script" /></div>
-                    {script && <p className="text-lg leading-snug"><span className="font-semibold tabular-nums">{countWords(script)}</span> words</p>}
+                    {script && <p className="text-lg leading-snug"><span className="font-semibold tabular-nums">{countWords(script)}</span> words{fromMemory && " · from memory"}</p>}
                 </div>
                 {!locked && (
                     <div className="flex shrink-0 gap-1">
@@ -35,7 +36,7 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
                     </div>
                 )}
             </div>
-            {script && (
+            {script && !fromMemory && (
                 // readable while recording; collapsed by default so the clock stays in view
                 <details className="mt-3 w-full rounded-2xl bg-accent px-4 py-3">
                     <summary className="cursor-pointer font-medium">Show my script</summary>

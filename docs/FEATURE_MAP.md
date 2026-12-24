@@ -490,6 +490,23 @@ Migration **0017** (adds tables only; ask before running it).
   The share text has squares, the day number and a link to `#today`, never words, audio or name.
 - Tests: `tests/daily-topic.test.ts`.
 
+## Memorize mode (/memorize)
+
+Learn a script by heart: six rounds (full text, 25%, 50%, 75% hidden, first letters only, blank). Tap a hidden
+word to peek; peeked words stay marked and their sentences are listed under "Lines to work on". Open to
+everyone, no AI, nothing sent: the script, round and marks live in localStorage (`l2s-memorize`, in
+/privacy#cookies, removed on log out). Builds on script mode; no migration.
+
+- `lib/memorize/memorize.ts`: `tokenize`, `weight` (small words 0 ... names/numbers 3), `hideOrder` (weight, then a
+  hash of the script, so a reload hides the same words; each level hides more of the same order), `hiddenAt`,
+  `hint`, `weakLines`, `readSaved` (checks what comes back from the browser).
+- `components/memorize/memorize.tsx`: the page. Paste, try the example, or pick a script from your own recordings
+  (`app/(app)/(workspace)/memorize/page.tsx`, logged in only, newest 5).
+- Final take: `/record?memorize=1` (`components/memorize/use-memorize-script.ts`) loads the script into Record's
+  script row with no fold-out ("from memory"); the normal script comparison shows the skipped words.
+- Menus: `components/nav-links.ts` (OTHER_WAYS). Logout: `components/settings/settings-sync.tsx`.
+- Tests: `tests/memorize.test.ts`.
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
