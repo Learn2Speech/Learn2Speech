@@ -3,7 +3,7 @@
 // No script: an "Add a script" button. With one: its word count, Edit / Remove, and a
 // "Show my script" fold-out the speaker can read from while recording.
 import HelpTip from "@/components/help/help-tip";
-import {FileText, Pencil, X} from "lucide-react";
+import {Pencil, Plus, X} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {countWords} from "@/lib/script/compare-script";
 import {cn} from "@/lib/utils";
@@ -19,10 +19,8 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
         <div className={cn("w-full", className)}>
             <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-0.5"><p className="text-sm font-medium text-muted-foreground">Script</p><HelpTip topic="script" /></div>
-                    {script
-                        ? <p className="text-lg leading-snug"><span className="font-semibold tabular-nums">{countWords(script)}</span> words</p>
-                        : <p className="text-lg leading-snug">Optional</p>}
+                    <div className="flex items-center gap-0.5"><p className={cn("font-medium", script && "text-sm text-muted-foreground")}>Script</p><HelpTip topic="script" /></div>
+                    {script && <p className="text-lg leading-snug"><span className="font-semibold tabular-nums">{countWords(script)}</span> words</p>}
                 </div>
                 {!locked && (
                     <div className="flex shrink-0 gap-1">
@@ -32,7 +30,7 @@ export default function ScriptBar({script, onEdit, onRemove, locked, className}:
                                 <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label="Remove script" title="Remove script" className="size-10"><X /></Button>
                             </>
                         ) : (
-                            <Button type="button" variant="outline" onClick={onEdit} className="h-10"><FileText /> Add a script</Button>
+                            <Button type="button" variant="outline" onClick={onEdit} aria-label="Add a script" className="h-10"><Plus /> Add</Button>
                         )}
                     </div>
                 )}

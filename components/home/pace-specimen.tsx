@@ -27,7 +27,7 @@ export default function PaceSpecimen({ metrics, words }: Props) {
     <div>
       <div className="flex flex-wrap items-center gap-x-6">
         <label htmlFor="pace" className="text-sm font-medium">
-          Drag the pace
+          Pace
         </label>
         <input
           id="pace"
@@ -40,7 +40,7 @@ export default function PaceSpecimen({ metrics, words }: Props) {
           className="pace-range min-w-40 flex-1"
         />
         <output htmlFor="pace" className="text-sm font-medium tabular-nums">
-          {wpm} words/min <span className="text-muted-foreground">· {rating}</span>
+          {rating}<span className="ml-2 text-muted-foreground">{wpm} words a minute</span>
         </output>
       </div>
 

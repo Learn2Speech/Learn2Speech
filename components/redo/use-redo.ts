@@ -34,8 +34,6 @@ export function useRedo() {
     const active = cancelled || redo === MISSING ? null : redo;
     return {
         redo: active,
-        // true while a redo is being loaded: keeps the topic popup from flashing up first
-        loading: Boolean(redoId) && redo === null && !cancelled,
         cancel,
     };
 }

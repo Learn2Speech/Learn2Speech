@@ -18,7 +18,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Suspense>
       <SiteNav />
       {/* id="main" is where the skip link lands; tabIndex -1 lets it take focus without joining the Tab order */}
-      <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</div>
+      {/* at least one screen tall (4rem is the top bar), so the footer only shows up when you scroll to it */}
+      <div id="main" tabIndex={-1} className="flex min-h-[calc(100svh-4rem)] flex-1 flex-col outline-none print:min-h-0">{children}</div>
       {/* Terms and Privacy Policy live here */}
       <SiteFooter />
     </>

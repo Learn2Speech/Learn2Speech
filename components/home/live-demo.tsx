@@ -1,15 +1,17 @@
-"use client"; // runs a looping timer to play the example back
-// The home page's centerpiece: the example speech "plays" on a loop. A line sweeps the timeline,
+"use client"; // runs a timer to play the example back
+// The home page's centerpiece: the example speech plays once, when it comes on screen. A line sweeps the timeline,
 // bars fill in behind it, the transcript lights up word by word, and the filler and pause
 // counts tick up as the line passes them. It shows what the product does without a screenshot.
-// Reduced motion: no loop, the finished result is shown. Data is the same sample as the results view.
+// "Stop" jumps to the finished result; "Play it again" replays it. Reduced motion: the finished result is shown. Data is the same sample as the results view.
 import { useEffect, useRef, useState } from "react";
+import { Play, Square } from "lucide-react";
 import { BINS, voicedBins } from "@/components/results/speech-timeline";
+import { Button } from "@/components/ui/button";
+import { reducedMotion } from "@/components/motion";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { TranscriptWord } from "@/lib/transcription/types";
 
-const SPEED = 1.6; // plays faster than real time so the loop stays short
-const HOLD_MS = 2600; // how long the finished result stays before it restarts
+const SPEED = 1.6; // plays faster than real time so it stays short
 
 type Props = { metrics: SpeechMetrics; durationMs: number; words: TranscriptWord[]; tip: string };
 
@@ -21,21 +23,32 @@ export default function LiveDemo({ metrics, durationMs, words, tip }: Props) {
 
   // playhead in recording time (ms); -1 = not started, durationMs = finished
   const [now, setNow] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
 
+  // on phones the example starts below the first screen, so it waits until you can see it
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // show the finished result right away, with no loop
+    if (reducedMotion()) {
       const id = requestAnimationFrame(() => setNow(durationMs));
       return () => cancelAnimationFrame(id);
     }
-    const playMs = durationMs / SPEED;
-    let start = performance.now();
+    const seenIt = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seenIt.disconnect();
+      setPlaying(true);
+    }, { threshold: 0.3 });
+    if (boxRef.current) seenIt.observe(boxRef.current);
+    return () => seenIt.disconnect();
+  }, [durationMs]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const start = performance.now();
     let frame = 0;
     let lastBin = -2;
     const tick = (time: number) => {
-      const elapsed = time - start;
-      const t = Math.min(durationMs, elapsed * SPEED);
+      const t = Math.min(durationMs, Math.max(0, time - start) * SPEED);
       // the line moves every frame; React state only changes when the playhead enters a new slice
       if (lineRef.current) lineRef.current.style.transform = `translateX(${(t / durationMs) * 100 - 100}%)`;
       const bin = Math.floor(t / binMs);
@@ -43,16 +56,18 @@ export default function LiveDemo({ metrics, durationMs, words, tip }: Props) {
         lastBin = bin;
         setNow(t);
       }
-      if (elapsed > playMs + HOLD_MS) {
-        start = time;
-        lastBin = -2;
-        setNow(-1);
-      }
+      if (t >= durationMs) return setPlaying(false);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [durationMs, binMs]);
+  }, [playing, durationMs, binMs]);
+
+  function stop() {
+    setPlaying(false);
+    setNow(durationMs);
+    if (lineRef.current) lineRef.current.style.transform = "translateX(0)";
+  }
 
   const seen = (ms: number) => now >= ms;
   const fillersSoFar = metrics.fillers.filter((f) => seen(f.startMs)).length;
@@ -60,7 +75,7 @@ export default function LiveDemo({ metrics, durationMs, words, tip }: Props) {
   const shownBin = now < 0 ? -1 : Math.floor(now / binMs);
 
   return (
-    <div>
+    <div ref={boxRef}>
       {/* the text version, for screen readers: the animation below is decoration */}
       <p className="sr-only">
         An example result: {metrics.wordsPerMinute} words per minute, {metrics.fillerCount} filler words and{" "}
@@ -114,6 +129,12 @@ export default function LiveDemo({ metrics, durationMs, words, tip }: Props) {
           </dl>
           <p className="mt-4"><span className="font-semibold">Tip:</span> {tip}</p>
         </div>
+      </div>
+      {/* it moves for about 11 seconds, so there has to be a way to stop it (WCAG 2.2.2) */}
+      <div className="flex justify-end">
+        <Button variant="ghost" data-sound="none" onClick={playing ? stop : () => setPlaying(true)} className="h-11">
+          {playing ? <><Square /> Stop the example</> : <><Play /> {now < 0 ? "Play the example" : "Play it again"}</>}
+        </Button>
       </div>
     </div>
   );

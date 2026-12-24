@@ -20,6 +20,9 @@ const BIG = "h-12 px-6 text-base";
 export default function AccountSettings({ email, hasPassword, provider }: { email: string; hasPassword: boolean; provider: string }) {
   const [open, setOpen] = useState<"password" | "everywhere" | "delete" | null>(null);
   const [changed, setChanged] = useState("");
+  // the popups stay mounted so they can shrink back into their button; a new key empties them for next time
+  const [opened, setOpened] = useState(0);
+  const show = (which: "password" | "everywhere" | "delete") => { setOpened((n) => n + 1); setOpen(which); };
   const close = () => setOpen(null);
   return (
     <div className={BOX}>
@@ -33,32 +36,33 @@ export default function AccountSettings({ email, hasPassword, provider }: { emai
           <p className="text-sm text-muted-foreground">
             {hasPassword ? "Changing it logs out your other devices." : `You log in with ${provider}, so there's no password to change here.`}
           </p>
-          {changed && <p role="status" className="mt-1 text-sm font-medium">{changed}</p>}
+          {/* always there, so screen readers hear the message arrive */}
+          <p role="status" className={changed ? "mt-1 text-sm font-medium" : undefined}>{changed}</p>
         </div>
-        {hasPassword && <Button variant="outline" onClick={() => { setChanged(""); setOpen("password"); }} className="h-11 bg-background px-4">Change password</Button>}
+        {hasPassword && <Button variant="outline" onClick={() => { setChanged(""); show("password"); }} className="h-11 bg-background px-4">Change password</Button>}
       </div>
       <div className={ROW}>
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-medium">Log out on all devices</p>
           <p className="text-sm text-muted-foreground">For when you left yourself logged in somewhere, like a school computer.</p>
         </div>
-        <Button variant="outline" onClick={() => setOpen("everywhere")} className="h-11 bg-background px-4">Log out everywhere</Button>
+        <Button variant="outline" onClick={() => show("everywhere")} className="h-11 bg-background px-4">Log out everywhere</Button>
       </div>
       <div className={ROW}>
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-medium">Delete account</p>
           <p className="text-sm text-muted-foreground">Removes your account and every recording for good.</p>
         </div>
-        <Button variant="destructive" onClick={() => setOpen("delete")} className="h-11 px-4">Delete account</Button>
+        <Button variant="destructive" onClick={() => show("delete")} className="h-11 bg-background px-4 dark:bg-background">Delete account</Button>
       </div>
-      {open === "password" && <PasswordDialog email={email} onClose={close} onDone={(text) => { setChanged(text); close(); }} />}
-      {open === "everywhere" && <EverywhereDialog onClose={close} />}
+      <PasswordDialog key={`password-${opened}`} open={open === "password"} email={email} onClose={close} onDone={(text) => { setChanged(text); close(); }} />
+      <EverywhereDialog key={`everywhere-${opened}`} open={open === "everywhere"} onClose={close} />
       <DeleteAccountDialog open={open === "delete"} onClose={close} />
     </div>
   );
 }
 
-function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: () => void; onDone: (text: string) => void }) {
+function PasswordDialog({ open, email, onClose, onDone }: { open: boolean; email: string; onClose: () => void; onDone: (text: string) => void }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
@@ -96,8 +100,8 @@ function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: ()
     </div>
   );
   return (
-    <Dialog open onOpenChange={() => { if (!saving) onClose(); }}>
-      <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
+    <Dialog open={open} onOpenChange={() => { if (!saving) onClose(); }}>
+      <DialogContent showCloseButton={false} className={`${DIALOG_CLASS} max-h-[calc(100dvh-2rem)] overflow-y-auto`}>
         <DialogHeader>
           <DialogTitle className={TITLE}>Change your password</DialogTitle>
           <DialogDescription className="text-base">At least 8 characters. Your other devices will be logged out.</DialogDescription>
@@ -119,7 +123,7 @@ function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: ()
   );
 }
 
-function EverywhereDialog({ onClose }: { onClose: () => void }) {
+function EverywhereDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   async function logOut() {
@@ -134,7 +138,7 @@ function EverywhereDialog({ onClose }: { onClose: () => void }) {
     leaveNow("/"); // full reload, so no page keeps the account's data
   }
   return (
-    <Dialog open onOpenChange={() => { if (!busy) onClose(); }}>
+    <Dialog open={open} onOpenChange={() => { if (!busy) onClose(); }}>
       <DialogContent showCloseButton={false} className={DIALOG_CLASS}>
         <DialogHeader>
           <DialogTitle className={TITLE}>Log out on all devices?</DialogTitle>
