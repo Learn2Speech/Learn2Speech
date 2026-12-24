@@ -306,6 +306,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-24: Memorize mode.** `/memorize`, open to everyone, listed in the Practice and side menus but not the phone
+  switch (only four fit at 320px). Left: script row, a "ROUND 3 OF 6" eyebrow over a giant teal "50%", six progress bars,
+  Back a level (outline) and Next round (orange), Lines to work on, an optional Final take box. Right: the script in large
+  type; hidden words are underlined blanks sized to the word (real buttons named "Peek"), and peeked words get the soft
+  orange highlight. Phones: controls, then the script, then the extras. `components/memorize/memorize.tsx`.
 - **2026-12-24: Topic of the day.** A "Today's topic · #N" box under the hero on home (coach bubble, accent, one
   orange "Try today's topic"), the same label in the Impromptu topic box with a "Today's topic" ghost button
   beside "New topic", and on results a box with four coloured squares, each with its label and rating in words
