@@ -1,4 +1,5 @@
 import {UserFacingError} from "@/lib/user-error";
+import {outOfCredit, PAUSED_MESSAGE} from "@/lib/usage/usage-report";
 import type { Transcript } from "@/lib/transcription/types";
 import { MAX_AUDIO_MS } from "@/lib/limits";
 // transcribeAudio(audioURL) returns a Transcript
@@ -36,6 +37,11 @@ export async function transcribeAudio(audioURL: string): Promise<Transcript> {
     body: JSON.stringify({audio_url: audioURL, disfluencies: true, language_code: "en", language_detection: false, audio_end_at: MAX_AUDIO_MS}),
   });
   if (!response.ok){
+    const reason = await response.text().catch(() => "");
+    if (outOfCredit(response.status, reason)) {
+      console.error(`OUT OF CREDIT: AssemblyAI refused a transcription (${response.status}). Check the AssemblyAI balance.`);
+      throw new UserFacingError(PAUSED_MESSAGE);
+    }
     console.error(`Submitting transcription failed: ${response.status}`);
     throw new UserFacingError("Transcription couldn't start. Please try again.");
   }
