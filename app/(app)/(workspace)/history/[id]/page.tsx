@@ -22,6 +22,8 @@ import { isStuck, type Recording } from "@/lib/recording-types";
 import RetryAnalysisButton from "@/components/results/retry-analysis-button";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
 import { readGoals } from "@/lib/goals/goals";
+import DailyTake from "@/components/daily/daily-take";
+import { DAILY_TOPICS, gridSquares, type Take } from "@/lib/daily/daily-topic";
 
 // Tab title = the recording's file name, or "Page not found" when the row doesn't exist or isn't yours
 // (Row Level Security hides other people's). One small extra query; the page below already loads at request time.
@@ -104,6 +106,16 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     // personal goals, judged now (lib/goals): changing a goal re-judges old recordings without re-analyzing them
     const { data: { user } } = await supabase.auth.getUser();
     const goals = readGoals(user?.user_metadata?.goals);
+    // Topic of the day (components/daily/daily-take.tsx): this person's own impromptu runs on daily topics, so the
+    // browser can tell which take of a day counts and the streak. Small: a few columns, at most a year of days.
+    const { data: dailyRows } = impromptu && DAILY_TOPICS.includes(impromptu.topic)
+      ? await supabase.from("recordings").select("id, topic, created_at").eq("status", "done").in("topic", DAILY_TOPICS as string[])
+        .order("created_at", { ascending: false }).limit(400)
+      : { data: null };
+    const daily = impromptu && dailyRows ? (
+      <DailyTake id={recording.id} topic={impromptu.topic} createdAt={recording.created_at} takes={dailyRows as Take[]}
+        squares={gridSquares(recording.metrics, recording.transcript.durationMs, impromptu.targetSeconds)} />
+    ) : null;
     // the share card (components/results/share-card.tsx): numbers only, made in the browser
     const typedTopic = !impromptu && recording.feedback.topic ? recording.feedback.topic : null;
     const share = (
@@ -121,6 +133,7 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     return (
       <>
         {renderHeader(<>{share}{report}</>)}
+        {daily}
         {earlier?.metrics && earlier.feedback ? (
           <RedoCompare earlierId={earlier.id} earlierName={earlier.original_name}
             earlier={{ metrics: earlier.metrics, feedback: earlier.feedback, durationMs: earlier.duration_ms ?? 0 }}

@@ -306,6 +306,12 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-24: Topic of the day.** A "Today's topic · #N" box under the hero on home (coach bubble, accent, one
+  orange "Try today's topic"), the same label in the Impromptu topic box with a "Today's topic" ghost button
+  beside "New topic", and on results a box with four coloured squares, each with its label and rating in words
+  (colour is never the only signal), plus "Share your grid". The squares use green, amber and red only as a
+  data mark, like Wordle. The day comes from the browser, so the server renders an invisible placeholder of the
+  same size. `components/daily/*`.
 - **2026-12-24: Home, fuller.** The product owner saw too much white space. "How it works" sits on a tinted band across the
   page, its three examples are equally tall, the "um" bubble fills its column, and the privacy promise moved beside the questions, where
   there was an empty column. The slogan is the biggest text; section headings are one size under it. The example speech plays
