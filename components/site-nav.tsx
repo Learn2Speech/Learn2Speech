@@ -82,7 +82,8 @@ function NavLinks({ activePath }: { activePath: string | null }) {
 function TipsRows({ hub: { title, href, Icon, hint }, isActive }: { hub: NavItem; isActive: (href: string) => boolean }) {
   const [open, setOpen] = useState(false);
   const link = (to: string, label: string) => (
-    <DropdownMenuItem key={to} data-sound="select" // teal marks the page you're on; the underline keeps keyboard focus visible on it
+    <DropdownMenuItem key={to} data-sound="select"
+      // teal marks the page you're on; the underline keeps keyboard focus visible on it
       className="cursor-pointer rounded-full px-3 py-1.5 text-sm underline-offset-4 aria-[current=page]:bg-teal aria-[current=page]:text-teal-foreground aria-[current=page]:focus:underline"
       render={<Link href={to} prefetch={false} aria-current={isActive(to) && to !== href ? "page" : undefined} />}>
       {label}
