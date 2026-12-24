@@ -9,7 +9,7 @@ import { Heart } from "lucide-react";
 import { reducedMotion } from "@/components/motion";
 import { buttonVariants } from "@/components/ui/button";
 import { DONATE_URL } from "@/lib/donate";
-import type { UsageLeft } from "@/lib/limits";
+import { USER_DAILY_LIMIT, type UsageLeft } from "@/lib/limits";
 import RunWave from "@/components/usage/run-wave";
 
 const CHANGED = "l2s:usage";
@@ -75,6 +75,7 @@ export function LimitReached({ usage: { blocked, limit, nextAt }, saved }: { usa
           {blocked === "you" ? `You've used all ${limit} of today's runs.` : blocked === "app-day" ? "Learn2Speech has used up today's free runs." : "Learn2Speech has used up this month's free runs."}
         </p>
         <p className="mt-2 max-w-[60ch]">
+          {blocked === "you" && limit < USER_DAILY_LIMIT && `New accounts get ${limit} runs on their first day, then ${USER_DAILY_LIMIT} a day. `}
           {blocked === "you" ? (nextAt ? `Your next one opens ${clockTime(nextAt)}.` : "Your next one opens within 24 hours.")
             : blocked === "app-day" ? "Everyone shares one daily limit. Please try again tomorrow." : "Everyone shares one monthly limit. Please try again in a few days."}
           {" "}{saved ? "This recording is saved. Come back and press Try again to get its feedback."

@@ -20,6 +20,6 @@ export async function GET() {
   if ([mine, today, month].some((r) => r.error || r.count === null)) {
     return Response.json({ error: "Could not check your limit." }, { status: 500 });
   }
-  return Response.json(usageLeft({ user: mine.count!, today: today.count!, month: month.count! }, mine.data?.[0]?.created_at ?? null),
+  return Response.json(usageLeft({ user: mine.count!, today: today.count!, month: month.count! }, mine.data?.[0]?.created_at ?? null, process.env, user.created_at),
     { headers: { "cache-control": "no-store" } });
 }
