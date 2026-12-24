@@ -8,7 +8,7 @@ import { LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import { AWAY_MINUTES } from "@/components/auth/session-timeout";
 
-import { PAGE_NAMES } from "@/lib/page-names";
+import { PAGE_NAMES, pagePath } from "@/lib/page-names";
 
 export default function LoginNotice() {
   const params = useSearchParams();
@@ -22,7 +22,7 @@ export default function LoginNotice() {
   useEffect(() => {
     if (!pageName) return;
     createClient().auth.getUser().then(({ data }) => {
-      if (data.user) window.location.replace(`/${from}`);
+      if (data.user) window.location.replace(pagePath(from!));
     });
   }, [from, pageName]);
 
