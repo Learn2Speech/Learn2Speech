@@ -11,7 +11,7 @@ export const NATURAL_VOICES: NaturalVoice[] = [
   { id: "aai-charlotte", name: "Charlotte", note: "Warm storyteller, American" },
   { id: "aai-gregorio", name: "Gregorio", note: "Deep and warm, American" },
   { id: "aai-nancy", name: "Nancy", note: "Crisp, British" },
-  { id: "aai-hoyt", name: "Hoyt", note: "Warm and theatrical, British" },
+  { id: "aai-hoyt", name: "Hoyt", note: "Warm and theatrical, American" },
   { id: "aai-darla", name: "Darla", note: "Rich and friendly, American" },
   { id: "aai-brayden", name: "Brayden", note: "Young and upbeat, Irish" },
   { id: "aai-ernest", name: "Ernest", note: "Quick and clear, American" },
