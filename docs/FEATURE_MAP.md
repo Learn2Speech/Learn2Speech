@@ -434,6 +434,22 @@ Owner only: the results page, not the printable report or the share card.
 - `components/results/use-recording-audio.ts`: `playFrom(seconds, untilSeconds)` can stop by itself.
 - Tests: `tests/unclear-words.test.ts`.
 
+## Topic of the day (home, Impromptu, results page)
+
+- One impromptu topic for everyone each day, numbered from day #1 = 2026-12-24, changing at the person's local
+  midnight. `lib/daily/daily-topic.ts` (day number, topic by a fixed stride over the first 50 topics, which take
+  counts, streak, grid squares, share text); `components/daily/use-today.ts` (the day, browser only, updates at
+  midnight).
+- Home: `components/daily/todays-topic.tsx` (section `#today`, visible logged out). Impromptu:
+  `/impromptu?daily=1` starts on it, and the topic box has a "Today's topic" button
+  (`components/record/practice-recorder.tsx`); it runs 1:00 unless the length is changed.
+- Results: `components/daily/daily-take.tsx`. The first finished take of a day on that day's topic gets the grid
+  (same ratings as the results cards: `describePace`, `describeFillers`, `describePauses`, `rateTimeUse`), Share
+  (share sheet on phones, clipboard, else a text box to copy by hand) and the streak; later takes are practice.
+- No migration: the page loads the person's own finished runs on daily topics (id, topic, created_at, max 400).
+  The share text has squares, the day number and a link to `#today`, never words, audio or name.
+- Tests: `tests/daily-topic.test.ts`.
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
