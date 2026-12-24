@@ -9,7 +9,9 @@ import {cleanTopic, quickTopicProblem} from "@/lib/topic/check-topic"
 import {classifyTopic} from "@/lib/topic/classify-topic"
 import type {TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
-import {limitMessage} from "@/lib/limits"
+import {limitMessage, userLimit} from "@/lib/limits"
+import {after} from "next/server"
+import {warnIfLimitNear} from "@/lib/usage/warn"
 import {STALE_ANALYSIS_MS} from "@/lib/recording-types"
 import {sameAudioResults} from "@/lib/same-audio"
 import {linkIsAudio} from "@/lib/looks-like-audio"
@@ -92,7 +94,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // a daily and monthly limit for the whole app (lib/limits.ts).
     // Counted in analysis_log, which only the server can write, so deleting recordings doesn't reset it.
     // The log row is added FIRST and then counted, so 50 requests sent at once can't all read "0 used".
-    const {data: logRow, error: logError} = await admin.from("analysis_log").insert({user_id: user.id}).select("id").single()
+    const {data: logRow, error: logError} = await admin.from("analysis_log").insert({user_id: user.id}).select("id, created_at").single()
     if (logError || !logRow) {
         return Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
     }
@@ -100,13 +102,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         .gte("created_at", new Date(Date.now() - hours * 60 * 60 * 1000).toISOString())
     const [mine, today, month] = await Promise.all([countSince(24).eq("user_id", user.id), countSince(24), countSince(30 * 24)])
     const countFailed = [mine, today, month].some((r) => r.error || r.count === null)
-    const overLimit = countFailed ? null : limitMessage({user: mine.count!, today: today.count!, month: month.count!})
+    const overLimit = countFailed ? null : limitMessage({user: mine.count!, today: today.count!, month: month.count!}, process.env, userLimit(user.created_at))
     if (countFailed || overLimit) {
         await admin.from("analysis_log").delete().eq("id", logRow.id)
         return countFailed
             ? Response.json({error: "Could not check your daily limit. Please try again."}, {status: 500})
             : Response.json({error: overLimit}, {status: 429});
     }
+    // the run that passes 80% of the app's daily or monthly limit emails the team, after the response (lib/usage/warn.ts)
+    after(() => warnIfLimitNear(admin, logRow, {today: today.count!, month: month.count!}))
     // The exact same audio uploaded again (a plain run, like the earlier one): give back the earlier results,
     // free and identical, instead of a new paid analysis that would come out slightly different (lib/same-audio.ts).
     // After the daily limit, because comparing downloads whole recordings; a reused result doesn't count toward it.

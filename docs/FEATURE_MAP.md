@@ -507,6 +507,20 @@ everyone, no AI, nothing sent: the script, round and marks live in localStorage 
 - Menus: `components/nav-links.ts` (OTHER_WAYS). Logout: `components/settings/settings-sync.tsx`.
 - Tests: `tests/memorize.test.ts`.
 
+## Limits, usage warnings and checks
+
+- First-day limit: `lib/limits.ts` `userLimit(createdAt)` gives 5 analyses during an account's first 24 hours, then 20.
+  Used by the analyze route and `/api/usage`; the limit box (`components/usage/runs-left.tsx`) says why. An unknown
+  creation time gets the normal limit. Tests: `tests/new-account-limit.test.ts`.
+- Usage for the team (`lib/usage/usage-report.ts`, pure): the Monday recap (`app/api/cron/feedback-recap`) starts with
+  analyses and Q&A answers against the limits; the run that passes 80% of the app's daily or monthly limit emails
+  the team (`lib/usage/warn.ts`, after the response, using that run's place in the window so only one run sends it).
+  Counts only, no user details. Needs RESEND_API_KEY and EMAIL_FROM (and CRON_SECRET for the recap).
+- No credit left: a 402 or a billing message from AssemblyAI or Anthropic logs "OUT OF CREDIT: ..." and the recording
+  fails with "Feedback is paused on our side for now..." so Try again works later. Tests: `tests/usage-report.test.ts`.
+- GitHub: `.github/workflows/ci.yml` (types, lint, tests, build with placeholder public values, read-only, no secrets)
+  and `.github/dependabot.yml` (weekly, minor and patch grouped, majors of Next.js and React left to a person).
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable

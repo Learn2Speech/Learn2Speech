@@ -1,4 +1,5 @@
 import {UserFacingError} from "@/lib/user-error";
+import {outOfCredit, PAUSED_MESSAGE} from "@/lib/usage/usage-report";
 // SUMMARY: talks to the Anthropic (Claude) API. It has three jobs:
 //   requestFeedback  - sends our prompt to Claude and returns the raw text reply
 //   isCoachingFeedback - checks a parsed reply really has the fields we expect
@@ -49,6 +50,10 @@ export async function requestFeedback(prompt: string, options: { model?: "claude
   // so fetch doesn't throw. We have to check it ourselves and log the real reason for debugging.
   if (!response.ok){
     const reason = await response.text();
+    if (outOfCredit(response.status, reason)) {
+      console.error(`OUT OF CREDIT: Anthropic refused a feedback request (${response.status}). Check the Anthropic Console billing and spend limit.`);
+      throw new UserFacingError(PAUSED_MESSAGE);
+    }
     console.error(`Response failed: ${response.status} ${reason}`);
     throw new UserFacingError("We couldn't get feedback right now. Please try again.");
 }
