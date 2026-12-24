@@ -272,7 +272,7 @@
   to { transform: scale(1.25); opacity: 0; }
 }
 .um-wave {
-  position: absolute; left: 50%; top: 55%; width: 90%; aspect-ratio: 1; translate: -50% -50%; z-index: -1;
+  position: absolute; left: 50%; top: 55%; width: min(90%, 24rem); aspect-ratio: 1; translate: -50% -50%; z-index: -1;
   border: 1px solid var(--teal-mark); border-radius: 50%; opacity: 0; pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {

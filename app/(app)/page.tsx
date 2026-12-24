@@ -55,7 +55,7 @@ const STEPS = [
     ),
   },
   {
-    title: "Fix the top three things",
+    title: "Fix what matters most",
     text: "Read your numbers, see where fillers and pauses landed, and work through the coach's suggestions.",
     example: (
       <dl className="space-y-4">
@@ -85,40 +85,50 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }} />
       <Hero />
 
-      <section className="mx-auto max-w-7xl px-6 pt-20 sm:pt-28">
-        <h2 className="text-4xl font-bold sm:text-5xl">How it works</h2>
-        {/* a real sequence, so numbered. The last step, the one you came for, gets the most room. */}
-        <Reveal className="mt-10">
-          <ol className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-x-10 lg:gap-y-0">
-            {STEPS.map((step, i) => (
-              <li key={step.title} className="lg:row-span-4 lg:grid lg:grid-rows-subgrid">
-                {/* the line runs on to the next number; subgrid keeps the three examples level */}
-                <div aria-hidden="true" className="flex items-center gap-4">
-                  <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-teal text-2xl font-bold text-teal-foreground">{i + 1}</span>
-                  {i < STEPS.length - 1 && <span className="h-1 flex-1 rounded-full bg-teal-mark/40 max-lg:hidden lg:-mr-6" />}
-                </div>
-                <h3 className="mt-5 text-2xl font-semibold">{step.title}</h3>
-                <p className="mt-2 text-muted-foreground">{step.text}</p>
-                <figure className="pt-6">
-                  <figcaption className="mb-2 text-sm text-muted-foreground">Example</figcaption>
-                  <div className="bubble from-coach bg-accent p-6">{step.example}</div>
-                </figure>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+      {/* a tinted band across the whole page, so the sections don't float on one empty background */}
+      <section className="bg-accent">
+        <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
+          <div className="grid gap-x-14 gap-y-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+            <h2 className="text-3xl font-bold sm:text-4xl">How it works</h2>
+            {/* the slogan above doesn't say what the app is, so this does */}
+            <p className="max-w-[60ch] text-lg text-muted-foreground">
+              Learn2Speech is a public speaking coach in your browser. It counts your filler words and long pauses,
+              measures your pace, and tells you what to fix.
+            </p>
+          </div>
+          {/* a real sequence, so numbered. The last step, the one you came for, gets the most room. */}
+          <Reveal className="mt-10">
+            <ol className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-x-10 lg:gap-y-0">
+              {STEPS.map((step, i) => (
+                <li key={step.title} className="lg:row-span-4 lg:grid lg:grid-rows-subgrid">
+                  {/* the line runs on to the next number; subgrid keeps the three examples level */}
+                  <div aria-hidden="true" className="flex items-center gap-4">
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-teal text-2xl font-bold text-teal-foreground dark:bg-teal-mark dark:text-background">{i + 1}</span>
+                    {i < STEPS.length - 1 && <span className="h-1 flex-1 rounded-full bg-teal-mark/40 max-lg:hidden lg:-mr-6" />}
+                  </div>
+                  <h3 className="mt-5 text-2xl font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-muted-foreground">{step.text}</p>
+                  <figure className="flex flex-col pt-6">
+                    <figcaption className="mb-2 text-sm text-muted-foreground">Example</figcaption>
+                    <div className="bubble from-coach flex flex-1 flex-col justify-center bg-background p-6">{step.example}</div>
+                  </figure>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+        </div>
       </section>
 
       {/* the giant "um" said out loud, beside the pace slider: what a filler looks like, then what speed does */}
-      <section className="mx-auto grid max-w-7xl gap-14 overflow-x-clip px-6 py-20 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center lg:gap-20">
+      <section className="mx-auto grid max-w-7xl gap-10 overflow-x-clip px-6 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
         <Reveal>
           {/* decoration. pointer-events-none: its tall line box would swallow clicks around it */}
-          <div aria-hidden="true" className="pointer-events-none relative isolate mx-auto w-full max-w-sm select-none">
+          <div aria-hidden="true" className="pointer-events-none relative isolate mx-auto w-full max-w-sm select-none lg:max-w-none">
             {/* the sound rings (the um-wave rule in globals.css) */}
             <span className="um-wave" />
             <span className="um-wave" />
             <span className="um-wave" />
-            <p className="bubble from-you bg-teal px-6 pt-10 pb-16 text-center text-[clamp(7rem,34vw,11rem)] leading-[0.8] font-extrabold tracking-[-0.05em] text-teal-foreground lg:text-[clamp(7rem,13vw,11rem)]">
+            <p className="bubble from-you bg-teal px-6 pt-10 pb-16 text-center text-[clamp(7rem,34vw,11rem)] leading-[0.8] font-extrabold tracking-[-0.05em] text-teal-foreground lg:text-[clamp(9rem,17vw,15rem)]">
               <span className="um-in">um</span>
             </p>
           </div>
@@ -131,18 +141,19 @@ export default function Home() {
       </section>
 
       {/* questions as a chat. The open one is the one you asked: it turns teal and gets its tail, with the answer under it.
-          <details name> is the browser's own "one open at a time", so it needs no script */}
-      <section className="mx-auto grid max-w-7xl gap-8 px-6 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 className="text-4xl font-bold sm:text-5xl">Questions</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
+          <details name> is the browser's own "one open at a time", so it needs no script.
+          The privacy promise fills the column beside them (on phones it comes after them). */}
+      <section className="mx-auto grid max-w-7xl gap-x-14 gap-y-6 px-6 py-12 sm:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr]">
+        <div>
+          <h2 className="text-3xl font-bold sm:text-4xl">Questions</h2>
+          <p className="mt-3 text-lg text-muted-foreground">
             Something else? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Ask us</Link>.
           </p>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {FAQ.map((item, i) => (
             <details key={item.q} name="questions" open={i === 0} className="group">
-              <summary data-sound="pop" className="bubble from-you mb-0! flex cursor-pointer list-none items-center justify-between gap-4 bg-accent px-6 py-5 text-lg font-medium outline-none transition-colors duration-200 group-open:mb-5! group-open:bg-teal group-open:text-teal-foreground after:hidden! group-open:after:block! hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-3 focus-visible:ring-offset-background sm:text-xl [&::-webkit-details-marker]:hidden">
+              <summary data-sound="pop" className="bubble from-you mb-0! flex cursor-pointer list-none items-center justify-between gap-4 bg-accent px-6 py-5 text-lg font-medium dark:not-group-open:bg-muted outline-none transition-colors duration-200 group-open:mb-5! group-open:bg-teal group-open:text-teal-foreground after:hidden! group-open:after:block! hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-3 focus-visible:ring-offset-background sm:text-xl [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <Plus aria-hidden="true" className="size-5 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45" />
               </summary>
@@ -151,18 +162,13 @@ export default function Home() {
             </details>
           ))}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 pb-16 sm:pb-24">
-        <div className="bubble from-coach grid gap-8 bg-accent p-8 sm:p-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div>
-            <h2 className="text-4xl font-bold sm:text-5xl">Your recordings stay yours.</h2>
-            <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
-              Every recording, transcript and piece of feedback is locked to your account at the database level,
-              so not even someone who guesses a link can see it.
-            </p>
-          </div>
-          <Link href="/signup" className={buttonVariants({ size: "lg", className: "h-13 justify-self-start px-7" })}>
+        <div className="on-teal self-start rounded-[1.75rem] bg-teal p-8 max-lg:mt-6 sm:p-10">
+          <h2 className="text-3xl font-bold text-balance">Your recordings stay yours.</h2>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Every recording, transcript and piece of feedback is locked to your account. Even someone who guesses
+            a link can&apos;t see it.
+          </p>
+          <Link href="/signup" className={buttonVariants({ size: "lg", className: "mt-7 h-13 px-7" })}>
             Create a free account
           </Link>
         </div>

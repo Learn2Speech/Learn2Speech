@@ -306,8 +306,14 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-24: Home, fuller.** The product owner saw too much white space. "How it works" sits on a tinted band across the
+  page, its three examples are equally tall, the "um" bubble fills its column, and the privacy promise moved beside the questions, where
+  there was an empty column. The slogan is the biggest text; section headings are one size under it. The example speech plays
+  once, when you can see it, with Stop and Play again (it used to loop with no way to stop). "How it works" opens by saying what the app is.
+  **Rules: sections on public pages get `py-12 sm:py-16`, no more; no column with only a heading in it; anything that moves by
+  itself for over 5 seconds needs a stop button.** `components/home/*`, `app/(app)/page.tsx`.
 - **2026-12-23: Home slogan.** "Build the confidence behind every great speech." plus one short line (product owner's pick). The
-  example beside it and the sections below say what the app does, so don't add that back under the slogan.
+  example beside it and "How it works" say what the app does, so don't add that back under the slogan.
 - **2026-12-23: Calmer practice pages.** They felt cluttered. The side menu hides (its button stays; the choice follows the
   account) and no longer repeats the Help menu. Record, Impromptu and Upload lost their intro sentence, "Optional", the
   lines between settings and the second links; Impromptu's length and thinking time moved beside the clock, "New

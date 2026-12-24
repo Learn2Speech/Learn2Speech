@@ -9,12 +9,12 @@ import Magnetic from "@/components/ui/magnetic";
 
 export default function Hero() {
   return (
-    <section className="mx-auto grid w-full max-w-7xl gap-12 px-6 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
+    <section className="mx-auto grid w-full max-w-7xl gap-10 px-6 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
       <div>
-        <h1 className="text-4xl leading-[1.05] font-bold text-balance sm:text-5xl">
+        <h1 className="text-[2.75rem] leading-[1.02] font-bold tracking-[-0.03em] text-balance sm:text-6xl 2xl:text-7xl">
           Build the confidence behind every great speech.
         </h1>
-        <p className="mt-6 max-w-[42ch] text-lg text-muted-foreground">
+        <p className="mt-6 max-w-[42ch] text-lg text-muted-foreground sm:text-xl">
           Practice on your own and see how you really sound.
         </p>
         {/* prefetch={false}: these pages need a login, see the note in components/site-nav.tsx */}
