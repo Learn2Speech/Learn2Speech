@@ -61,6 +61,8 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - **Workspace.** The pages people practice with live in `app/(app)/(workspace)/`: Warm up, Record, Upload, Impromptu,
   History, Progress. Wide screens get `WorkspaceMenu` on the left; phones get `PracticeSwitch` on the practice pages.
   Page root: `<main className="w-full py-8 sm:py-10">` (the layout already has the width and the gutters).
+- **Footer below the screen.** `#main` is at least one screen tall, so the footer only shows after scrolling. Let the main
+  thing on a short page grow into that room (`flex-1`), like the Upload box and the Record dial.
 - **Big monitors.** `html` in `app/globals.css` grows the base size with the screen, so size things in rem (normal Tailwind
   classes), not px: a px size stays small while everything around it grows. `max-w-7xl` is 90rem here.
 - **Other pages.** `mx-auto w-full max-w-7xl px-6 py-12 sm:py-20`. Long reading pages (Privacy, Terms, Accessibility) use
@@ -304,6 +306,41 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-24: Memorize mode.** `/memorize`, open to everyone, listed in the Practice and side menus but not the phone
+  switch (only four fit at 320px). Left: script row, a "ROUND 3 OF 6" eyebrow over a giant teal "50%", six progress bars,
+  Back a level (outline) and Next round (orange), Lines to work on, an optional Final take box. Right: the script in large
+  type; hidden words are underlined blanks sized to the word (real buttons named "Peek"), and peeked words get the soft
+  orange highlight. Phones: controls, then the script, then the extras. `components/memorize/memorize.tsx`.
+- **2026-12-24: Topic of the day.** A "Today's topic · #N" box under the hero on home (coach bubble, accent, one
+  orange "Try today's topic"), the same label in the Impromptu topic box with a "Today's topic" ghost button
+  beside "New topic", and on results a box with four coloured squares, each with its label and rating in words
+  (colour is never the only signal), plus "Share your grid". The squares use green, amber and red only as a
+  data mark, like Wordle. The day comes from the browser, so the server renders an invisible placeholder of the
+  same size. `components/daily/*`.
+- **2026-12-24: Home, fuller.** The product owner saw too much white space. "How it works" sits on a tinted band across the
+  page, its three examples are equally tall, the "um" bubble fills its column, and the privacy promise moved beside the questions, where
+  there was an empty column. The slogan is the biggest text; section headings are one size under it. The example speech plays
+  once, when you can see it, with Stop and Play again (it used to loop with no way to stop). "How it works" opens by saying what the app is.
+  **Rules: sections on public pages get `py-12 sm:py-16`, no more; no column with only a heading in it; anything that moves by
+  itself for over 5 seconds needs a stop button.** `components/home/*`, `app/(app)/page.tsx`.
+- **2026-12-23: Q&A feedback you can learn from, and a voice picker.** The coach's reply fills in while it's written
+  (no blank wait): the reaction bubble, "What you said" (folded, the line to fix marked), scores and a 7-item
+  checklist side by side, What worked / Fix this first (with "You said / Try"), a teal model answer labelled Point,
+  Reason, Example, Close with Hear it, and Practice this. The coach reacts once per answer: a hop (great), a nod
+  (good), a thoughtful tilt (needs work), said in words under it too; off with reduced motion. The summary leads with
+  "Your plan for next time" (teal, 3 numbered steps), then the checklist as bars, weakest first, then every answer
+  as a fold-out. Voice: a picker dialog (natural voices first, each with Hear, then the device's own voices marked
+  robotic), opened from "Voice" in the top bar; on phones the setup row is left out so Start stays on screen.
+  `components/qa/qa-session.tsx`, `voice-panel.tsx`, `coach.tsx`, `app/globals.css`.
+- **2026-12-23: Q&A coach, and the one blue.** Q&A practice after an impromptu run is a full-screen page with no top
+  bar (`app/questions/[id]`), so nothing competes with the question; Exit goes back. The coach is the logo with a
+  **blue glow** (`--aura`, `bg-aura`): a deliberate exception to the palette, the product owner's call, used nowhere
+  else. It marks the coach as someone talking with you. Five states (idle, speaking, listening, thinking, reacting;
+  `.coach` in globals.css), all said in words for screen readers, and different without motion too. The question is
+  the h1, the reaction a coach bubble, the stronger answer a teal "you" bubble. **Rule: never open the microphone while
+  the app is speaking; open it in the beat before recording, so recording starts at once.** `components/qa/*`.
+- **2026-12-23: Home slogan.** "Build the confidence behind every great speech." plus one short line (product owner's pick). The
+  example beside it and "How it works" say what the app does, so don't add that back under the slogan.
 - **2026-12-23: Calmer practice pages.** They felt cluttered. The side menu hides (its button stays; the choice follows the
   account) and no longer repeats the Help menu. Record, Impromptu and Upload lost their intro sentence, "Optional", the
   lines between settings and the second links; Impromptu's length and thinking time moved beside the clock, "New

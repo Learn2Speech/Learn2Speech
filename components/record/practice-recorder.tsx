@@ -20,9 +20,9 @@
 //   components/practice    - the shared "Get feedback" step that sends all of the above
 import VoiceRays from "@/components/voice-rays";
 import {reducedMotion} from "@/components/motion";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from "react";
 import {setSetting, useSetting} from "@/components/settings/use-setting";
-import {CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
+import {CalendarDays, CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
 import SwitchToggle from "@/components/ui/switch-toggle";
@@ -45,11 +45,14 @@ import MicCheck from "@/components/record/mic-check";
 import {micProblem, MicPermissionNote, useMicPermission} from "@/components/record/mic-permission";
 import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
 import TopicReel from "@/components/impromptu/topic-reel";
+import {useToday} from "@/components/daily/use-today";
+import {DAILY_LENGTH, dailyTopic} from "@/lib/daily/daily-topic";
 import {formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, randomTopic, type ImpromptuInfo, type SpeechLength} from "@/lib/impromptu/topics";
 import {holdSounds, playSound} from "@/components/ui-sounds";
 import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {cn} from "@/lib/utils";
 import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
+import {useMemorizeScript} from "@/components/memorize/use-memorize-script";
 
 // stop automatically so a forgotten recording can't grow past the 50 MB upload limit
 const MAX_SECONDS = 10 * 60;
@@ -98,15 +101,22 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const [pickedTopic, setTopic] = useState("");
     const [pickedLength, setLength] = useState<SpeechLength | null>(null);
     const savedLength = Number(useSetting("speech_length")) || null; // the length you picked last time
-    const topic = pickedTopic || earlier?.impromptu?.topic || "";
-    const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? savedLength ?? 120;
+    // Topic of the day (lib/daily/daily-topic.ts): /impromptu?daily=1 starts on it, and the topic box can switch to
+    // it. It runs for DAILY_LENGTH unless the speaker changes the length.
+    const today = useToday();
+    const todays = mode === "impromptu" && today ? dailyTopic(today) : "";
+    const wantsDaily = useSyncExternalStore(noSubscribe, wantsDailyFromUrl, () => false);
+    const topic = pickedTopic || earlier?.impromptu?.topic || (wantsDaily ? todays : "");
+    const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? (todays && topic === todays ? DAILY_LENGTH : savedLength ?? 120);
     const thinkFirst = useSetting("think_first") !== "off";
     // the topic + length the current take was recorded with (null for free practice). Saved with the
     // recording, so changing the choices afterwards can't mislabel a take.
     const [take, setTake] = useState<ImpromptuInfo | null>(null);
 
     // free practice: a pasted script (components/script); a redo brings back the earlier take's script
-    const scriptFlow = useScript(earlier ? earlier.script : undefined);
+    // /record?memorize=1 brings the script from Memorize mode, folded away so the take is from memory
+    const fromMemory = useMemorizeScript();
+    const scriptFlow = useScript(earlier ? earlier.script : fromMemory ?? undefined);
     // the typed topic, its popups, and the "Get feedback" step (impromptu takes ignore the typed topic and script)
     const topicFlow = useGetFeedback({
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
@@ -182,6 +192,12 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
 
     function newTopic() {
         setTopic(randomTopic(topic));
+        setMessage("");
+        clearTake();
+    }
+
+    function todaysTopic() {
+        setTopic(todays);
         setMessage("");
         clearTake();
     }
@@ -341,26 +357,28 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                 <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
                 // the stage in the middle (topic, clock, one button), and the settings in a column beside it
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
+                <div className="grid gap-6 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
                     <div className="flex min-w-0 flex-col items-center justify-center gap-5 text-center sm:gap-6">
                         {usage?.blocked && !active && <LimitReached usage={usage} />}
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
                         {impromptuMode && (
-                            <ImpromptuTopic topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} locked={active} />
+                            <ImpromptuTopic topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} locked={active}
+                                day={todays ? today : null} isToday={!!todays && topic === todays} onToday={todaysTopic} />
                         )}
                         {(!impromptuMode || topic) && (
                             <>
                                 {/* the clock is a round teal dial: the ring fills as the time runs (orange near the end, red past it)
-                                    and your voice moves the bars inside. It shrinks once there's a take, so the next step fits. */}
+                                    and your voice moves the bars inside. It shrinks once there's a take, so the next step fits,
+                                    and waits smaller on Impromptu, where the topic needs the room. */}
                                 <div className="flex flex-col items-center">
                                     <Dial rays={rays} small={!!file && !active} tone={clockTone}
-                                        idle={!active && !file} progress={thinking ? elapsed / THINK_SECONDS : recording && take ? elapsed / take.targetSeconds : 0}>
+                                        idle={impromptuMode && !active && !file} progress={thinking ? elapsed / THINK_SECONDS : recording && take ? elapsed / take.targetSeconds : 0}>
                                         {impromptuMode && (thinking || recording || file) && (
                                             <p className="text-sm font-medium">
                                                 {thinking ? "Think" : recording ? "Time left" : "Your time"}
                                             </p>
                                         )}
-                                        <p className={cn("leading-none font-bold tracking-[-0.04em] tabular-nums", file && !active ? "text-4xl" : active ? "text-5xl sm:text-7xl" : "text-4xl sm:text-5xl")} aria-hidden={impromptuMode}>
+                                        <p className={cn("leading-none font-bold tracking-[-0.04em] tabular-nums", file && !active ? "text-4xl" : active || !impromptuMode ? "text-5xl sm:text-7xl" : "text-4xl sm:text-5xl")} aria-hidden={impromptuMode}>
                                             {/* key: restarts the beat on each of the last three seconds */}
                                             <span key={countdown <= 3 ? countdown : "clock"} className={cn("inline-block", countdown >= 1 && countdown <= 3 && "beat")}>
                                                 {impromptuMode && phase === "idle" && !file ? formatClock(length) : clock}
@@ -438,7 +456,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                     onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
                             )}
                             {!impromptuMode && <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} locked={active} />}
-                            {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} />}
+                            {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} fromMemory={Boolean(fromMemory) && scriptFlow.script === fromMemory} />}
                             {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}
                         </section>
                     )}
@@ -478,11 +496,17 @@ function Kbd({children}: {children: React.ReactNode}) {
 const STEP_CLASS = "flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
 
 // The coach asks you the topic; "New topic" swaps it for another
-function ImpromptuTopic({topic, drawn, onNewTopic, locked}: {
+const noSubscribe = () => () => {};
+const wantsDailyFromUrl = () => new URLSearchParams(window.location.search).has("daily");
+
+function ImpromptuTopic({topic, drawn, onNewTopic, locked, day, isToday, onToday}: {
     topic: string;
     drawn: boolean; // picked here (spins in), not brought back by a redo
     onNewTopic: () => void;
     locked: boolean;
+    day: number | null; // today's Topic of the day number (null until the browser knows the date)
+    isToday: boolean; // the topic on screen is today's
+    onToday: () => void;
 }) {
     if (!topic) {
         return (
@@ -496,11 +520,17 @@ function ImpromptuTopic({topic, drawn, onNewTopic, locked}: {
     }
     return (
         <div className="bubble from-coach mx-auto w-full max-w-2xl bg-accent px-6 py-4 text-left sm:px-9 sm:py-6">
-            <div className="flex min-h-11 items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">Your topic</p>
-                {!locked && <Button variant="ghost" onClick={onNewTopic} data-sound="none" className="-mr-3 h-11"><Shuffle /> New topic</Button>}
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+                <p className="text-sm text-muted-foreground">{isToday && day ? <>Today&apos;s topic · #{day}</> : "Your topic"}</p>
+                {!locked && (
+                    <div className="-mr-3 flex flex-wrap">
+                        {day && !isToday && <Button variant="ghost" onClick={onToday} data-sound="none" className="h-11"><CalendarDays /> Today&apos;s topic</Button>}
+                        <Button variant="ghost" onClick={onNewTopic} data-sound="none" className="h-11"><Shuffle /> New topic</Button>
+                    </div>
+                )}
             </div>
             <TopicReel topic={topic} spinFirst={drawn} className="text-xl leading-[1.25] font-semibold sm:text-3xl" />
+            {isToday && <p className="mt-2 text-sm text-muted-foreground">Everyone has this one today. Your first take goes on your score grid; more takes are practice.</p>}
         </div>
     );
 }

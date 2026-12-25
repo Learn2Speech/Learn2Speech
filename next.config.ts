@@ -40,7 +40,8 @@ const nextConfig: NextConfig = {
   // - never show our pages inside another site's frame (stops "clickjacking" tricks),
   // - not guess file types (stops a file being run as something it isn't),
   // - send only our domain, not full page addresses, when users follow links to other sites,
-  // - only allow the microphone on our own pages (for the Record page), and block camera and location,
+  // - only allow the microphone on our own pages (Record, Impromptu, Q&A). Not per page: the policy belongs to the
+  //   first page loaded, and Next.js moves between pages without loading a new one. Camera and location are blocked,
   // - only use HTTPS for a year after the first visit,
   // - never load plug-ins, never submit forms to other sites, and ignore injected <base> tags,
   // - only run code from our own site and only talk to our own site and Supabase (the csp above).
@@ -59,7 +60,7 @@ const nextConfig: NextConfig = {
       },
       // pages and data that need a login must not be kept by shared caches or the back button
       {
-        source: "/:path(history|upload|api)/:rest*",
+        source: "/:path(history|upload|questions|api)/:rest*",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
     ];

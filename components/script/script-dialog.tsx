@@ -9,8 +9,9 @@ import {Label} from "@/components/ui/label";
 import {cleanScript, countWords} from "@/lib/script/compare-script";
 import {MAX_SCRIPT_LENGTH} from "@/lib/script/types";
 
-export default function ScriptDialog({open, initial, onSave, onDismiss}: {
+export default function ScriptDialog({open, initial, onSave, onDismiss, description}: {
     open: boolean;
+    description?: string; // replaces the usual line about comparing it with what you said
     initial: string;
     onSave: (script: string | null) => void; // null = no script
     onDismiss: () => void;
@@ -20,13 +21,13 @@ export default function ScriptDialog({open, initial, onSave, onDismiss}: {
             <DialogContent showCloseButton={false}
                 className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 sm:max-w-2xl">
                 {/* its own component, so the text starts fresh each time the popup opens */}
-                <ScriptForm initial={initial} onSave={onSave} onCancel={onDismiss} />
+                <ScriptForm initial={initial} onSave={onSave} onCancel={onDismiss} description={description} />
             </DialogContent>
         </Dialog>
     );
 }
 
-function ScriptForm({initial, onSave, onCancel}: {initial: string; onSave: (script: string | null) => void; onCancel: () => void}) {
+function ScriptForm({initial, onSave, onCancel, description}: {initial: string; onSave: (script: string | null) => void; onCancel: () => void; description?: string}) {
     const [draft, setDraft] = useState(initial);
     const words = countWords(draft);
     const enough = words >= 5 && draft.length <= MAX_SCRIPT_LENGTH;
@@ -35,7 +36,7 @@ function ScriptForm({initial, onSave, onCancel}: {initial: string; onSave: (scri
             <DialogHeader>
                 <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Your script</DialogTitle>
                 <DialogDescription className="text-base">
-                    Paste what you plan to say. After you speak, we&apos;ll show what you skipped, what you added and which parts you rushed.
+                    {description ?? "Paste what you plan to say. After you speak, we'll show what you skipped, what you added and which parts you rushed."}
                 </DialogDescription>
             </DialogHeader>
             <div className="grid gap-2">

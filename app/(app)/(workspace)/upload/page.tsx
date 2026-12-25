@@ -46,7 +46,7 @@ export default function UploadPage() {
     const working = message.startsWith("Analyzing");
 
     return (
-        <main className="w-full flex-1 py-6 sm:py-10">
+        <main className="flex w-full flex-1 flex-col py-6 sm:py-10">
             {topicFlow.dialogs}
             {scriptFlow.dialog}
             <PracticeSwitch current="/upload" />
@@ -57,12 +57,12 @@ export default function UploadPage() {
                 <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
                 // the file picker fills the middle; settings and help sit in a column beside it
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
-                <form onSubmit={handleUpload} className="min-w-0 space-y-5">
+                <div className="grid gap-6 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
+                <form onSubmit={handleUpload} className="flex min-w-0 flex-col gap-5">
                     {usage?.blocked && <LimitReached usage={usage} />}
                     {/* the whole dashed box is the label, so clicking anywhere in it opens the file picker */}
                     <label htmlFor="audio"
-                        className={`${file ? "min-h-48" : "min-h-64 sm:min-h-96"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
+                        className={`${file ? "min-h-48" : "min-h-64 flex-1 sm:min-h-96"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
                         <span className="relative m-4 flex size-20 items-center justify-center rounded-full bg-teal text-teal-foreground dark:bg-teal-mark dark:text-background">
                             <VoiceRays />
                             {file ? <FileAudio className="size-9" /> : <UploadIcon className="size-9" />}

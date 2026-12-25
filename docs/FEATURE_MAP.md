@@ -434,6 +434,93 @@ Owner only: the results page, not the printable report or the share card.
 - `components/results/use-recording-audio.ts`: `playFrom(seconds, untilSeconds)` can stop by itself.
 - Tests: `tests/unclear-words.test.ts`.
 
+## Q&A practice (any finished recording's results, /questions/<id>)
+
+After an impromptu run, a coach asks follow-up questions out loud and reacts to each spoken answer. "Ready for
+questions?" sits under the numbers on the results page (start, resume, review, flagged questions with their last
+score). The session is full screen (no top bar): level Friendly 60 s / Judge 60 s / Grill 90 s, 3, 5 or 8 questions.
+Each question: spoken (on-device voices only), a 3-second ready beat (the mic opens here), a countdown ring with
+Done and a 10-second warning, then the coach's reaction (streamed, and spoken as soon as it's written), three
+scores, one tip and a stronger answer. Flag, Try again (once), Next, then a summary worked out in code.
+Migration **0017** (adds tables only; ask before running it).
+
+- Limits and what uses what: `lib/qa/limits.ts` (3 rounds and 20 answers per person a day; app-wide
+  `QA_APP_DAILY_ANSWERS` 200, `QA_APP_MONTHLY_ANSWERS` 2000, `QA_APP_DAILY_ROUNDS` 120, 0 = off). Round sizes that
+  don't fit the answers left aren't offered. Counted in `qa_usage_log` (reserve, then count: `lib/qa/usage.ts`); an
+  overlong clip counts as several answers (`billableAnswers`).
+- Audio is never stored: `lib/qa/transcribe.ts` sends it from memory to AssemblyAI Sync (one request), falling back to
+  a direct upload plus their usual transcriber, checked every second and deleted from AssemblyAI after.
+  **Before release:** AssemblyAI dashboard, Data Controls, opt out of model training (zero retention for Sync).
+- Claude (Haiku 5.5, no thinking, low effort, structured output): `lib/qa/prompts.ts` (one call per round for the
+  questions, one streamed call per answer, reaction first), `lib/qa/claude.ts`; replies checked in
+  `lib/qa/validate.ts`; the reaction is read early by `lib/qa/partial-json.ts`. What people said is fenced as data.
+- Routes: `app/api/qa/rounds` (start), `.../[roundId]/answers` (a stream of JSON lines; the unique
+  round + question + attempt row stops paying twice; `reuse=1` re-runs only the coach on a saved transcript),
+  `.../progress`, `app/api/qa/flags`.
+- Feedback (Dec 23): the reply is read while it streams (`lib/qa/feedback.ts` partialEvaluation): scores, a 5-item
+  checklist from Claude plus 2 counted in code (time, fillers; `countChecks`), what worked, the one fix with a line
+  said better (kept only if the quote is in the transcript), a model answer in Point / Reason / Example / Close, and
+  a practice step. The coach hops, nods or tilts by mood (`moodOf`, `data-mood` in globals.css). The summary adds the
+  checklist across the round and a 3-step plan worked out in code (`lib/qa/summary.ts`).
+- Voices: `lib/qa/voices.ts` (12 natural AssemblyAI voices plus the device's own), `components/qa/voice-panel.tsx`
+  (picker with Hear, opened from the session top bar, setup and Settings; setting `qa_voice_id`),
+  `app/api/qa/voice` (speaks only the user's own coach text or a fixed sample; limits `lib/qa/voice-limits.ts`,
+  counted as `voice` in `qa_usage_log`, migration 0018).
+- Page: `app/questions/[id]/page.tsx`; `components/qa/qa-session.tsx`, `coach.tsx` (the logo with a blue glow, five
+  states, `.coach` in globals.css), `use-coach-voice.ts` (settings `qa_voice`, `qa_voice_id`), `use-answer-recorder.ts` (32 kbps;
+  silence is never sent), `qa-entry.tsx`. Summary: `lib/qa/summary.ts`. Data for pages: `lib/qa/load.ts`.
+- Also: data download (`lib/download/my-data.ts`), Privacy Policy, Settings switch, `/questions` needs a login (proxy).
+- Microphone: Permissions-Policy stays `microphone=(self)` site-wide. Per-page values don't work in this app: the
+  policy belongs to the first page loaded, and Next.js moves between pages without loading a new one.
+- Tests: `tests/qa-*.test.ts`.
+
+## Topic of the day (home, Impromptu, results page)
+
+- One impromptu topic for everyone each day, numbered from day #1 = 2026-12-24, changing at the person's local
+  midnight. `lib/daily/daily-topic.ts` (day number, topic by a fixed stride over the first 50 topics, which take
+  counts, streak, grid squares, share text); `components/daily/use-today.ts` (the day, browser only, updates at
+  midnight).
+- Home: `components/daily/todays-topic.tsx` (section `#today`, visible logged out). Impromptu:
+  `/impromptu?daily=1` starts on it, and the topic box has a "Today's topic" button
+  (`components/record/practice-recorder.tsx`); it runs 1:00 unless the length is changed.
+- Results: `components/daily/daily-take.tsx`. The first finished take of a day on that day's topic gets the grid
+  (same ratings as the results cards: `describePace`, `describeFillers`, `describePauses`, `rateTimeUse`), Share
+  (share sheet on phones, clipboard, else a text box to copy by hand) and the streak; later takes are practice.
+- No migration: the page loads the person's own finished runs on daily topics (id, topic, created_at, max 400).
+  The share text has squares, the day number and a link to `#today`, never words, audio or name.
+- Tests: `tests/daily-topic.test.ts`.
+
+## Memorize mode (/memorize)
+
+Learn a script by heart: six rounds (full text, 25%, 50%, 75% hidden, first letters only, blank). Tap a hidden
+word to peek; peeked words stay marked and their sentences are listed under "Lines to work on". Open to
+everyone, no AI, nothing sent: the script, round and marks live in localStorage (`l2s-memorize`, in
+/privacy#cookies, removed on log out). Builds on script mode; no migration.
+
+- `lib/memorize/memorize.ts`: `tokenize`, `weight` (small words 0 ... names/numbers 3), `hideOrder` (weight, then a
+  hash of the script, so a reload hides the same words; each level hides more of the same order), `hiddenAt`,
+  `hint`, `weakLines`, `readSaved` (checks what comes back from the browser).
+- `components/memorize/memorize.tsx`: the page. Paste, try the example, or pick a script from your own recordings
+  (`app/(app)/(workspace)/memorize/page.tsx`, logged in only, newest 5).
+- Final take: `/record?memorize=1` (`components/memorize/use-memorize-script.ts`) loads the script into Record's
+  script row with no fold-out ("from memory"); the normal script comparison shows the skipped words.
+- Menus: `components/nav-links.ts` (OTHER_WAYS). Logout: `components/settings/settings-sync.tsx`.
+- Tests: `tests/memorize.test.ts`.
+
+## Limits, usage warnings and checks
+
+- First-day limit: `lib/limits.ts` `userLimit(createdAt)` gives 5 analyses during an account's first 24 hours, then 20.
+  Used by the analyze route and `/api/usage`; the limit box (`components/usage/runs-left.tsx`) says why. An unknown
+  creation time gets the normal limit. Tests: `tests/new-account-limit.test.ts`.
+- Usage for the team (`lib/usage/usage-report.ts`, pure): the Monday recap (`app/api/cron/feedback-recap`) starts with
+  analyses and Q&A answers against the limits; the run that passes 80% of the app's daily or monthly limit emails
+  the team (`lib/usage/warn.ts`, after the response, using that run's place in the window so only one run sends it).
+  Counts only, no user details. Needs RESEND_API_KEY and EMAIL_FROM (and CRON_SECRET for the recap).
+- No credit left: a 402 or a billing message from AssemblyAI or Anthropic logs "OUT OF CREDIT: ..." and the recording
+  fails with "Feedback is paused on our side for now..." so Try again works later. Tests: `tests/usage-report.test.ts`.
+- GitHub: `.github/workflows/ci.yml` (types, lint, tests, build with placeholder public values, read-only, no secrets)
+  and `.github/dependabot.yml` (weekly, minor and patch grouped, majors of Next.js and React left to a person).
+
 ## Video practice (shelved)
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
