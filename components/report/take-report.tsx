@@ -66,7 +66,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
           <LocalDate iso={recording.created_at} dateStyle="long" /> · {clock(durationMs)} long · {kind}
         </p>
         {topic && <p className="mt-2"><span className="text-muted-foreground">Topic: </span><span dir="auto">{topic}</span></p>}
-        {time && <p className="mt-1"><span className="text-muted-foreground">Length: </span>{time.phrase}. <span className="text-muted-foreground">{time.detail}</span></p>}
+        {time && <p className="mt-1"><span className="text-muted-foreground">Length: </span>{time.phrase}.{!impromptu && <span className="text-muted-foreground"> {time.detail}</span>}</p>}
       </header>
 
       <div className="report-stack space-y-6">

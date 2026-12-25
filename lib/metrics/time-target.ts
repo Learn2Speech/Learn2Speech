@@ -51,10 +51,11 @@ export function impromptuTime(actualSeconds: number, targetSeconds: number): Tim
 // Script: against how long the script takes at the pace range the run was judged on
 export function scriptTime(actualSeconds: number, scriptWords: number, coverage: number, pace: PaceRange = DEFAULT_PACE): TimeVsTarget | null {
   if (scriptWords < MIN_SCRIPT_WORDS || !(actualSeconds > 0)) return null;
-  const shortest = (scriptWords / pace.high) * 60; // at the fast end
-  const longest = (scriptWords / pace.low) * 60;   // at the slow end
-  const raw = actualSeconds < shortest ? actualSeconds - shortest : actualSeconds > longest ? actualSeconds - longest : 0;
-  const diffSeconds = Math.round(raw);
+  // whole seconds first, so the gap always matches the clock times shown beside it
+  const shortest = Math.round((scriptWords / pace.high) * 60); // at the fast end
+  const longest = Math.round((scriptWords / pace.low) * 60);   // at the slow end
+  const actual = Math.round(actualSeconds);
+  const diffSeconds = actual < shortest ? actual - shortest : actual > longest ? actual - longest : 0;
   const onTime = diffSeconds === 0;
   const phrase = gapPhrase(diffSeconds);
   const range = `At ${pace.low} to ${pace.high} words a minute your script takes ${formatClock(shortest)} to ${formatClock(longest)}; you took ${formatClock(actualSeconds)}.`;

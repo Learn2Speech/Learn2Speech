@@ -36,12 +36,11 @@ function Part({ label, ok }: { label: string; ok: boolean }) {
 function Row({ title, detail, check, children }: { title: string; detail?: string; check: ImpromptuCheck; children?: React.ReactNode }) {
   return (
     <li className="py-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-lg font-semibold">
-          {title}
-          {detail && <span className="ml-2 font-normal text-muted-foreground tabular-nums">{detail}</span>}
-        </p>
-        <Rating rating={check.rating} />
+      {/* on phones the detail takes its own line, so the rating stays beside the title */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="text-lg font-semibold">{title}</p>
+        {detail && <p className="order-last w-full text-lg text-muted-foreground tabular-nums sm:order-none sm:w-auto">{detail}</p>}
+        <span className="ml-auto"><Rating rating={check.rating} /></span>
       </div>
       {children}
       <p className="mt-2 max-w-[75ch] text-muted-foreground">{check.comment}</p>
