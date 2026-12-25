@@ -34,7 +34,8 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
   const lastWord = useRef(-2);
   const lastGood = useRef(0); // the last position seen while the link worked (a failing source resets to 0)
   const isPlaying = useRef(false); // read by the error handler, which may run after the element paused itself
-  const stopAt = useRef<number | null>(null); // seconds: pause here (playing one word), checked every frame
+  // playing one word: pause at `at`, then sit at `rest` (inside that word) so the next word isn't the one marked
+  const stopAt = useRef<{ at: number; rest: number } | null>(null); // seconds, checked every frame
   useEffect(() => { onWordRef.current = onWord; });
 
   const report = useCallback((seconds: number) => {
@@ -81,7 +82,8 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
     let frame = 0;
     let fixingLength = false;
     const tick = () => {
-      if (stopAt.current !== null && audio.currentTime >= stopAt.current) { stopAt.current = null; audio.pause(); return; }
+      const stop = stopAt.current;
+      if (stop && audio.currentTime >= stop.at) { stopAt.current = null; audio.pause(); audio.currentTime = stop.rest; return; }
       report(audio.currentTime); frame = requestAnimationFrame(tick);
     };
     const onPlay = () => { isPlaying.current = true; setPlaying(true); cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); };
@@ -133,11 +135,11 @@ export function useRecordingAudio(recordingId: string | undefined, words: Transc
   }, [recordingId, load, report]);
 
   // Jump to a moment and play. Runs straight from the click, so phones allow the sound.
-  const playFrom = useCallback((seconds: number, untilSeconds?: number) => {
+  const playFrom = useCallback((seconds: number, untilSeconds?: number, restSeconds = seconds) => {
     const audio = audioRef.current;
     if (!audio || status !== "ready") return;
     const target = Math.max(0, seconds);
-    stopAt.current = untilSeconds !== undefined && untilSeconds > target ? untilSeconds : null;
+    stopAt.current = untilSeconds !== undefined && untilSeconds > target ? { at: untilSeconds, rest: restSeconds } : null;
     audio.currentTime = target;
     audio.addEventListener("seeked", () => {
       // landed far from where it was asked to: the file can't be searched properly in this browser

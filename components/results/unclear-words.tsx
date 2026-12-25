@@ -58,19 +58,19 @@ export default function UnclearWords({ words, canPlay, onHear, onShow }: {
         <ul ref={listRef} className="mt-4 space-y-1">
           {shown.map((w) => (
             <li key={w.index} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
-              <span className="min-w-24 text-lg font-medium break-words">{w.word}</span>
+              <span className="min-w-24 text-lg font-medium break-words"><bdi>{w.word}</bdi></span>
               {w.times > 1 && <span className="text-sm text-muted-foreground">unclear {w.times} times</span>}
               <span className="ml-auto flex items-center gap-1">
                 {canPlay ? (
-                  <Button data-hear variant="outline" onClick={() => onHear(w)} className="h-10" aria-label={`Hear \u201c${w.word}\u201d`}>
+                  <Button data-hear data-sound="none" variant="outline" onClick={() => onHear(w)} className="h-10 bg-background max-sm:h-11" aria-label={`Hear it: \u201c${w.word}\u201d`}>
                     <Play /> Hear it
                   </Button>
                 ) : (
-                  <Button data-hear variant="outline" onClick={() => onShow(w)} className="h-10" aria-label={`Show \u201c${w.word}\u201d in the transcript`}>
+                  <Button data-hear variant="outline" onClick={() => onShow(w)} className="h-10 bg-background max-sm:h-11" aria-label={`Show \u201c${w.word}\u201d in the transcript`}>
                     <Search /> Show
                   </Button>
                 )}
-                <Button variant="ghost" size="icon" onClick={() => hide(w)} className="size-10" aria-label={`Hide \u201c${w.word}\u201d from this list`}>
+                <Button variant="ghost" size="icon" onClick={() => hide(w)} className="size-10 max-sm:size-11" aria-label={`Hide \u201c${w.word}\u201d from this list`}>
                   <X />
                 </Button>
               </span>

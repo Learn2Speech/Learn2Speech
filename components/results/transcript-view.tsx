@@ -176,8 +176,12 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
 
       {/* the few words the transcriber was least sure of: hear just that word, or find it without a player */}
       <UnclearWords words={words} canPlay={canPlay}
-        onHear={(w) => { setFocusIdx(w.index); playFrom(Math.max(0, w.startMs / 1000 - 0.15), w.endMs / 1000 + 0.2); }}
-        onShow={(w) => { setFocusIdx(w.index); onWord(w.index); }} />
+        onHear={(w) => { setFocusIdx(w.index); playFrom(Math.max(0, w.startMs / 1000 - 0.15), w.endMs / 1000 + 0.2, (w.startMs + 1) / 1000); }}
+        onShow={(w) => {
+          setFocusIdx(w.index);
+          onWord(w.index); // highlights it and scrolls the box; the box itself may be off screen on a phone
+          boxRef.current?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+        }} />
 
       {words.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 print:hidden">
@@ -229,7 +233,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
                       {text}
                     </button>
                   ) : (
-                    <span data-w={i} className={cn("rounded-sm", matchClass)}>{text}</span>
+                    <span data-w={i} className={cn("rounded-sm data-current:bg-teal-mark/30 data-current:underline data-current:decoration-teal-mark data-current:decoration-2 data-current:underline-offset-4", matchClass)}>{text}</span>
                   )}
                   {pause !== undefined && <PauseMarker durationMs={pause} kind={kindAt.get(word.end)} />}{" "}
                 </span>
