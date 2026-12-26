@@ -95,7 +95,7 @@ function QaVoice() {
         <p className="text-base font-medium">Q&amp;A coach&apos;s voice</p>
         <p className="text-sm text-muted-foreground">{name}</p>
       </div>
-      <Button variant="outline" className="border-foreground/30!" onClick={() => setOpen(true)}><AudioLines /> Change</Button>
+      <Button variant="outline" className="bg-background" onClick={() => setOpen(true)}><AudioLines /> Change</Button>
       <VoicePanel voice={voice} open={open} onOpenChange={setOpen} />
     </div>
   );

@@ -2,7 +2,7 @@
 import {useState, Suspense} from "react";
 import LoginNotice from "@/components/auth/login-notice";
 import {authErrorText} from "@/lib/form-checks";
-import {PAGE_NAMES} from "@/lib/page-names";
+import {PAGE_NAMES, pagePath} from "@/lib/page-names";
 import {createClient} from "@/lib/supabase";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
@@ -44,7 +44,7 @@ export default function LoginPage() {
             setLoading(false);
             // back to the page that sent them here (only pages we know, so ?from= can't point anywhere else)
             const from = new URLSearchParams(window.location.search).get("from") ?? "";
-            router.push(Object.hasOwn(PAGE_NAMES, from) ? `/${from}` : "/")
+            router.push(Object.hasOwn(PAGE_NAMES, from) ? pagePath(from) : "/")
             // refresh() throws away pages Next.js pre-loaded before the login state changed; without it,
             // clicking Upload or History can replay an old "go to login" answer until the page is refreshed
             router.refresh()

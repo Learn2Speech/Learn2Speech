@@ -15,6 +15,9 @@ export const PAGE_NAMES: Record<string, string> = {
 // hasOwn: so "constructor" (a built-in object key) doesn't count as a page
 export const isKnownPage = (name: string | null | undefined): name is string => Boolean(name) && Object.hasOwn(PAGE_NAMES, name!);
 
+// where to go after logging in: the tip form is far down its page
+export const pagePath = (name: string) => (name === "tips" ? "/tips#suggest" : `/${name}`);
+
 // /auth/callback reads this to send Google/Apple sign-ins back to the page they started from
 export const RETURN_COOKIE = "l2s-return";
 

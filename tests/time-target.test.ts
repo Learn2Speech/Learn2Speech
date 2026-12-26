@@ -35,6 +35,12 @@ test("script: on time anywhere inside the pace range, gap to the nearest end out
   assert.equal(scriptTime(60, 20, 100), null);                         // too short to estimate
 });
 
+test("script: the gap matches the clock times shown", () => {
+  // 100 words: 37.5 to 50 s, shown as 0:38 to 0:50
+  assert.equal(scriptTime(37, 100, 100)!.phrase, "1 second under");   // shown as 0:37
+  assert.equal(scriptTime(36, 100, 100)!.phrase, "2 seconds under");  // shown as 0:36
+});
+
 test("length words", () => {
   assert.equal(lengthWords(1), "1 second");
   assert.equal(lengthWords(-60), "1 minute");

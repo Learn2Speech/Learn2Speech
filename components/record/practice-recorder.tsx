@@ -523,8 +523,8 @@ function ImpromptuTopic({topic, drawn, onNewTopic, locked, day, isToday, onToday
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
                 <p className="text-sm text-muted-foreground">{isToday && day ? <>Today&apos;s topic · #{day}</> : "Your topic"}</p>
                 {!locked && (
-                    <div className="-mr-3 flex flex-wrap">
-                        {day && !isToday && <Button variant="ghost" onClick={onToday} data-sound="none" className="h-11"><CalendarDays /> Today&apos;s topic</Button>}
+                    <div className="-mx-3 flex flex-wrap">
+                        {day && !isToday && <Button variant="ghost" onClick={(e) => { (e.currentTarget.nextElementSibling as HTMLElement).focus(); onToday(); }} data-sound="none" className="h-11"><CalendarDays /> Today&apos;s topic</Button>}
                         <Button variant="ghost" onClick={onNewTopic} data-sound="none" className="h-11"><Shuffle /> New topic</Button>
                     </div>
                 )}

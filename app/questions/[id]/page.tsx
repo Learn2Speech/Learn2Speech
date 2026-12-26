@@ -25,7 +25,9 @@ async function Session({ params, searchParams }: PageProps<"/questions/[id]">) {
   const overview = await qaOverview(supabase, user.id, recording.id);
   const reviewId = typeof query.round === "string" ? query.round : null;
   const review = reviewId ? await loadRound(supabase, reviewId) : null;
-  const pick = review && review.recording_id === recording.id ? review : overview.active;
+  // ?flagged=1 must not resume an older ordinary round; an unfinished flagged round still resumes
+  const resume = query.flagged === "1" && !overview.active?.from_flags ? null : overview.active;
+  const pick = review && review.recording_id === recording.id ? review : resume;
   const round = pick ? await roundWithAnswers(supabase, pick) : null;
   return (
     <QaSession recordingId={recording.id} topic={recording.topic} round={round}

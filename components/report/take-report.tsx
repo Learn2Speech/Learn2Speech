@@ -52,7 +52,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
   const transcriptSection = (
     <Section title="Transcript">
       <p className="mb-3 text-sm text-muted-foreground">Exactly as transcribed by speech recognition, which can mishear words.</p>
-      <p className="text-base leading-relaxed whitespace-pre-wrap">{transcript.text}</p>
+      <p dir="auto" className="text-base leading-relaxed whitespace-pre-wrap">{transcript.text}</p>
     </Section>
   );
 
@@ -61,12 +61,12 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
       note="This report includes your recording's name, its topic, the coach's comments and, unless you untick it, everything you said (the transcript). Only print or share it with people you'd show those to.">
       <header className="mb-6 print:mb-3">
         <p className="text-sm font-medium text-muted-foreground">Speaking practice report · Learn2Speech</p>
-        <h1 className="mt-1 text-3xl leading-tight font-semibold wrap-break-word">{recording.original_name}</h1>
+        <h1 dir="auto" className="mt-1 text-left text-3xl leading-tight font-semibold wrap-break-word">{recording.original_name}</h1>
         <p className="mt-1 text-muted-foreground">
           <LocalDate iso={recording.created_at} dateStyle="long" /> · {clock(durationMs)} long · {kind}
         </p>
-        {topic && <p className="mt-2"><span className="text-muted-foreground">Topic: </span>{topic}</p>}
-        {time && <p className="mt-1"><span className="text-muted-foreground">Length: </span>{time.phrase}. <span className="text-muted-foreground">{time.detail}</span></p>}
+        {topic && <p className="mt-2"><span className="text-muted-foreground">Topic: </span><span dir="auto">{topic}</span></p>}
+        {time && <p className="mt-1"><span className="text-muted-foreground">Length: </span>{time.phrase}.{!impromptu && <span className="text-muted-foreground"> {time.detail}</span>}</p>}
       </header>
 
       <div className="report-stack space-y-6">
