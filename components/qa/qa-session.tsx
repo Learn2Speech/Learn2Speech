@@ -59,6 +59,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   const sizes = sizesThatFit(left.answersLeft);
   const [count, setCount] = useState<RoundSize>(3);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [flagError, setFlagError] = useState<{ id: string; message: string } | null>(null);
   const [live, setLive] = useState<Live>({ heard: null, reply: null });
   const [clock, setClock] = useState({ start: 0, now: 0 });
   const run = useRef(0); // bumped on every step, so a late timer or speech from an earlier step does nothing
@@ -79,11 +80,13 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   // move focus to the new step's heading, so keyboard and screen reader users land on what changed
   const doneButton = useRef<HTMLButtonElement>(null);
   const replyBox = useRef<HTMLDivElement>(null);
+  const problemBox = useRef<HTMLDivElement>(null);
   const replyShown = stage === "sending" && Boolean(live.reply?.reaction);
   useEffect(() => {
     if (stage === "recording") doneButton.current?.focus();
     else if (stage === "feedback" || replyShown) replyBox.current?.focus();
-    else if (["setup", "summary", "asking", "paused"].includes(stage)) focusTarget.current?.focus();
+    else if (stage === "problem") problemBox.current?.focus();
+    else if (["setup", "summary", "asking", "ready", "paused"].includes(stage)) focusTarget.current?.focus();
   }, [stage, index, replyShown]);
 
   // while you read the feedback, the next question's voice clip loads, so it plays without a wait
@@ -319,12 +322,13 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
 
   async function toggleFlag(answerId: string, text: string) {
     const on = !flagged.has(text);
+    setFlagError(null);
     setFlagged((s) => { const n = new Set(s); if (on) n.add(text); else n.delete(text); return n; });
     const response = await fetch("/api/qa/flags", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answerId, on }) }).catch(() => null);
     if (!response?.ok) {
       setFlagged((s) => { const n = new Set(s); if (on) n.delete(text); else n.add(text); return n; }); // put it back
       const body = await response?.json().catch(() => ({})) as { error?: string } | undefined;
-      setProblem({ message: body?.error ?? "Couldn't change the flag. Please try again.", retry: null });
+      setFlagError({ id: answerId, message: body?.error ?? "Couldn't change the flag. Please try again." });
     }
   }
 
@@ -360,7 +364,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
         {round && stage !== "setup" && stage !== "summary" && stage !== "starting" && (
           <p className="text-sm font-medium tabular-nums" aria-live="polite">{index + 1} of {round.questions.length}</p>
         )}
-        <Button variant="ghost" className="max-sm:h-11" onClick={() => setVoiceOpen(true)}>
+        <Button variant="ghost" className="max-sm:h-11" disabled={stage === "ready" || stage === "recording"} onClick={() => setVoiceOpen(true)}>
           <AudioLines /> {voice.on ? "Voice" : "Voice off"}
         </Button>
       </header>
@@ -380,7 +384,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
             setCount={setCount} sizes={sizes} left={left} flaggedCount={flaggedCount} starting={stage === "starting"}
             preferFlagged={startFlagged} onStart={start} problem={problem} focusRef={focusTarget} voice={voice} onVoice={() => setVoiceOpen(true)} />
         ) : stage === "summary" && round ? (
-          <Summary round={round} answers={answers} flagged={flagged} onFlag={toggleFlag} recordingId={recordingId} voice={voice}
+          <Summary round={round} answers={answers} flagged={flagged} onFlag={toggleFlag} flagError={flagError} recordingId={recordingId} voice={voice}
             canStart={left.roundsLeft > 0 && sizes.length > 0} canFlagged={flaggedCount > 0 && flaggedCount <= left.answersLeft}
             onNew={() => { setProblem(null); setStage("setup"); }} onFlagged={() => void start(true)} focusRef={focusTarget} />
         ) : round && question ? (
@@ -428,7 +432,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
                     <span className="sr-only">Seconds left: </span>{recordLeft}
                   </p>
                 </div>
-                <p className="min-h-6 font-semibold" aria-live="polite">{recordLeft <= WARN_SECONDS ? `${WARN_SECONDS} seconds left. Start wrapping up.` : ""}</p>
+                <p className="min-h-6 font-semibold" aria-live="polite">{recordLeft <= WARN_SECONDS ? "Time is almost up. Start wrapping up." : ""}</p>
                 <Button ref={doneButton} className="h-12 px-8 text-base" data-sound="none" onClick={() => void finishAnswer()}>Done</Button>
               </div>
             )}
@@ -451,6 +455,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
             {shown && feedbackAnswer && (
               <Feedback boxRef={replyBox} view={shown} answer={feedbackAnswer} limit={limit} done={stage === "feedback"} voice={voice}
                 modelClip={stage === "feedback" && current ? { text: current.evaluation?.stronger ?? "", src: `/api/qa/voice?what=model&answer=${current.id}` } : null}
+                flagError={flagError && flagError.id === current?.id ? flagError.message : null}
                 flagged={flagged.has(question.text)} onFlag={() => current && toggleFlag(current.id, question.text)}
                 canRetry={attempt < MAX_ATTEMPTS && (current?.attempt ?? 1) < MAX_ATTEMPTS && left.answersLeft > 0}
                 retryNote={(current?.attempt ?? 1) < MAX_ATTEMPTS && left.answersLeft === 0 ? "No answers left today for a second try." : null}
@@ -458,7 +463,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
             )}
 
             {stage === "problem" && problem && (
-              <div className="space-y-4">
+              <div ref={problemBox} tabIndex={-1} className="space-y-4 outline-none">
                 <p role="alert" className="shake rounded-2xl bg-destructive/10 px-4 py-3 text-destructive">{problem.message}</p>
                 <div className="flex flex-wrap gap-3">
                   {problem.retry && (problem.retry !== "record" || left.answersLeft > 0) && (
@@ -525,7 +530,7 @@ function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left,
         {/* phones use the Voice button in the top bar, so Start stays on the first screen */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:hidden">
           <p><span className="text-sm font-medium">Coach&apos;s voice</span><span className="block text-muted-foreground">{voiceName}</span></p>
-          <Button variant="outline" className="border-foreground/30!" onClick={onVoice}><AudioLines /> Change</Button>
+          <Button variant="outline" className="bg-background" onClick={onVoice}><AudioLines /> Change</Button>
         </div>
         <p className="text-sm">
           Today: {left.roundsLeft} of {QA_USER_DAILY_ROUNDS} rounds and {left.answersLeft} answers left. Each answer and each second try uses one.
@@ -581,7 +586,7 @@ function ModelParts({ model, stronger }: { model: Partial<ModelAnswer>; stronger
     <ol className="mt-3 space-y-3">
       {MODEL_PARTS.map(([key, label, hint]) => (
         <li key={key} className="grid gap-x-4 sm:grid-cols-[7.5rem_1fr]">
-          <p className="text-sm font-semibold">{label}<span className="block font-normal opacity-80 max-sm:inline max-sm:before:content-['·_']">{hint}</span></p>
+          <p className="text-sm font-semibold">{label}<span className="block font-normal opacity-80 max-sm:inline max-sm:before:content-['_·_']">{hint}</span></p>
           <p className="text-lg leading-relaxed">{model[key] || <Pending />}</p>
         </li>
       ))}
@@ -593,7 +598,7 @@ function HearButton({ voice, clip, label }: { voice: CoachVoice; clip: { text: s
   const [playing, setPlaying] = useState(false);
   if (!clip || !voice.available) return null;
   return (
-    <Button variant="ghost" size="sm" className="h-10" aria-label={playing ? `Stop ${label}` : `Hear ${label}`}
+    <Button variant="ghost" size="sm" className="h-10" aria-label={playing ? `Stop: ${label}` : `Hear it: ${label}`}
       onClick={() => {
         if (playing) { voice.stop(); return; }
         setPlaying(true);
@@ -604,9 +609,9 @@ function HearButton({ voice, clip, label }: { voice: CoachVoice; clip: { text: s
   );
 }
 
-function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged, onFlag, canRetry, retryNote, onRetry, onNext, last }: {
+function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged, flagError, onFlag, canRetry, retryNote, onRetry, onNext, last }: {
   boxRef: React.RefObject<HTMLDivElement | null>; view: View; answer: Pick<AnswerRow, "transcript" | "duration_ms" | "filler_count">; limit: number;
-  done: boolean; voice: CoachVoice; modelClip: { text: string; src: string } | null; flagged: boolean; onFlag: () => void;
+  done: boolean; voice: CoachVoice; modelClip: { text: string; src: string } | null; flagged: boolean; flagError: string | null; onFlag: () => void;
   canRetry: boolean; retryNote: string | null; onRetry: () => void; onNext: () => void; last: boolean;
 }) {
   const counted = countChecks(answer.duration_ms, answer.filler_count, limit);
@@ -674,7 +679,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
         <ModelParts model={view.model} stronger={view.stronger} />
       </section>
 
-      <section className="rounded-[1.75rem] border border-foreground/15 p-6">
+      <section className="rounded-[1.75rem] bg-pair p-6">
         <h2 className="text-lg font-semibold">Practice this</h2>
         <p className="mt-2">{view.next || (done ? "Answer it again out loud, using the model answer's four parts in your own words." : <Pending />)}</p>
       </section>
@@ -688,6 +693,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
           </Button>
         </div>
       ) : <p className="text-sm text-muted-foreground" role="status">The coach is still writing...</p>}
+      {done && flagError && <p role="alert" className="text-sm text-destructive dark:text-red-300">{flagError}</p>}
       {done && retryNote && <p className="text-sm text-muted-foreground">{retryNote}</p>}
     </div>
   );
@@ -700,8 +706,8 @@ function Highlight({ text, part }: { text: string; part: string | null }) {
   return <>{text.slice(0, at)}<mark className="rounded bg-primary/15 px-0.5 text-foreground">{text.slice(at, at + part.length)}</mark>{text.slice(at + part.length)}</>;
 }
 
-function Summary({ round, answers, flagged, onFlag, recordingId, voice, canStart, canFlagged, onNew, onFlagged, focusRef }: {
-  round: RoundRow; answers: AnswerRow[]; flagged: Set<string>; onFlag: (answerId: string, text: string) => void; recordingId: string; voice: CoachVoice;
+function Summary({ round, answers, flagged, onFlag, flagError, recordingId, voice, canStart, canFlagged, onNew, onFlagged, focusRef }: {
+  round: RoundRow; answers: AnswerRow[]; flagged: Set<string>; onFlag: (answerId: string, text: string) => void; flagError: { id: string; message: string } | null; recordingId: string; voice: CoachVoice;
   canStart: boolean; canFlagged: boolean; onNew: () => void; onFlagged: () => void; focusRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const limit = DIFFICULTIES[round.difficulty].seconds;
@@ -740,7 +746,7 @@ function Summary({ round, answers, flagged, onFlag, recordingId, voice, canStart
           <ul className="mt-4 space-y-3">
             {summary.checks.map((c) => (
               <li key={c.key}>
-                <div className="flex items-baseline justify-between gap-3"><span>{c.label}</span><span className="text-sm font-semibold tabular-nums">{c.met} of {c.of}</span></div>
+                <div className="flex items-baseline justify-between gap-3"><span>{c.label}</span><span className="shrink-0 text-sm font-semibold tabular-nums">{c.met} of {c.of}</span></div>
                 <div className="mt-1 h-2 rounded-full bg-background" aria-hidden="true">
                   <div className="h-2 rounded-full bg-(--teal-mark)" style={{ width: `${(c.met / c.of) * 100}%` }} />
                 </div>
@@ -774,15 +780,15 @@ function Summary({ round, answers, flagged, onFlag, recordingId, voice, canStart
                   <details className="group">
                     <summary className="cursor-pointer list-none rounded-[1.75rem] p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-6">
                       <span className="flex items-start justify-between gap-3">
-                        <span dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</span>
+                        <span dir="auto" className="min-w-0 font-medium wrap-anywhere"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</span>
                         <ChevronDown className="mt-0.5 size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                       </span>
                       <span className="mt-3 flex flex-wrap items-center gap-2">
-                        {SCORE_PARTS.map(([part, label]) => <span key={part} className="flex items-center gap-1.5 text-sm"><span className="sr-only">{label}:</span><Rating rating={e[part]} /></span>)}
+                        {SCORE_PARTS.map(([part, label]) => <span key={part} className="flex items-center gap-1.5 text-sm"><span className="text-muted-foreground">{label}:</span><Rating rating={e[part]} /></span>)}
                       </span>
                     </summary>
                     <div className="space-y-4 px-5 pb-5 sm:px-6 sm:pb-6">
-                      {a.transcript && <p className="leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">You said: </span><Highlight text={a.transcript} part={e.fixLine?.said ?? null} /></p>}
+                      {a.transcript && <p dir="auto" className="leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">You said: </span><Highlight text={a.transcript} part={e.fixLine?.said ?? null} /></p>}
                       {e.wentWell && <p><span className="font-semibold">What worked: </span>{e.wentWell}</p>}
                       <p><span className="font-semibold">Fix this first: </span>{e.tip}</p>
                       {e.fixLine && <p className="text-sm"><span className="font-semibold">Instead of</span> <q>{e.fixLine.said}</q><span className="font-semibold">, try</span> <q>{e.fixLine.better}</q></p>}
@@ -797,11 +803,12 @@ function Summary({ round, answers, flagged, onFlag, recordingId, voice, canStart
                       <Button variant="ghost" size="sm" aria-pressed={flagged.has(q.text)} onClick={() => onFlag(a.id, q.text)}>
                         <Flag className={cn(flagged.has(q.text) && "fill-current")} /> {flagged.has(q.text) ? "Flagged" : "Flag to practice"}
                       </Button>
+                      {flagError?.id === a.id && <p role="alert" className="text-sm text-destructive dark:text-red-300">{flagError.message}</p>}
                     </div>
                   </details>
                 ) : (
                   <div className="p-5 sm:p-6">
-                    <p dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</p>
+                    <p dir="auto" className="font-medium wrap-anywhere"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</p>
                     <p className="mt-2 text-sm text-muted-foreground">Skipped</p>
                   </div>
                 )}

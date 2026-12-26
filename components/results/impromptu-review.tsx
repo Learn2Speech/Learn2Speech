@@ -10,7 +10,7 @@ const RATING_LABEL: Record<ImpromptuRating, string> = { strong: "Strong", okay: 
 const RATING_COLOR: Record<ImpromptuRating, string> = {
   strong: "border-green-600/30 bg-green-600/10 text-green-800 dark:text-green-400",
   okay: "border-brand/30 bg-accent text-accent-foreground",
-  weak: "border-destructive/30 bg-destructive/10 text-destructive",
+  weak: "border-destructive/30 bg-destructive/10 text-destructive dark:text-red-300",
 };
 
 // also used by the topic section (topic-review.tsx)
