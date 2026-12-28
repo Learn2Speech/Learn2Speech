@@ -14,7 +14,7 @@ import { readSetting, setSetting, useSetting } from "@/components/settings/use-s
 import { Button } from "@/components/ui/button";
 import IconSwap from "@/components/ui/icon-swap";
 
-type Sound = "tap" | "tick" | "start" | "stop" | "select" | "pop" | "on" | "off" | "wheel" | "land" | "drop" | "success" | "done" | "error";
+type Sound = "tap" | "tick" | "start" | "stop" | "select" | "pop" | "on" | "off" | "wheel" | "land" | "drop" | "success" | "done" | "error" | "card";
 
 let ctx: AudioContext | null = null;
 let held = false; // true while recording
@@ -65,7 +65,8 @@ export function holdSounds(on: boolean) {
   held = on;
 }
 
-// pitch (0 to 1) matters for "tick" (the slider: faster pace sounds higher) and "wheel" (rises toward the landing)
+// pitch (0 to 1) matters for "tick" (the slider: faster pace sounds higher), "wheel" (rises toward the landing) and
+// "card" (a time card on /timer: 1/3 rings once for green, 2/3 twice for yellow, 1 three times for red)
 export function playSound(sound: Sound, pitch = 0.5) {
   if (held || !soundOn() || typeof AudioContext === "undefined") return;
   ctx ??= new AudioContext();
@@ -88,6 +89,7 @@ export function playSound(sound: Sound, pitch = 0.5) {
     // your feedback is ready: the one longer sound, since people look away while they wait
     case "done": [523, 659, 784, 1047].forEach((f, i) => note(t + i * 0.11, f, f, i === 3 ? 0.6 : 0.25, 0.055)); break;
     case "error": note(t, 230, 210, 0.09, 0.07, "triangle"); note(t + 0.11, 185, 165, 0.13, 0.07, "triangle"); break; // two low knocks
+    case "card": for (let i = 0; i < Math.round(pitch * 3); i++) note(t + i * 0.28, 880, 880, 0.24, 0.2, "triangle"); break;
   }
 }
 

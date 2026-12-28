@@ -3,6 +3,8 @@
 import { Check, X } from "lucide-react";
 import { Gauge, FILLER_BANDS, PAUSE_BANDS, paceBands } from "@/components/results/metrics-cards";
 import RunWave from "@/components/usage/run-wave";
+import { CardBadge } from "@/components/timer/time-card";
+import { wrapUpWindow } from "@/lib/timer/signals";
 import { USER_DAILY_LIMIT } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
@@ -196,6 +198,23 @@ const HELP = {
     points: [
       ["They don't count twice", "in your charts."],
       ["Hiding them", "only cleans up this list. Nothing is deleted."],
+    ],
+  },
+  signals: {
+    title: "Time signals",
+    lead: "Cards on the clock that show how your time is going, the way a timekeeper holds them up.",
+    picture: (
+      <div className={cn(BOX, "flex flex-wrap justify-center gap-3")}>
+        <CardBadge card="green" word="Halfway" />
+        <CardBadge card="yellow" word="Wrap up" />
+        <CardBadge card="red" word="Time" />
+      </div>
+    ),
+    points: [
+      ["Green circle:", "you're halfway."],
+      ["Yellow triangle:", `${wrapUpWindow(120)} seconds left (${wrapUpWindow(60)} or ${wrapUpWindow(30)} in shorter speeches). Start wrapping up.`],
+      ["Red stop sign:", "your time is up."],
+      ["They're only signals:", "they don't change when the recording stops, and they make no sound."],
     ],
   },
 } satisfies Record<string, Help>;

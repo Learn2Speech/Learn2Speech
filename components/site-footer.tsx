@@ -6,6 +6,7 @@ import Waveform from "@/components/brand/waveform";
 const COLUMNS = [
   { title: "Practice", links: [
     { title: "Warm up", href: "/warm-up", needsLogin: false },
+    { title: "Speech timer", href: "/timer", needsLogin: false },
     { title: "Record", href: "/record", needsLogin: true },
     { title: "Upload", href: "/upload", needsLogin: true },
     { title: "Impromptu", href: "/impromptu", needsLogin: true },

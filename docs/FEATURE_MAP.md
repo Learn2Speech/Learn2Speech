@@ -70,6 +70,36 @@ new results then start with both takes side by side.
 | "How impromptu works" popup (first visit) | `components/impromptu/impromptu-intro.tsx` |
 | Results section | `components/results/impromptu-review.tsx` |
 
+## Time cards (/timer and Impromptu)
+
+Green, yellow and red signals, like a timekeeper's cards. No AI, no migration, nothing about a speech is saved.
+
+- **Impromptu:** a "Time signals" switch (off unless turned on; setting `time_signals`, follows the account, also on
+  Settings). While speaking, the dial shows the card with its word and shape: green circle "Halfway" at half the
+  length, yellow triangle "Wrap up" at the warning the dial already had (30 s left; 15 or 10 for shorter speeches),
+  red stop sign "Time" at zero. No sound, and recording length and automatic stop are unchanged.
+- **`/timer`:** open to everyone (not in the proxy), in the sitemap, Practice menu, side menu and footer (not the
+  phone switch: a fifth button doesn't fit at 320px). 0:30 to 30:00 in 30 s steps, presets 1/2/3/5/7 minutes (not any
+  league's rules), green and yellow marks chosen as time left (red is always the end). Counts down, then "+0:12". The
+  whole panel takes the card's colour. A moved green mark says "Green", not "Halfway". Length and marks are locked
+  while it runs. Nothing is saved: a reload goes back to 2:00.
+- Time comes from timestamps, so a hidden tab stays right. Screen wake lock while running (carries on if refused).
+  Full screen button only where the browser has it; on iPhone the panel grows to the screen's height once started.
+  Space starts and pauses (the same `space_shortcut` setting). Ring at each card is off by default (1, 2 or 3 rings)
+  and silent while muted or recording. Leaving the page pauses it. Screen readers hear each card once.
+
+| Piece | File |
+|---|---|
+| Which card when, words, marks (pure) | `lib/timer/signals.ts` |
+| Clock from timestamps, lengths, presets (pure) | `lib/timer/stopwatch.ts` |
+| Page | `app/(app)/(workspace)/timer/page.tsx`, `components/timer/speech-timer.tsx` |
+| Card shapes, colours, dial badge | `components/timer/time-card.tsx`, `app/globals.css` (`--signal-*`) |
+| Wake lock | `components/timer/use-wake-lock.ts` |
+| Ring sound | `components/ui-sounds.tsx` (`card`) |
+| Impromptu switch and dial | `components/record/practice-recorder.tsx` |
+| "?" popup | `components/help/help-topics.tsx` (`signals`) |
+| Tests | `tests/timer-signals.test.ts` |
+
 ## Streak and weekly goal (History page)
 
 "Days in a row" and a weekly ring ("2 of 3 practices this week") at the top of History. A practice is a finished

@@ -15,6 +15,7 @@ export const SETTINGS = {
   impromptu_intro: { key: "l2s-impromptu-intro", valid: (v: string) => v === "seen" },
   speech_length: { key: "l2s-speech-length", valid: (v: string) => isSpeechLength(Number(v)) },
   think_first: { key: "l2s-think-first", valid: onOff },
+  time_signals: { key: "l2s-time-signals", valid: onOff }, // green, yellow and red cards in Impromptu (off unless turned on)
   live_fillers_free: { key: "l2s-live-fillers-free", valid: onOff },
   live_fillers_impromptu: { key: "l2s-live-fillers-impromptu", valid: onOff },
   hide_duplicates: { key: "l2s-hide-duplicates", valid: onOff },

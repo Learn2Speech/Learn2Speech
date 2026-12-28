@@ -1,7 +1,7 @@
 "use client"; // switches that change right away
 // The Settings page's own controls. Each one reads and writes the same setting as the control on the page it belongs to.
 import { useId, useState } from "react";
-import { AudioLines, Minus, Plus } from "lucide-react";
+import { AudioLines } from "lucide-react";
 import { useCoachVoice } from "@/components/qa/use-coach-voice";
 import VoicePanel from "@/components/qa/voice-panel";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { useTheme } from "next-themes";
 import { setSetting, useSetting } from "@/components/settings/use-setting";
 import { useWeeklyGoal } from "@/components/streak/use-weekly-goal";
 import Segments from "@/components/ui/segments";
+import Stepper from "@/components/ui/stepper";
 import SwitchToggle from "@/components/ui/switch-toggle";
 import { formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH } from "@/lib/impromptu/topics";
 import type { SettingName } from "@/lib/settings/settings";
@@ -26,27 +27,6 @@ function Switch({ name, label, hint, startsOn = true }: { name: SettingName; lab
     <div>
       <SwitchToggle on={on} onChange={(next) => setSetting(name, next ? "on" : "off")} describedBy={id} className="text-left text-base" label={label} />
       <p id={id} className="pl-14 text-sm text-muted-foreground">{hint}</p>
-    </div>
-  );
-}
-
-function Stepper({ label, hint, value, shown, step, min, max, onChange }: {
-  label: string; hint: string; value: number; shown: string; step: number; min: number; max: number; onChange: (value: number) => void;
-}) {
-  const id = useId();
-  const button = "flex size-11 items-center justify-center rounded-full outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
-  return (
-    <div className={ROW}>
-      <div>
-        <p id={id} className="font-medium">{label}</p>
-        <p className="text-sm text-muted-foreground">{hint}</p>
-      </div>
-      <div role="group" aria-labelledby={id} className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-background p-1">
-        {/* aria-disabled, not disabled: at the limit the button keeps keyboard focus */}
-        <button type="button" data-sound={value <= min ? "none" : "tick"} aria-label={`Lower: ${label}`} aria-disabled={value <= min} onClick={() => { if (value > min) onChange(value - step); }} className={button}><Minus className="size-4" /></button>
-        <span aria-live="polite" className="min-w-20 text-center text-sm font-medium tabular-nums">{shown}</span>
-        <button type="button" data-sound={value >= max ? "none" : "tick"} aria-label={`Raise: ${label}`} aria-disabled={value >= max} onClick={() => { if (value < max) onChange(value + step); }} className={button}><Plus className="size-4" /></button>
-      </div>
     </div>
   );
 }
@@ -73,11 +53,12 @@ export function PracticeSettings() {
       <Stepper label="Impromptu speech length" hint="What the clock starts at. You can still change it for each speech."
         value={length} shown={formatClock(length)} step={LENGTH_STEP} min={MIN_LENGTH} max={MAX_LENGTH} onChange={(next) => setSetting("speech_length", String(next))} />
       <Switch name="think_first" label="30 seconds to think first" hint="Impromptu gives you time to plan before it starts recording." />
+      <Switch name="time_signals" startsOn={false} label="Time signals in Impromptu" hint="Green, yellow and red cards on the clock while you speak." />
       <Switch name="live_fillers_impromptu" label="Live filler counter in Impromptu" hint="Counts your ums while you speak." />
       {/* why "on" may not mean on: components/live-fillers/use-live-fillers.ts */}
       <Switch name="live_fillers_free" startsOn={false} label="Live filler counter in Record"
         hint="Either counter only starts by itself if your browser can listen without sending your voice anywhere. Otherwise, turn it on when you record." />
-      <Switch name="space_shortcut" label="Space bar starts and stops recording" hint="Only on a keyboard, on Record and Impromptu." />
+      <Switch name="space_shortcut" label="Space bar starts and stops recording" hint="Only on a keyboard, on Record, Impromptu and the Timer." />
       <Switch name="qa_offer" label="Q&A with your results" hint="A coach can ask you follow-up questions about a speech." />
       <QaVoice />
     </div>

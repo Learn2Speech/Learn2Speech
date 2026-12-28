@@ -306,6 +306,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2026-12-28: Time cards.** `/timer` (public) and an Impromptu "Time signals" switch. A second deliberate
+  exception to the palette: `--signal-green/yellow/red`, only for these cards, always with a shape (circle, triangle,
+  stop sign) and a word. On `/timer` the whole panel takes the card's colour so the back of a room can see it; its
+  buttons sit in a paper-coloured pill so they stay readable. One colour change per card, never flashing.
+  `components/timer/*`, `lib/timer/*`. `Stepper` moved to `components/ui/stepper.tsx`.
 - **2026-12-24: Memorize mode.** `/memorize`, open to everyone, listed in the Practice and side menus but not the phone
   switch (only four fit at 320px). Left: script row, a "ROUND 3 OF 6" eyebrow over a giant teal "50%", six progress bars,
   Back a level (outline) and Next round (orange), Lines to work on, an optional Final take box. Right: the script in large
