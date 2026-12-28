@@ -82,14 +82,7 @@ function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, top
   async function download() {
     const file = await picture();
     if (!file) return setNote("Couldn't make the picture. Please try again.");
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(file);
     setNote("Saved to your downloads.");
   }
 
@@ -169,10 +162,21 @@ function Check({ checked, onChange, children }: { checked: boolean; onChange: (v
 
 // --- drawing -------------------------------------------------------------------------------------------------
 
+export function downloadFile(file: File) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 type DrawOptions = { size: CardSize; theme: CardTheme; family: string; title: string | null; date: string; site: string };
 
 // splits text into lines that fit `width` at the current font (at most maxLines; the last one gets "…")
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(/\s+/)) {
@@ -210,6 +214,19 @@ function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, h: number
   }
 }
 
+// the logo bubble and "Learn2Speech", top left corner at (x, y), 64px tall
+export function drawBrand(ctx: CanvasRenderingContext2D, x: number, y: number, font: string, c: (typeof CARD_THEMES)[CardTheme]) {
+  drawMark(ctx, x, y, 64, c.mark, c.background);
+  ctx.font = font;
+  ctx.fillStyle = c.ink;
+  const wordX = x + 64 * (440 / 360) + 20;
+  ctx.fillText("Learn", wordX, y + 46);
+  let wx = wordX + ctx.measureText("Learn").width;
+  ctx.fillStyle = c.orange; ctx.fillText("2", wx, y + 46);
+  wx += ctx.measureText("2").width;
+  ctx.fillStyle = c.ink; ctx.fillText("Speech", wx, y + 46);
+}
+
 function drawCard(canvas: HTMLCanvasElement, content: CardContent, o: DrawOptions) {
   const { width, height } = CARD_SIZES[o.size];
   const c = CARD_THEMES[o.theme];
@@ -227,15 +244,7 @@ function drawCard(canvas: HTMLCanvasElement, content: CardContent, o: DrawOption
 
   // logo and name
   let y = story ? 180 : pad;
-  drawMark(ctx, pad, y, 64, c.mark, c.background);
-  ctx.font = font(600, 48);
-  ctx.fillStyle = c.ink;
-  const wordX = pad + 64 * (440 / 360) + 20;
-  ctx.fillText("Learn", wordX, y + 46);
-  let wx = wordX + ctx.measureText("Learn").width;
-  ctx.fillStyle = c.orange; ctx.fillText("2", wx, y + 46);
-  wx += ctx.measureText("2").width;
-  ctx.fillStyle = c.ink; ctx.fillText("Speech", wx, y + 46);
+  drawBrand(ctx, pad, y, font(600, 48), c);
   y += 64 + (story ? 120 : 64);
 
   // optional name / topic (only when ticked)
