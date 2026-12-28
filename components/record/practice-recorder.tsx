@@ -52,6 +52,7 @@ import {holdSounds, playSound} from "@/components/ui-sounds";
 import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {cn} from "@/lib/utils";
 import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
+import QaAsk from "@/components/qa/qa-ask";
 import {useMemorizeScript} from "@/components/memorize/use-memorize-script";
 
 // stop automatically so a forgotten recording can't grow past the 50 MB upload limit
@@ -433,6 +434,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                         </div>
                                         {!file && space.enabled && <p className="text-sm text-muted-foreground pointer-coarse:hidden">or press <Kbd>Space</Kbd></p>}
                                         <MicPermissionNote state={micPermission} />
+                                        <QaAsk />
                                     </div>
                                 ) : (
                                     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">

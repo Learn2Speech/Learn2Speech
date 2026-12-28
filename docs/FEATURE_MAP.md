@@ -448,6 +448,9 @@ Migration **0017** (adds tables only; ask before running it).
   `QA_APP_DAILY_ANSWERS` 200, `QA_APP_MONTHLY_ANSWERS` 2000, `QA_APP_DAILY_ROUNDS` 120, 0 = off). Round sizes that
   don't fit the answers left aren't offered. Counted in `qa_usage_log` (reserve, then count: `lib/qa/usage.ts`); an
   overlong clip counts as several answers (`billableAnswers`).
+- Before a speech, Record, Impromptu and Upload ask "Want Q&A with your results?" (`components/qa/qa-ask.tsx`,
+  setting `qa_offer`). "No" turns the results box into one line with "Turn it on"; recordings that already have rounds
+  or flags always show it. Unanswered means yes.
 - Audio is never stored: `lib/qa/transcribe.ts` sends it from memory to AssemblyAI Sync (one request), falling back to
   a direct upload plus their usual transcriber, checked every second and deleted from AssemblyAI after.
   **Before release:** AssemblyAI dashboard, Data Controls, opt out of model training (zero retention for Sync).

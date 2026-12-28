@@ -23,6 +23,7 @@ import RetryAnalysisButton from "@/components/results/retry-analysis-button";
 import { formatClock, impromptuFromRow } from "@/lib/impromptu/topics";
 import { readGoals } from "@/lib/goals/goals";
 import QaEntry from "@/components/qa/qa-entry";
+import { QaIfWanted } from "@/components/qa/qa-ask";
 import { qaOverview } from "@/lib/qa/load";
 import DailyTake from "@/components/daily/daily-take";
 import { DAILY_TOPICS, gridSquares, type Take } from "@/lib/daily/daily-topic";
@@ -147,7 +148,11 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
         )}
         <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
           createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name}
-          qa={qa && <QaEntry recordingId={recording.id} active={qa.active} done={qa.done} flags={qa.flags} left={qa.left} />} />
+          qa={qa && (
+            <QaIfWanted keep={Boolean(qa.active) || qa.done.length > 0 || qa.flags.length > 0}>
+              <QaEntry recordingId={recording.id} active={qa.active} done={qa.done} flags={qa.flags} left={qa.left} />
+            </QaIfWanted>
+          )} />
         {/* the moment people have an opinion about the feedback, so ask here */}
         <p className="mt-14 text-muted-foreground print:hidden">
           Does this feedback look right? <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">Tell us</Link>, or{" "}
