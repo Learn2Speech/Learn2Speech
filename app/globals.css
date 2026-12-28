@@ -19,6 +19,10 @@
   --color-highlight: var(--highlight);
   --color-pause: var(--pause);
   --color-aura: var(--aura);
+  --color-signal-green: var(--signal-green);
+  --color-signal-yellow: var(--signal-yellow);
+  --color-signal-red: var(--signal-red);
+  --color-signal-ink: var(--signal-ink);
   --font-sans: var(--font-lexend);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --font-heading: var(--font-lexend);
@@ -94,6 +98,12 @@
   --pair: color-mix(in oklab, #C4521C 20%, #F3F5F4);
   --pause: #8A9795;
   --aura: #3D7BEA; /* the Q&A coach's glow only: a design exception (SKILL.md design log, 2026-12-23) */
+  /* the speaker's time cards only (components/timer): the same in both themes, like real cards. White text on
+     green and red, --signal-ink on yellow. Always shown with a word and a shape */
+  --signal-green: #17713A;
+  --signal-yellow: #FFC400;
+  --signal-red: #B3261E;
+  --signal-ink: #0E1314;
   --radius: 1rem;
   --sidebar: #F3F5F4;
   --sidebar-foreground: #0E1314;

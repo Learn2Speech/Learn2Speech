@@ -134,6 +134,10 @@ The original palette: a cool neutral ground, one deep teal and one burnt orange,
 - **Ink** (#0E1314, dark #E4EAE9) and **Muted Ink** (#556062, dark #8B979A): text.
 
 ### Named Rules
+**The Time Card Exception.** The speaker's time cards (`/timer` and Impromptu) use a real green, yellow and red
+(`--signal-*`), the same in both themes, because that is what timekeepers' cards look like. Nothing else uses them.
+Each card always has its own shape (circle, triangle, stop sign) and a word.
+
 **The 50/30/20 Rule.** About half of any screen is neutral, about a third teal, and the rest orange. Solid orange is never
 a background.
 

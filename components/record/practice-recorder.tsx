@@ -9,7 +9,8 @@
 //                   tunes the pace target and adds topic tips (components/topic).
 //   /impromptu  Impromptu     - get a random topic from our built-in list, pick a length (0:30 to 5:00), optionally take
 //                   30 seconds to think (recording starts by itself after), then the clock counts DOWN and
-//                   warns you near the end. The topic and length are saved with the recording (migration 0008)
+//                   warns you near the end. "Time signals" (off unless switched on) adds green, yellow and red
+//                   cards to the dial (lib/timer/signals.ts). The topic and length are saved with the recording (migration 0008)
 //                   so the feedback can also judge staying on topic, structure and use of time.
 //
 // Extras on this page (each lives in its own folder):
@@ -54,6 +55,9 @@ import {cn} from "@/lib/utils";
 import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
 import QaAsk from "@/components/qa/qa-ask";
 import {useMemorizeScript} from "@/components/memorize/use-memorize-script";
+import {cardSentence, signalAt, wrapUpWindow} from "@/lib/timer/signals";
+import {CardBadge} from "@/components/timer/time-card";
+import HelpTip from "@/components/help/help-tip";
 
 // stop automatically so a forgotten recording can't grow past the 50 MB upload limit
 const MAX_SECONDS = 10 * 60;
@@ -110,6 +114,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const topic = pickedTopic || earlier?.impromptu?.topic || (wantsDaily ? todays : "");
     const length: SpeechLength = pickedLength ?? earlier?.impromptu?.targetSeconds ?? (todays && topic === todays ? DAILY_LENGTH : savedLength ?? 120);
     const thinkFirst = useSetting("think_first") !== "off";
+    const timeSignals = useSetting("time_signals") === "on";
     // the topic + length the current take was recorded with (null for free practice). Saved with the
     // recording, so changing the choices afterwards can't mislabel a take.
     const [take, setTake] = useState<ImpromptuInfo | null>(null);
@@ -313,7 +318,7 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
         status = "Thinking time. Recording starts by itself when it hits 0:00.";
     } else if (take && (recording || file)) {
         const left = take.targetSeconds - elapsed;
-        const warnAt = take.targetSeconds >= 120 ? 30 : take.targetSeconds >= 60 ? 15 : 10;
+        const warnAt = wrapUpWindow(take.targetSeconds);
         if (recording) {
             clock = left >= 0 ? formatClock(left) : `+${formatClock(-left)}`;
             if (left <= 0) {
@@ -334,8 +339,12 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     const countdown = thinking ? THINK_SECONDS - elapsed : 0;
     useEffect(() => { if (countdown >= 1 && countdown <= 3) playSound("tick", 1 - countdown / 4); }, [countdown]);
 
-    // the screen-reader version only changes at the warning steps, not every second
-    const announce = status.replace(/\d+ seconds left/, "Less than a minute left").replace(/\(stops in .*\)/, "");
+    // the time card to show on the dial right now, with "Time signals" on (only while speaking)
+    const signal = timeSignals && recording && take ? signalAt(elapsed, take.targetSeconds) : null;
+    // the screen-reader version only changes at the warning steps, not every second; with cards, once per card
+    const announce = signal?.card
+        ? `${cardSentence(signal.card, signal.word)}${signal.card === "red" ? " Finish your sentence." : ""}`
+        : status.replace(/\d+ seconds left/, "Less than a minute left").replace(/\(stops in .*\)/, "");
 
     return (
         <main className="flex w-full flex-1 flex-col py-6 sm:py-10">
@@ -374,7 +383,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                 <div className="flex flex-col items-center">
                                     <Dial rays={rays} small={!!file && !active} tone={clockTone}
                                         idle={impromptuMode && !active && !file} progress={thinking ? elapsed / THINK_SECONDS : recording && take ? elapsed / take.targetSeconds : 0}>
-                                        {impromptuMode && (thinking || recording || file) && (
+                                        {/* a time card takes the label's place, so the dial doesn't get crowded */}
+                                        {signal?.card ? <CardBadge card={signal.card} word={signal.word} /> : impromptuMode && (thinking || recording || file) && (
                                             <p className="text-sm font-medium">
                                                 {thinking ? "Think" : recording ? "Time left" : "Your time"}
                                             </p>
@@ -453,7 +463,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                         <section aria-label="Settings" className="flex flex-col gap-5">
                             {phase === "idle" && usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
                             {impromptuMode && !active && (
-                                <ImpromptuSettings length={length} thinkFirst={thinkFirst}
+                                <ImpromptuSettings length={length} thinkFirst={thinkFirst} timeSignals={timeSignals}
+                                    onTimeSignals={(on) => setSetting("time_signals", on ? "on" : "off")}
                                     onLength={(l) => { setLength(l); setSetting("speech_length", String(l)); clearTake(); }}
                                     onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
                             )}
@@ -538,12 +549,14 @@ function ImpromptuTopic({topic, drawn, onNewTopic, locked, day, isToday, onToday
 }
 
 // The impromptu choices beside the clock: your own length, 0:30 to 5:00 in 15-second steps (the clock shows it too),
-// and whether to take 30 seconds to think first
-function ImpromptuSettings({length, onLength, thinkFirst, onThinkFirst}: {
+// whether to take 30 seconds to think first, and whether to show time cards while speaking
+function ImpromptuSettings({length, onLength, thinkFirst, onThinkFirst, timeSignals, onTimeSignals}: {
     length: SpeechLength;
     onLength: (l: SpeechLength) => void;
     thinkFirst: boolean;
     onThinkFirst: (on: boolean) => void;
+    timeSignals: boolean;
+    onTimeSignals: (on: boolean) => void;
 }) {
     return (
         <>
@@ -558,6 +571,10 @@ function ImpromptuSettings({length, onLength, thinkFirst, onThinkFirst}: {
                 </div>
             </div>
             <SwitchToggle on={thinkFirst} onChange={onThinkFirst} label="30 seconds to think first" className="text-left text-base" />
+            <div className="flex items-center gap-2">
+                <SwitchToggle on={timeSignals} onChange={onTimeSignals} label="Time signals" className="text-left text-base" />
+                <HelpTip topic="signals" />
+            </div>
         </>
     );
 }
