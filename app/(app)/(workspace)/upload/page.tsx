@@ -20,6 +20,7 @@ import {useGetFeedback} from "@/components/practice/use-get-feedback";
 import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
 import {playSound} from "@/components/ui-sounds";
 import {Button} from "@/components/ui/button";
+import QaAsk from "@/components/qa/qa-ask";
 
 export default function UploadPage() {
     const [file, setFile] = useState<File | null>(null);
@@ -100,6 +101,7 @@ export default function UploadPage() {
                     )}
                     {file && topicFlow.nameField}
                     {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
+                    <QaAsk />
                     <Button type="submit" disabled={!file} size="lg" className="h-12 w-full text-base">
                         Upload and analyze
                     </Button>
