@@ -59,6 +59,25 @@ new results then start with both takes side by side.
 | Side-by-side table on results | `components/redo/redo-compare.tsx` |
 | "Redo this speech" button | `app/(app)/history/[id]/page.tsx` |
 
+## No-um game (/no-um)
+
+Talk as long as you can; the run ends at the first filler word. Open to everyone, free, nothing recorded or
+uploaded. Uses the browser's speech recognition with the live counter's privacy rule: on-device starts straight
+away, a browser speech service only after "Allow and start" (not remembered), no recognition shows a link to Warm
+up. Only a confirmed (final) result ends a run for a filler; the score stops where it was first heard. Also ends
+after 3 seconds with no new words or fewer than 10 words in 10 seconds (back-to-back repeats count once). Leaving
+the tab or a speech-service error means no score. The only thing stored is the best time, in localStorage
+(`l2s-no-um-best`), cleared at log out and included in "Download your data". In the menus and side menu, not the
+phone switch.
+
+| Piece | File |
+|---|---|
+| Rules, best score, card wording (pure) | `lib/game/no-um.ts` |
+| Listening, clock, result | `components/game/no-um-game.tsx` |
+| Share card (no transcript) | `components/game/no-um-card.tsx` |
+| Page | `app/(app)/(workspace)/no-um/page.tsx` |
+| Tests | `tests/no-um.test.ts` |
+
 ## Impromptu mode
 
 | Piece | File |

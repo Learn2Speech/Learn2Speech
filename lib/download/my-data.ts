@@ -1,6 +1,7 @@
 // "Download your data" (Settings): one .zip with a folder per recording (the audio and its results as plain text) and
 // data.json, which holds everything. Built in the browser from what this login may read, so it can only be your own.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { BEST_KEY, readBest } from "@/lib/game/no-um";
 import { formatRate, fillersPerMinute, rateMs } from "@/lib/metrics/filler-rate";
 import type { Recording } from "@/lib/recording-types";
 import { clock } from "@/lib/transcript-tools";
@@ -74,6 +75,11 @@ async function allQa(supabase: SupabaseClient) {
   return { rounds, answers, flagged };
 }
 
+// what only this browser knows: the No-um game best (lib/game/no-um.ts)
+function thisBrowser() {
+  try { return { no_um_best_seconds: readBest(localStorage.getItem(BEST_KEY)) || null }; } catch { return {}; }
+}
+
 // missing: the files that couldn't be downloaded (also listed inside the zip)
 export async function buildDownload(supabase: SupabaseClient, onProgress: (done: number, total: number) => void): Promise<{ zip: Blob; missing: string[] }> {
   const { data: { user } } = await supabase.auth.getUser();
@@ -96,7 +102,7 @@ export async function buildDownload(supabase: SupabaseClient, onProgress: (done:
   }
   const account = { email: user.email, created_at: user.created_at, settings_and_goals: user.user_metadata };
   const questions = await allQa(supabase);
-  await zip.add("data.json", JSON.stringify({ downloaded_at: now.toISOString(), account, recordings, questions }, null, 2), now);
+  await zip.add("data.json", JSON.stringify({ downloaded_at: now.toISOString(), account, recordings, questions, this_browser: thisBrowser() }, null, 2), now);
   if (missing.length) await zip.add("missing files.txt", `These files couldn't be downloaded:\r\n${missing.join("\r\n")}\r\n`, now);
   return { zip: zip.finish(), missing };
 }

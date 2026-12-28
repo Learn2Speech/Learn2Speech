@@ -5,7 +5,9 @@ import { Gauge, FILLER_BANDS, PAUSE_BANDS, paceBands } from "@/components/result
 import RunWave from "@/components/usage/run-wave";
 import { CardBadge } from "@/components/timer/time-card";
 import { wrapUpWindow } from "@/lib/timer/signals";
+import { MIN_WORDS, RATE_WINDOW_MS, SILENCE_MS } from "@/lib/game/no-um";
 import { USER_DAILY_LIMIT } from "@/lib/limits";
+import { FILLER_WORDS } from "@/lib/metrics/fillers";
 import { cn } from "@/lib/utils";
 
 type Help = { title: string; lead: string; picture: React.ReactNode; points: [string, string][] };
@@ -215,6 +217,17 @@ const HELP = {
       ["Yellow triangle:", `${wrapUpWindow(120)} seconds left (${wrapUpWindow(60)} or ${wrapUpWindow(30)} in shorter speeches). Start wrapping up.`],
       ["Red stop sign:", "your time is up."],
       ["They're only signals:", "they don't change when the recording stops, and they make no sound."],
+    ],
+  },
+  noum: {
+    title: "The No-um game",
+    lead: "Keep talking. The first filler word ends your run.",
+    picture: <div className={cn(BOX, "text-center")}><p className="text-4xl font-bold tabular-nums">0:42</p><p className="mt-2 text-sm">Ended on “um”</p></div>,
+    points: [
+      ["Filler words:", `only ${FILLER_WORDS.join(", ")}. "Like" and "so" don't count, because they are often normal words.`],
+      ["No staying quiet:", `the run also ends after ${SILENCE_MS / 1000} seconds with no new words, or with fewer than ${MIN_WORDS} words in ${RATE_WINDOW_MS / 1000} seconds.`],
+      ["As far as your browser heard:", "browsers miss some ums, and can take a moment to confirm one."],
+      ["Your best score", "stays in this browser. Nothing is recorded or saved online."],
     ],
   },
 } satisfies Record<string, Help>;

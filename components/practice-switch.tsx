@@ -20,7 +20,7 @@ export default function PracticeSwitch({ current }: { current: "/record" | "/imp
     <nav aria-label="How to practice" className="mb-6 flex w-full items-center justify-between sm:mb-8 sm:w-fit sm:gap-2 lg:hidden">
       {option(WARM_UP)}
       <div role="group" aria-label="Your own speech" className="flex rounded-full bg-pair p-1">{OWN_SPEECH.map(option)}</div>
-      {/* Memorize and the Timer live in the menus only: a fifth button would not fit a 320px phone */}
+      {/* Memorize, the Timer and the No-um game live in the menus only: a fifth button would not fit a 320px phone */}
       {OTHER_WAYS.filter((p) => p.href === "/impromptu").map(option)}
     </nav>
   );
