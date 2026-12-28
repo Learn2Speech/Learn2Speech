@@ -8,6 +8,8 @@ import { wrapUpWindow } from "@/lib/timer/signals";
 import { MIN_WORDS, RATE_WINDOW_MS, SILENCE_MS } from "@/lib/game/no-um";
 import { USER_DAILY_LIMIT } from "@/lib/limits";
 import { FILLER_WORDS } from "@/lib/metrics/fillers";
+import { MIN_TAKE_MS, POINTS } from "@/lib/metrics/moments";
+import { LONG_END_MS } from "@/lib/metrics/pause-quality";
 import { cn } from "@/lib/utils";
 
 type Help = { title: string; lead: string; picture: React.ReactNode; points: [string, string][] };
@@ -141,6 +143,22 @@ const HELP = {
       ["Look for groups.", "Fillers close together usually mean you weren't sure what came next. Practice that part."],
       ["The bars", "show where you were speaking, not how loud you were."],
       ["The lighter band", "is your longest stretch with no filler word and no long pause: your best moment."],
+    ],
+  },
+  moments: {
+    title: "Hear the difference",
+    lead: "Two short clips from your own recording: one that went well and one to work on.",
+    picture: (
+      <div className="space-y-2 text-sm">
+        <p className={BOX}><span className="font-semibold">Best:</span> &ldquo;My first point is sleep.&rdquo;</p>
+        <p className={BOX}><span className="font-semibold">Roughest:</span> &ldquo;And, <span className="rounded-full bg-highlight/30 px-2">um</span>, the, <span className="rounded-full bg-highlight/30 px-2">uh</span>, second&rdquo;</p>
+      </div>
+    ),
+    points: [
+      ["Best:", "from your longest stretch with no filler word or long pause."],
+      ["Roughest:", `the 10 seconds with the most slips. A filler word counts ${POINTS.filler}, a pause in the middle of a sentence ${POINTS.pause}, a pause over ${LONG_END_MS / 1000} seconds ${POINTS.longPause}, and an unclear word ${POINTS.unclear}. One “um” is never enough to be called rough.`],
+      ["Poems and dramatic readings:", "pauses are part of the reading, so they don't count."],
+      ["Short takes:", `under ${MIN_TAKE_MS / 1000} seconds there's nothing to pick from.`],
     ],
   },
   streak: {

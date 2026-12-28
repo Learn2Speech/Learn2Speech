@@ -56,12 +56,22 @@ export function eligible(words: TranscriptWord[], i: number): boolean {
   return true;
 }
 
-export function unclearWords(words: TranscriptWord[]): UnclearResult | null {
+function lowWords(words: TranscriptWord[]) {
   const judged = words.map((_, i) => i).filter((i) => eligible(words, i));
-  if (judged.length < MIN_ELIGIBLE) return null;
-  const low = judged.filter((i) => words[i].confidence < THRESHOLD);
+  const low = judged.length < MIN_ELIGIBLE ? [] : judged.filter((i) => words[i].confidence < THRESHOLD);
+  return { low, share: low.length ? low.length / judged.length : 0 };
+}
+
+// Every position that counts as unclear, for code that needs to know where rather than show a short list
+// (lib/metrics/moments.ts). Empty whenever the list below would name no words.
+export function unclearPositions(words: TranscriptWord[]): number[] {
+  const { low, share } = lowWords(words);
+  return share > WHOLE_TAKE_SHARE ? [] : low;
+}
+
+export function unclearWords(words: TranscriptWord[]): UnclearResult | null {
+  const { low, share } = lowWords(words);
   if (low.length === 0) return null;
-  const share = low.length / judged.length;
   if (share > WHOLE_TAKE_SHARE) return { kind: "take", share };
 
   const byWord = new Map<string, UnclearWord>();

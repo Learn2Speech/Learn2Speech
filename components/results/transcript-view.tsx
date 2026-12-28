@@ -13,7 +13,7 @@ import { ChevronDown, ChevronUp, Download, Pause, Play, Search } from "lucide-re
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import CopyTranscriptButton from "@/components/results/copy-transcript-button";
 import UnclearWords from "@/components/results/unclear-words";
-import { useRecordingAudio } from "@/components/results/use-recording-audio";
+import { useAudio } from "@/components/results/recording-audio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Transcript } from "@/lib/transcription/types";
@@ -49,8 +49,8 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
     el.setAttribute("data-current", "");
     scrollIntoBox(box, el, true);
   }, []);
-  const { audioRef, status, formatLabel, playing, time, duration: audioLength, seekNote, playFrom, toggle, seekTo, retry } =
-    useRecordingAudio(recordingId, words, transcript.durationMs / 1000, onWord);
+  const { status, formatLabel, playing, time, duration: audioLength, seekNote, span, playFrom, toggle, seekTo, retry, setWordListener } = useAudio();
+  useEffect(() => { setWordListener(onWord); }, [setWordListener, onWord]);
   const canPlay = status === "ready" && words.length > 0;
 
   // search
@@ -133,8 +133,6 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
 
       {recordingId && (
         <div className="mt-6 print:hidden">
-          {/* no controls of its own: the buttons below drive it */}
-          <audio ref={audioRef} preload="metadata" className="hidden" />
           {status === "ready" ? (
             <>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -216,6 +214,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
           : words.map((word, i) => {
               const pause = pausesAfter.get(word.end);
               const match = matchOf.get(i);
+              const inSpan = span !== null && i >= span.first && i <= span.last; // part of the moment now playing
               const text = fillerStarts.has(word.start)
                 ? <mark className="rounded-full bg-highlight/30 px-1.5 font-medium text-foreground">{word.text}</mark>
                 : word.text;
@@ -225,7 +224,8 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
                   {canPlay ? (
                     <button type="button" data-w={i} tabIndex={i === focusIdx ? 0 : -1}
                       onClick={() => { setFocusIdx(i); playFrom(word.start / 1000); }} onFocus={() => setFocusIdx(i)}
-                      className={cn("inline cursor-pointer rounded-sm text-left outline-none transition-colors duration-150 hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 data-current:bg-teal-mark/30 data-current:underline data-current:decoration-teal-mark data-current:decoration-2 data-current:underline-offset-4", matchClass)}>
+                      className={cn("inline cursor-pointer rounded-sm text-left outline-none transition-colors duration-150 hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 data-current:bg-teal-mark/30 data-current:underline data-current:decoration-teal-mark data-current:decoration-2 data-current:underline-offset-4",
+                        inSpan && "bg-brand/15 underline decoration-brand decoration-dotted decoration-2 underline-offset-4", matchClass)}>
                       {text}
                     </button>
                   ) : (
@@ -244,7 +244,7 @@ const KIND_WORDS: Record<PauseKind, string> = { sentence: "at a sentence end", c
 
 // A small pill like "2.1s" showing how long a silence lasted. Mid-sentence: solid outline and ink text; at a
 // sentence end or comma: dashed and muted. Screen readers hear where it fell (not in the legend, which says it).
-function PauseMarker({ durationMs, kind, legend = false }: { durationMs: number; kind?: PauseKind; legend?: boolean }) {
+export function PauseMarker({ durationMs, kind, legend = false }: { durationMs: number; kind?: PauseKind; legend?: boolean }) {
   return (
     <span className={cn("mx-1 inline-flex items-center gap-1 rounded-full border px-2 align-middle text-xs leading-5",
       kind === "mid" ? "border-foreground/60 text-foreground" : "border-dashed border-muted-foreground/60 text-muted-foreground")}>

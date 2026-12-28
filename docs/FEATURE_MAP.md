@@ -248,6 +248,34 @@ nothing shown. The sentence opens the "Where it happened" bubble and the stretch
 | Report sentence | `components/report/take-report.tsx` |
 | Tests | `tests/clean-stretch.test.ts` |
 
+## Best and roughest 10 seconds (results page)
+
+"Hear the difference", under the timeline: two play buttons, each with one line saying why it was picked and the
+words said. While one plays, that stretch is outlined on the timeline and lit up in the transcript. Code only,
+nothing saved, so old recordings get it. Not on the printed report or the tutorial.
+
+- **Roughest**: the 10-second window with the most points, earlier on a tie: filler word 2, long pause
+  mid-sentence 1, any pause over 3 s 3, unclear word 1 (at most 2 a window). A shorter pause at a sentence end or
+  comma scores 0. It needs 3 points from fillers and pauses, so one "um" never counts and unclear words can't
+  make a window rough alone. It opens about 2 s before its first slip.
+- **Best**: about 10 s of the longest clean stretch, preferring fewer unclear words, then the start of a
+  sentence; it stops at a sentence end after 8 s. Under 4 s of clean speech: no best moment, and a line says so.
+- The two never share a word and both start and end between words. Under 30 seconds of speech: nothing shown.
+  Poems and dramatic readings: pauses count against neither.
+- Audio: the results page has one player, shared through `recording-audio.tsx`. No working audio (missing,
+  unsupported, load error) leaves the words and drops the buttons; a jump that lands in the wrong place stops the
+  clip and drops them too, so the wrong part is never played under that label.
+
+| Piece | File |
+|---|---|
+| Picking the two windows (pure) | `lib/metrics/moments.ts` |
+| Unclear word positions | `lib/metrics/unclear-words.ts` (`unclearPositions`) |
+| Buttons, reasons and quotes | `components/results/moments.tsx` |
+| Shared player, timeline outline and legend entry | `components/results/recording-audio.tsx` |
+| Playing a span, stopping on time, failed jumps | `components/results/use-recording-audio.ts` |
+| "?" popup | `components/help/help-topics.tsx` (`moments`) |
+| Tests | `tests/moments.test.ts` |
+
 ## Filler words a minute (everywhere a filler rate appears)
 
 One function for the rate, so the results card, Progress, goals, drills, redo comparison, share card and

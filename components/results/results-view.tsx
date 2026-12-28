@@ -15,7 +15,10 @@ import FillerBreakdown from "@/components/results/filler-breakdown";
 import PaceConsistency from "@/components/results/pace-consistency";
 import type { Previous } from "@/lib/metrics/filler-breakdown";
 import SpeechTimeline from "@/components/results/speech-timeline";
+import HearMoments from "@/components/results/moments";
+import RecordingAudio from "@/components/results/recording-audio";
 import { longestCleanStretch } from "@/lib/metrics/clean-stretch";
+import { findMoments } from "@/lib/metrics/moments";
 import TopicReview from "@/components/topic/topic-review";
 import ScriptReview from "@/components/script/script-review";
 import TranscriptView from "@/components/results/transcript-view";
@@ -48,9 +51,12 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
     pace: topicType?.pace, speechType: feedback.topic?.speechType, sections: feedback.script?.sections });
   const drillHref = drillMode === "impromptu" ? "/impromptu" : drillMode === "script" && recordingId ? `/record?redo=${recordingId}` : "/record";
   const clean = longestCleanStretch(metrics, transcript.words);
+  const moments = findMoments(metrics, transcript.words, feedback.topic?.speechType === "dramatic");
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
     <div className="space-y-12">
+      {/* one audio player for everything below (the transcript, the two moments, the timeline) */}
+      <RecordingAudio recordingId={recordingId} words={transcript.words} durationMs={transcript.durationMs}>
       {/* say the answer first: an impromptu run that didn't answer its topic is told so before any numbers */}
       {offTopic && impromptu && (
         <section aria-labelledby="off-topic" className="mb-6 rounded-[1.75rem] bg-destructive/10 p-6 sm:p-8">
@@ -94,7 +100,10 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
               <span className="font-semibold">{clean.headline}</span> <span className="text-muted-foreground">{clean.detail}</span>
             </p>
           )}
-          <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} clean={clean} />
+          <SpeechTimeline metrics={metrics} durationMs={transcript.durationMs} words={transcript.words} clean={clean}
+            playable={Boolean(recordingId && (moments?.best || moments?.rough))} />
+          {/* then hear it: the best 10 seconds and the roughest (nothing on takes under 30 seconds) */}
+          {moments && <HearMoments moments={moments} />}
         </section>
 
         <div className="space-y-12 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start">
@@ -132,6 +141,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           <ScriptReview review={feedback.script} pace={topicType?.pace} durationMs={transcript.durationMs} />
         </section>
       )}
+      </RecordingAudio>
     </div>
   );
 }

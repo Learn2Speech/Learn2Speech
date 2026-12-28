@@ -3,6 +3,7 @@
 // filler words as orange bars. A ruler sits underneath. On load a thin line sweeps across once
 // and uncovers it (the one animation in the app, CSS only, skipped for reduced motion).
 // Display only: fillers and pauses come from lib/metrics.
+import { PlayingBand, PlayingKey } from "@/components/results/recording-audio";
 import { pauseQuality } from "@/lib/metrics/pause-quality";
 import type { SpeechMetrics } from "@/lib/metrics/types";
 import type { TranscriptWord } from "@/lib/transcription/types";
@@ -30,10 +31,11 @@ export function voicedBins(words: TranscriptWord[], durationMs: number) {
   return voiced;
 }
 
-// clean: the longest stretch with no filler or long pause (lib/metrics/clean-stretch.ts), shaded behind the bars
-type Props = { metrics: SpeechMetrics; durationMs: number; words?: TranscriptWord[]; clean?: { startMs: number; endMs: number } | null };
+// clean: the longest stretch with no filler or long pause (lib/metrics/clean-stretch.ts), shaded behind the bars.
+// playable: there are moments to play (components/results/moments.tsx), so the one playing is outlined.
+type Props = { metrics: SpeechMetrics; durationMs: number; words?: TranscriptWord[]; clean?: { startMs: number; endMs: number } | null; playable?: boolean };
 
-export default function SpeechTimeline({ metrics, durationMs, words = [], clean = null }: Props) {
+export default function SpeechTimeline({ metrics, durationMs, words = [], clean = null, playable = false }: Props) {
   if (!durationMs) return null; // nothing to draw for an empty recording
 
   const binMs = durationMs / BINS;
@@ -74,6 +76,7 @@ export default function SpeechTimeline({ metrics, durationMs, words = [], clean 
                 <span className="h-px w-full bg-muted-foreground" />
               </span>
             ))}
+            {playable && <PlayingBand durationMs={durationMs} />}
           </div>
         </div>
         {/* the sweeping line; its own box is the full width so translateX(-100%) to 0 spans the timeline */}
@@ -97,6 +100,7 @@ export default function SpeechTimeline({ metrics, durationMs, words = [], clean 
         <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-teal-mark" /> speaking</span>
         <span className="flex items-center gap-2"><span className="h-2 w-4 border-x border-muted-foreground" /> long pause</span>
         {clean && <span className="flex items-center gap-2"><span className="h-3 w-5 rounded-md bg-muted" /> longest clean stretch</span>}
+        {playable && <PlayingKey />}
       </figcaption>
     </figure>
   );
