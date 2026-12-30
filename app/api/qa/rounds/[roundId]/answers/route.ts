@@ -15,9 +15,9 @@ import { looksLikeAudio } from "@/lib/looks-like-audio";
 import { findFillers } from "@/lib/metrics/fillers";
 import { streamClaude } from "@/lib/qa/claude";
 import { billableAnswers } from "@/lib/qa/limits";
-import { evaluationRequest } from "@/lib/qa/prompts";
+import { evaluationRequest, interviewEvaluationRequest } from "@/lib/qa/prompts";
 import { partialString } from "@/lib/qa/partial-json";
-import { json, loadQaRecording, loadRound } from "@/lib/qa/server";
+import { json, loadQaContext, loadRound } from "@/lib/qa/server";
 import { transcribeClip } from "@/lib/qa/transcribe";
 import { DIFFICULTIES, GRACE_MS, MAX_ATTEMPTS } from "@/lib/qa/types";
 import { addUsage, release, reserve } from "@/lib/qa/usage";
@@ -42,8 +42,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
   if (!user) return json({ error: "Please log in." }, 401);
   const round = await loadRound(supabase, roundId); // row level security: only your own round exists
   if (!round || round.status !== "active") return json({ error: "This round has ended. Start a new one." }, 404);
-  const recording = await loadQaRecording(supabase, round.recording_id);
-  if (!recording) return json({ error: "Questions are only for finished recordings with words in them." }, 404);
+  // a speech round needs its own finished recording; an interview round its saved type (lib/qa/server.ts)
+  const context = await loadQaContext(supabase, round);
+  if (!context) return json({ error: round.kind === "interview" ? "This round can't be found. Start a new one." : "Questions are only for finished recordings with words in them." }, 404);
 
   let form: FormData;
   try { form = await request.formData(); } catch { return json({ error: "The recording didn't arrive. Please try again." }, 400); }
@@ -153,10 +154,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
         const t1 = Date.now();
         let reply, written = "", reactionSaved = false;
         try {
-          reply = await streamClaude(evaluationRequest({
-            topic: recording.topic, question: round.questions[index].text, answer: transcript, difficulty: round.difficulty,
-            seconds, limitSeconds: limitMs / 1000, fillers,
-          }), (t) => {
+          const asked = { question: round.questions[index].text, answer: transcript, difficulty: round.difficulty, seconds, limitSeconds: limitMs / 1000, fillers };
+          const body = context.kind === "interview"
+            ? interviewEvaluationRequest({ ...asked, context: context.interview })
+            : evaluationRequest({ ...asked, topic: context.topic });
+          reply = await streamClaude(body, (t) => {
             send({ type: "text", t });
             written += t;
             // the reaction is complete: save it now, so a natural voice can start saying it while the rest is written
