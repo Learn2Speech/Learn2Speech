@@ -28,7 +28,7 @@ async function Session({ params, searchParams }: PageProps<"/questions/[id]">) {
   const pick = review && review.recording_id === recording.id ? review : overview.active;
   const round = pick ? await roundWithAnswers(supabase, pick) : null;
   return (
-    <QaSession recordingId={recording.id} topic={recording.topic} round={round}
+    <QaSession context={{ kind: "speech", recordingId: recording.id, topic: recording.topic }} round={round}
       flagged={overview.flags.map((f) => f.question)} left={overview.left} startFlagged={query.flagged === "1"} />
   );
 }

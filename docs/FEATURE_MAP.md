@@ -554,6 +554,31 @@ Migration **0017** (adds tables only; ask before running it).
   policy belongs to the first page loaded, and Next.js moves between pages without loading a new one.
 - Tests: `tests/qa-*.test.ts`.
 
+## Interview mode (/interview)
+
+The Q&A coach asks interview questions with no speech first: pick College, First job, Scholarship or Club role, a
+level (Friendly / Standard / Tough: the same three keys and answer times as Q&A), 3, 5 or 8 questions, and an
+optional "What is it for?" (120 characters, the free typed-topic check, used only by the coach's feedback).
+Migration **0019** (additive; ask before running it): `qa_rounds.kind` and `qa_flags.kind`
+('speech' | 'interview' | 'rebuttal'), `qa_rounds.context` ({ type, purpose }), `recording_id` may be empty only when
+kind isn't 'speech', one active round per person per kind, unique interview flags per person and question.
+Until it runs, `/interview` says "opens soon" and speech Q&A works as before (it never sends kind).
+
+- Questions: `lib/interview/bank.ts` (24 per type, warm and probing; `pickQuestions` mixes them by level, starts
+  warm, avoids the last round's). No Claude call to start, so no round is used; answers share the 20 a day.
+- One session screen: `components/qa/qa-session.tsx` takes a `context` (speech recording or interview); the kind
+  picks the checklist (`checksFor`: answered directly, specific example, what you learned, tied to the role), the
+  model answer's names (`modelPartsFor`: Answer / Example / What you learned / Why it fits) and the level names.
+- Server: `lib/qa/server.ts` `loadQaContext` (speech: the owner's finished recording; interview: the round read
+  through row level security), `notMigrated`. `lib/qa/prompts.ts` `interviewEvaluationRequest`: experiences, school,
+  goals and skills only; never asks about or repeats health, family, money, religion, politics, identity or
+  immigration; the answer and purpose are fenced as data.
+- Routes: `app/api/qa/rounds` (`kind: "interview"`), `app/api/qa/flags` (interview flags have no recording),
+  `app/api/interview` (DELETE: all of your own interview rounds, answers and flags).
+- Page: `app/interview/page.tsx` (full screen, needs a login, `?round=` reviews), `lib/interview/load.ts`,
+  `components/interview/interview-past.tsx` (past rounds, delete). Privacy note on the setup screen and in /privacy.
+  In the Practice menu (not the practice switch: it wouldn't fit 320px). Tests: `tests/interview.test.ts`.
+
 ## Topic of the day (home, Impromptu, results page)
 
 - One impromptu topic for everyone each day, numbered from day #1 = 2026-12-24, changing at the person's local

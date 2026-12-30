@@ -2,7 +2,7 @@
 // that come from our own counts (time and filler words), and reading the coach's reply while it is still streaming
 // in, so each part shows on screen the moment it's written. Pure, so it can be tested.
 import { partialString } from "@/lib/qa/partial-json";
-import { CHECKS, type Check, type Evaluation, type ModelAnswer, type Score } from "@/lib/qa/types";
+import { CHECKS, INTERVIEW_CHECKS, type Check, type Evaluation, type ModelAnswer, type Score } from "@/lib/qa/types";
 
 const POINTS: Record<Score, number> = { strong: 2, okay: 1, weak: 0 };
 
@@ -53,7 +53,7 @@ export function partialEvaluation(json: string): PartialEvaluation {
   const reaction = partialString(json, "reaction");
   const score = (key: string) => json.match(SCORE_RE(key))?.[1] as Score | undefined;
   const checklist: Partial<Record<Check, boolean>> = {};
-  for (const { key } of CHECKS) {
+  for (const { key } of [...CHECKS, ...INTERVIEW_CHECKS]) {
     const m = json.match(BOOL_RE(key));
     if (m) checklist[key] = m[1] === "true";
   }

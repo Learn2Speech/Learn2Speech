@@ -1,7 +1,7 @@
 // Every place the site lists its pages (top bar, side menu, practice switch, footer) reads them from here, so the
 // names and the order always match. Record and Upload are one pair everywhere: the same speech, spoken here or
 // brought in as a file. The menus draw them together on an orange tint (bg-pair in globals.css).
-import { AudioWaveform, Brain, GraduationCap, Hourglass, Heart, History, Info, Lightbulb, MessageCircle, Mic, Shuffle, Timer, TrendingUp, Upload, type LucideIcon } from "lucide-react";
+import { AudioWaveform, Brain, BriefcaseBusiness, GraduationCap, Hourglass, Heart, History, Info, Lightbulb, MessageCircle, Mic, Shuffle, Timer, TrendingUp, Upload, type LucideIcon } from "lucide-react";
 
 export type NavItem = { title: string; href: string; Icon: LucideIcon; hint: string; isNew?: boolean };
 
@@ -16,6 +16,7 @@ export const OTHER_WAYS: NavItem[] = [
   { title: "No-um game", href: "/no-um", Icon: Hourglass, hint: "Talk until your first um" },
   { title: "Memorize", href: "/memorize", Icon: Brain, hint: "Learn a script by heart" },
   { title: "Timer", href: "/timer", Icon: Timer, hint: "Time cards for a speaker" },
+  { title: "Interview", href: "/interview", Icon: BriefcaseBusiness, hint: "Answer interview questions out loud" },
 ];
 export const YOURS: NavItem[] = [
   { title: "History", href: "/history", Icon: History, hint: "Every recording and its feedback" },

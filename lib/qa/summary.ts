@@ -1,7 +1,8 @@
 // The end-of-round summary, worked out in code from the saved scores (no extra Claude call), so it is free and the
 // same every time. Each question counts once: its latest finished try.
 import { countChecks } from "@/lib/qa/feedback";
-import { CHECKS, DIFFICULTIES, DIFFICULTY_NAMES, SCORE_PARTS, type AnswerRow, type Difficulty, type Evaluation, type Score } from "@/lib/qa/types";
+import { INTERVIEW_LEVELS } from "@/lib/interview/bank";
+import { checksFor, CHECKS, DIFFICULTIES, DIFFICULTY_NAMES, INTERVIEW_CHECKS, SCORE_PARTS, type AnswerRow, type Difficulty, type Evaluation, type QaKind, type Score } from "@/lib/qa/types";
 
 const POINTS: Record<Score, number> = { strong: 2, okay: 1, weak: 0 };
 type Part = (typeof SCORE_PARTS)[number][0];
@@ -32,7 +33,7 @@ export function latestAnswers(answers: AnswerRow[]): Map<number, AnswerRow & { e
   return latest;
 }
 
-export function roundSummary(asked: number, answers: AnswerRow[], difficulty: Difficulty = "judge", limitSeconds = DIFFICULTIES[difficulty].seconds): RoundSummary {
+export function roundSummary(asked: number, answers: AnswerRow[], difficulty: Difficulty = "judge", limitSeconds = DIFFICULTIES[difficulty].seconds, kind: QaKind = "speech"): RoundSummary {
   const done = [...latestAnswers(answers).values()];
   const parts = SCORE_PARTS.map(([part, label]) => {
     const c = { part, label, strong: 0, okay: 0, weak: 0 };
@@ -59,15 +60,15 @@ export function roundSummary(asked: number, answers: AnswerRow[], difficulty: Di
     : focus ? `Work on: ${focus}.`
     : even && high >= POINTS.okay ? "Even across the board. Try the stronger answers out loud to move up."
     : "Every part has room to grow. Try the stronger answers out loud.";
-  const checks = roundChecks(done, limitSeconds);
-  const plan = roundPlan(done, checks, difficulty, allStrong);
+  const checks = roundChecks(done, limitSeconds, kind);
+  const plan = roundPlan(done, checks, difficulty, allStrong, kind);
   return { asked, answered: done.length, parts, best, focus, fillers, averageSeconds, headline, checks, plan };
 }
 
-function roundChecks(done: (AnswerRow & { evaluation: Evaluation })[], limitSeconds: number): RoundSummary["checks"] {
+function roundChecks(done: (AnswerRow & { evaluation: Evaluation })[], limitSeconds: number, kind: QaKind): RoundSummary["checks"] {
   const list: RoundSummary["checks"] = [];
-  for (const { key, label } of CHECKS) {
-    const judged = done.filter((a) => a.evaluation.checklist);
+  for (const { key, label } of checksFor(kind)) {
+    const judged = done.filter((a) => typeof a.evaluation.checklist?.[key] === "boolean");
     if (judged.length) list.push({ key, label, met: judged.filter((a) => a.evaluation.checklist![key]).length, of: judged.length });
   }
   for (const kind of ["time", "fillers"] as const) {
@@ -83,12 +84,12 @@ const COUNT_PRACTICE: Record<string, { title: string; detail: string }> = {
   fillers: { title: "Pause instead of saying um", detail: "When you need a second, close your mouth and pause. A one-second pause sounds confident; an um doesn't." },
 };
 
-function roundPlan(done: (AnswerRow & { evaluation: Evaluation })[], checks: RoundSummary["checks"], difficulty: Difficulty, allStrong: boolean): RoundSummary["plan"] {
+function roundPlan(done: (AnswerRow & { evaluation: Evaluation })[], checks: RoundSummary["checks"], difficulty: Difficulty, allStrong: boolean, kind: QaKind): RoundSummary["plan"] {
   const plan: RoundSummary["plan"] = [];
   // the habits missed in at least a third of the answers, weakest first
   for (const c of checks) {
     if (plan.length === 2 || c.met / c.of > 2 / 3) continue;
-    const habit = CHECKS.find((h) => h.key === c.key);
+    const habit = [...CHECKS, ...INTERVIEW_CHECKS].find((h) => h.key === c.key);
     plan.push(habit ? { title: habit.goal, detail: habit.practice } : COUNT_PRACTICE[c.key]);
   }
   // the weakest answer, to say again with its model answer as a guide
@@ -98,10 +99,13 @@ function roundPlan(done: (AnswerRow & { evaluation: Evaluation })[], checks: Rou
     plan.push({ title: `Say question ${weakest.question_index + 1} again`, detail: "Read its model answer once, put it away, and answer out loud in your own words, using the same four parts." });
   }
   const harder = DIFFICULTY_NAMES[DIFFICULTY_NAMES.indexOf(difficulty) + 1];
+  const levels = kind === "interview" ? INTERVIEW_LEVELS : DIFFICULTIES;
   if (allStrong || plan.length === 0) {
     plan.push(harder
-      ? { title: `Try the ${DIFFICULTIES[harder].label} level`, detail: `You're ready for harder questions. ${DIFFICULTIES[harder].who}.` }
-      : { title: "Keep it sharp", detail: "Do a new impromptu speech and a Grill round on it. Every new topic is new practice." });
+      ? { title: `Try the ${levels[harder].label} level`, detail: `You're ready for harder questions. ${levels[harder].who}.` }
+      : kind === "interview"
+        ? { title: "Keep it sharp", detail: "Try another interview type at the Tough level. New questions are new practice." }
+        : { title: "Keep it sharp", detail: "Do a new impromptu speech and a Grill round on it. Every new topic is new practice." });
   }
   return plan.slice(0, 3);
 }
