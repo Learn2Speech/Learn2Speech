@@ -46,7 +46,7 @@ const SECTIONS = [
   },
   {
     heading: "Let the app count them",
-    body: "Listening back and counting takes a while. Learn2Speech does it for you: it counts um, uh, hmm, eh, err and ah, and shows where each one happened. It doesn't count words like “like” or “you know”. Record at least 30 seconds to get a number per minute.",
+    body: "Listening back and counting takes a while. Learn2Speech does it for you: it counts um, uh, hmm, eh, err and ah, and shows where each one happened. It doesn't count words like “like” or “you know”. Speak for at least 30 seconds to get a number per minute.",
   },
 ];
 

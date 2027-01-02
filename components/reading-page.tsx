@@ -3,6 +3,7 @@
 // with the contents under the one you're on.
 import Link from "next/link";
 import { TIP_GROUPS } from "@/components/nav-links";
+import { cn } from "@/lib/utils";
 
 const LINK = "block rounded-full px-4 py-1.5 leading-snug text-muted-foreground transition-colors outline-none hover:bg-foreground/7 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -33,7 +34,9 @@ export default function ReadingPage({ title, updated, sections, tipPage, childre
             {group.pages.map((page) => (
               <li key={page.href}>
                 <Link href={page.href} aria-current={page.href === tipPage ? "page" : undefined}
-                  className={`${LINK} font-medium text-foreground aria-[current=page]:bg-teal aria-[current=page]:text-teal-foreground`}>{page.title}</Link>
+                  className={cn(LINK, "font-medium text-foreground aria-[current=page]:bg-teal aria-[current=page]:text-teal-foreground",
+                    // the dark teal pill all but vanishes on the phone list's tint
+                    "dark:in-[details]:aria-[current=page]:bg-teal-mark dark:in-[details]:aria-[current=page]:text-background")}>{page.title}</Link>
                 {/* the index of the open page, indented under its name */}
                 {page.href === tipPage && <div className="my-1 ml-4">{contents}</div>}
               </li>

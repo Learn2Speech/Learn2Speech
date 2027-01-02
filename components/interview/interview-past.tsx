@@ -4,7 +4,6 @@
 // aren't tied to a recording, so this is the way to delete them without deleting the account.
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,27 +16,24 @@ export default function InterviewPast({ past, hasAny }: { past: PastInterview[];
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
-  const router = useRouter();
 
   async function remove() {
     setDeleting(true);
     setError("");
     const response = await fetch("/api/interview", { method: "DELETE" }).catch(() => null);
-    setDeleting(false);
-    if (!response?.ok) { setError("Couldn't delete your interview practice. Please try again."); return; }
-    setOpen(false);
-    router.replace("/interview");
-    router.refresh();
+    if (!response?.ok) { setDeleting(false); setError("Couldn't delete your interview practice. Please try again."); return; }
+    // a full load, not router.refresh(): the session above keeps its own copy of the flagged questions and counts
+    window.location.replace("/interview");
   }
 
   if (!hasAny) return null;
   return (
-    <section className="mt-4 space-y-4 border-t border-foreground pt-6" aria-labelledby="past-interviews">
-      <h2 id="past-interviews" className="text-xl font-semibold">Your past rounds</h2>
+    <section className="mt-6 space-y-4" aria-labelledby="past-interviews">
+      <h2 id="past-interviews" className="text-2xl font-semibold">Your past rounds</h2>
       {past.length > 0 ? (
-        <ul className="divide-y divide-border">
+        <ul className="space-y-3">
           {past.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[1.25rem] bg-accent px-5 py-3">
               <span>
                 <span className="font-medium">{INTERVIEW_TYPES[r.type].label}</span>
                 <span className="block text-sm text-muted-foreground">

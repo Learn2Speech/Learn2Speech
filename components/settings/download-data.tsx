@@ -17,6 +17,7 @@ export default function DownloadData() {
   useLeaveWarning(progress !== null);
 
   async function download() {
+    if (progress !== null) return;
     setProgress("Getting your recordings...");
     setResult(null);
     try {
@@ -38,18 +39,22 @@ export default function DownloadData() {
 
   return (
     <div className={BOX}>
-      <div className="space-y-3">
+      <div>
         <div className={ROW}>
           <div className="min-w-0 flex-1 basis-56">
             <p className="font-medium">Download your data</p>
             <p className="text-sm text-muted-foreground">All your recordings, with their transcripts and feedback, in one .zip file.</p>
           </div>
-          <Button variant="outline" onClick={download} disabled={progress !== null} className="h-11 bg-background px-4">
+          {/* aria-disabled, not disabled: the button keeps keyboard focus while it works */}
+          <Button variant="outline" onClick={download} aria-disabled={progress !== null} data-sound={progress === null ? undefined : "none"} className="h-11 bg-background px-4 aria-disabled:opacity-50">
             {progress === null ? <><Download /> Download</> : <><Loader2 className="animate-spin" /> Working...</>}
           </Button>
         </div>
-        <p role="status" className="text-sm text-muted-foreground tabular-nums empty:hidden">{progress && `${progress} Keep this page open.`}</p>
-        {result && <AuthMessage kind={result.kind}>{result.text}</AuthMessage>}
+        {/* a screen reader hears one sentence, not the count for every recording. Always mounted, so it isn't missed */}
+        <p role="status" className="sr-only">{progress !== null && "Getting your data. Keep this page open."}</p>
+        {progress !== null && <p className="mt-3 text-sm text-muted-foreground tabular-nums">{progress} Keep this page open.</p>}
+        {/* paper under the message: red on the tinted box is too faint in dark mode */}
+        {result && <div className="mt-3 rounded-2xl bg-background"><AuthMessage kind={result.kind}>{result.text}</AuthMessage></div>}
       </div>
     </div>
   );

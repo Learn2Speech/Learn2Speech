@@ -51,7 +51,7 @@ export default function DailyTake({ id, topic, createdAt, squares, takes }: {
     <section aria-labelledby="daily-take" className="mb-10 rounded-[1.75rem] bg-accent p-6 sm:p-8 print:hidden">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="daily-take" className="flex items-center gap-2 text-xl font-semibold">
+          <h2 id="daily-take" className="flex items-center gap-2 text-2xl font-semibold">
             <CalendarDays className="size-5" aria-hidden="true" /> Topic of the day · #{day}
           </h2>
           <p className="mt-1 text-muted-foreground">
@@ -73,8 +73,8 @@ export default function DailyTake({ id, topic, createdAt, squares, takes }: {
         <>
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {squares.map((s) => (
-              <li key={s.label} className="flex items-center gap-3 rounded-2xl bg-background p-3">
-                <span aria-hidden="true" className={cn("size-8 shrink-0 rounded-lg", TONE[s.rating.tone].box)} />
+              <li key={s.label} className="flex flex-col items-start gap-2 rounded-[1.25rem] bg-background p-3">
+                <span aria-hidden="true" className={cn("size-8 shrink-0 rounded-[0.375rem]", TONE[s.rating.tone].box)} />
                 <span className="min-w-0">
                   <span className="block font-semibold">{s.label}</span>
                   <span className="block text-sm text-muted-foreground">{s.rating.label}</span>

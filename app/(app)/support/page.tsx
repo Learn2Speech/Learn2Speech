@@ -27,15 +27,15 @@ export default function SupportPage() {
         <div>
           <h1 className="text-4xl leading-[1.02] font-bold sm:text-6xl">Support Learn2Speech</h1>
           <p className="mt-4 text-lg text-muted-foreground sm:text-xl">It&apos;s free for speakers. Help us keep it that way.</p>
-          <a href={GMAIL} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: cn(CTA, "pointer-coarse:hidden") })}>
+          <a href={GMAIL} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", className: cn(CTA, "pointer-coarse:hidden") }))}>
             Email us about sponsoring<span className="sr-only"> (opens Gmail in a new tab)</span>
           </a>
-          <a href={MAILTO} className={buttonVariants({ size: "lg", className: cn(CTA, "pointer-fine:hidden") })}>
+          <a href={MAILTO} className={cn(buttonVariants({ size: "lg", className: cn(CTA, "pointer-fine:hidden") }))}>
             Email us about sponsoring
           </a>
           {/* plain text, not a link: for anyone without Gmail, one click selects the whole address */}
           <p className="mt-3 text-muted-foreground">
-            <span className="pointer-coarse:hidden">Opens Gmail. </span>Using other email? Write to <span className="block font-medium wrap-break-word text-foreground select-all">{EMAIL}</span>
+            <span className="pointer-coarse:hidden">Opens Gmail. Using other email? Write to </span><span className="pointer-fine:hidden">Or write to </span><span className="block font-medium wrap-break-word text-foreground select-all">{EMAIL}</span>
           </p>
         </div>
         <section aria-labelledby="costs" className="bubble from-coach on-teal bg-teal p-7 sm:p-12">

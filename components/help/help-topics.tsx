@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import { Gauge, FILLER_BANDS, PAUSE_BANDS, paceBands } from "@/components/results/metrics-cards";
 import RunWave from "@/components/usage/run-wave";
-import { USER_DAILY_LIMIT } from "@/lib/limits";
+import { NEW_ACCOUNT_LIMIT, USER_DAILY_LIMIT } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
 type Help = { title: string; lead: string; picture: React.ReactNode; points: [string, string][] };
@@ -45,6 +45,7 @@ const HELP = {
     points: [
       ["What counts:", "recordings, impromptu speeches, uploads and trying again. Recording without asking for feedback is free."],
       ["When they come back:", "each run comes back 24 hours after you used it, not all at midnight."],
+      ["New accounts:", `${NEW_ACCOUNT_LIMIT} runs in the first 24 hours, then ${USER_DAILY_LIMIT} a day.`],
       ["Why there's a limit:", "every run costs us a little money, and Learn2Speech is free for you."],
     ],
   },
@@ -110,7 +111,7 @@ const HELP = {
     points: [
       ["The dial shows fillers per minute,", "so a long speech isn't judged harder than a short one. 2 or fewer is few."],
       ["Minutes run from your first word to your last,", "so silence before you start doesn't count. Under 30 seconds there's no rate: too short to be fair."],
-      ["Under the dial:", "your most-used filler word, once you have 5 or more and one word is at least half of them and twice the next."],
+      ["Under the dial:", "your top filler word, when you have 5 or more and one clearly leads."],
       ["Not counted:", "words like “like” and “you know”, because they're often used correctly."],
     ],
   },

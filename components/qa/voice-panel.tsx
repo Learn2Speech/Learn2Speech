@@ -52,7 +52,7 @@ export default function VoicePanel({ voice, open, onOpenChange }: { voice: Coach
                     <li key={r.id} className={cn("flex items-center gap-2 rounded-2xl pr-1.5", chosen ? "bg-accent" : "hover:bg-accent/50")}>
                       <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
                         <input type="radio" name="qa-voice" className="sr-only" checked={chosen} onChange={() => voice.choose(r.id)} />
-                        <span aria-hidden="true" className={cn("grid size-5 shrink-0 place-items-center rounded-full border", chosen ? "border-transparent bg-primary text-primary-foreground" : "border-foreground/30")}>
+                        <span aria-hidden="true" className={cn("grid size-5 shrink-0 place-items-center rounded-full border", chosen ? "border-transparent bg-teal text-teal-foreground dark:bg-teal-mark dark:text-background" : "border-foreground/30")}>
                           {chosen && <Check className="size-3.5" strokeWidth={3} />}
                         </span>
                         <span className="min-w-0">
