@@ -1,12 +1,12 @@
-// Everything we show for one finished recording, in reading order: the coach's one-line summary as the
-// headline, the three numbers, then the recording and transcript with the coaching beside them, and last any
-// extra checks (impromptu, topic, script).
+// Everything we show for one finished recording. The coach's "What to work on" is the centre of the page, with the
+// three numbers beside it. Everything under it backs that up: drills, the detail behind the numbers, Q&A, then the
+// recording, the transcript, and last any extra checks (impromptu, topic, script).
 // Used by /history/[id] and by the tutorial at /demo. Each part has a data-tour name so the
 // tutorial (components/tour.tsx) can point at it.
 import HelpTip from "@/components/help/help-tip";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import FeedbackPanel from "@/components/results/feedback-panel";
+import { WentWell, WorkOn } from "@/components/results/feedback-panel";
 import PracticeDrills from "@/components/results/practice-drills";
 import { MIN_DRILL_MS, pickDrills } from "@/lib/drills/drills";
 import ImpromptuReview from "@/components/results/impromptu-review";
@@ -22,7 +22,6 @@ import { findMoments } from "@/lib/metrics/moments";
 import TopicReview from "@/components/topic/topic-review";
 import ScriptReview from "@/components/script/script-review";
 import TranscriptView from "@/components/results/transcript-view";
-import TypeOut from "@/components/results/type-out";
 import { speechTypeInfo } from "@/lib/topic/speech-types";
 import type { CoachingFeedback } from "@/lib/feedback/types";
 import type { SpeechMetrics } from "@/lib/metrics/types";
@@ -40,10 +39,12 @@ type ResultsViewProps = {
   previous?: Previous | null;
   recordingId?: string; // turns on the transcript's player (real results only)
   name?: string;        // the recording's name, for the downloaded transcript
-  qa?: React.ReactNode; // finished recordings: "Ready for questions?" (components/qa/qa-entry.tsx), right after the numbers
+  qa?: React.ReactNode; // finished recordings: "Ready for questions?" (components/qa/qa-entry.tsx), after the detail behind the numbers
+  since?: React.ReactNode;    // the change since the last take, under the three numbers
+  followUp?: React.ReactNode; // right under the centre: both takes of a redo side by side, or the topic of the day
 };
 
-export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name, qa }: ResultsViewProps) {
+export default function ResultsView({ metrics, feedback, transcript, impromptu, goals, createdAt = "", previous = null, recordingId, name, qa, since, followUp }: ResultsViewProps) {
   const topicType = !impromptu && feedback.topic ? speechTypeInfo(feedback.topic.speechType) : null;
   // practice drills from this take's numbers (lib/drills); "Practice this" re-opens the script for script runs
   const drillMode = impromptu ? "impromptu" : feedback.script ? "script" : "practice";
@@ -54,12 +55,12 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
   const moments = findMoments(metrics, transcript.words, feedback.topic?.speechType === "dramatic");
   const offTopic = impromptu && feedback.impromptu?.onTopic.rating === "weak" ? feedback.impromptu.onTopic : null;
   return (
-    <div className="space-y-12">
+    <div className="space-y-14 sm:space-y-16">
       {/* one audio player for everything below (the transcript, the two moments, the timeline) */}
       <RecordingAudio recordingId={recordingId} words={transcript.words} durationMs={transcript.durationMs}>
       {/* say the answer first: an impromptu run that didn't answer its topic is told so before any numbers */}
       {offTopic && impromptu && (
-        <section aria-labelledby="off-topic" className="mb-6 rounded-[1.75rem] bg-destructive/10 p-6 sm:p-8">
+        <section aria-labelledby="off-topic" className="rounded-[1.75rem] bg-destructive/10 p-6 sm:p-8">
           <h2 id="off-topic" className="text-xl font-semibold">You didn&apos;t answer the topic.</h2>
           <p className="mt-2 max-w-[65ch]">
             Your topic was <span className="font-semibold">&ldquo;{impromptu.topic}&rdquo;</span>. {offTopic.comment}
@@ -70,29 +71,38 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
           </Link>
         </section>
       )}
-      {/* the lead: the coach's one-line verdict, big. The counts come right after in the metrics. */}
-      <section data-tour="headline" className="flow-root" aria-labelledby="summary">
-        <div className="bubble from-coach bg-accent p-6 sm:p-10">
-          <p className="text-sm text-muted-foreground">The short version</p>
-          <h2 id="summary" className="mt-2 max-w-[42ch] text-2xl leading-[1.3] font-semibold text-pretty sm:text-3xl sm:leading-[1.3]">
-            <TypeOut text={feedback.summary} />
-          </h2>
-        </div>
-      </section>
+      {/* the centre of the page: what to work on, with the three numbers beside it and what went well under it.
+          On phones it's one column: what to work on, the numbers, what went well. */}
+      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_25rem] xl:grid-rows-[auto_1fr]">
+        <WorkOn feedback={feedback} />
+        <section data-tour="metrics" aria-labelledby="numbers" className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+          <h2 id="numbers" className="text-2xl font-semibold">Your three numbers</h2>
+          {/* with a topic, the pace gauge uses the target for that kind of speech */}
+          <MetricsCards metrics={metrics} durationMs={transcript.durationMs}
+            pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)}
+            words={transcript.words} dramatic={feedback.topic?.speechType === "dramatic"} />
+          {since}
+        </section>
+        <WentWell strengths={feedback.strengths} />
+      </div>
 
-      <section data-tour="metrics">
-        {/* with a topic, the pace gauge uses the target for that kind of speech */}
-        <MetricsCards metrics={metrics} durationMs={transcript.durationMs}
-          pace={topicType?.pace} paceLabel={topicType?.label} goals={goals} typedTopic={Boolean(topicType)}
-          words={transcript.words} dramatic={feedback.topic?.speechType === "dramatic"} />
-      </section>
+      {followUp}
+
+      {/* what to do about it */}
+      <PracticeDrills drills={drills} href={drillHref} tooShort={transcript.durationMs < MIN_DRILL_MS} />
+
+      {/* the detail behind the numbers, side by side when there's both: did the pace hold, and which filler words */}
+      <div className="grid gap-x-16 gap-y-14 empty:hidden xl:has-[>:nth-child(2)]:grid-cols-2">
+        <PaceConsistency words={transcript.words} durationMs={transcript.durationMs} pace={topicType?.pace} speechType={feedback.topic?.speechType} />
+        <FillerBreakdown fillers={metrics.fillers} createdAt={createdAt} durationMs={transcript.durationMs} previous={previous} />
+      </div>
 
       {qa}
 
-      {/* like a marked-up document: the recording and transcript in the wide column, the coach's notes beside them.
-          On phones it's one column in the order you'd read it: timeline, notes, transcript. */}
-      <div className="grid gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr]">
-        <section data-tour="timeline" className="bubble from-you on-teal self-start bg-teal p-6 sm:p-9">
+      {/* the evidence: the recording, then every word of it */}
+      <section data-tour="timeline">
+        {/* in its own box: .bubble has a bottom margin that would replace the space between sections */}
+        <div className="bubble from-you on-teal bg-teal p-6 sm:p-9">
           <div className="mb-6 flex items-center gap-1.5"><h2 className="text-2xl font-semibold">Where it happened</h2><HelpTip topic="timeline" /></div>
           {/* the best moment first: the longest run with no filler or long pause, shaded on the timeline */}
           {clean && (
@@ -104,25 +114,12 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
             playable={Boolean(recordingId && (moments?.best || moments?.rough))} />
           {/* then hear it: the best 10 seconds and the roughest (nothing on takes under 30 seconds) */}
           {moments && <HearMoments moments={moments} />}
-        </section>
-
-        <div className="space-y-12 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start">
-          <section data-tour="feedback" aria-label="Coaching">
-            <FeedbackPanel feedback={feedback} />
-          </section>
-          <PracticeDrills drills={drills} href={drillHref} tooShort={transcript.durationMs < MIN_DRILL_MS} />
         </div>
+      </section>
 
-        <div className="min-w-0 space-y-12">
-          {/* did the pace hold, or speed up or slow down */}
-          <PaceConsistency words={transcript.words} durationMs={transcript.durationMs} pace={topicType?.pace} speechType={feedback.topic?.speechType} />
-          {/* which filler words, and how that changed since the last take */}
-          <FillerBreakdown fillers={metrics.fillers} createdAt={createdAt} durationMs={transcript.durationMs} previous={previous} />
-          <section data-tour="transcript">
-            <TranscriptView transcript={transcript} metrics={metrics} recordingId={recordingId} name={name} createdAt={createdAt || undefined} />
-          </section>
-        </div>
-      </div>
+      <section data-tour="transcript">
+        <TranscriptView transcript={transcript} metrics={metrics} recordingId={recordingId} name={name} createdAt={createdAt || undefined} />
+      </section>
 
       {impromptu && (
         <section aria-label="Impromptu checks">

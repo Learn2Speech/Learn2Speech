@@ -17,7 +17,7 @@ export default function QaEntry({ recordingId, active, done, flags, left }: {
   const last = done[0];
   const canStart = left.roundsLeft > 0 && left.sizes.length > 0;
   return (
-    <section aria-labelledby="qa-heading" className="rounded-[1.75rem] bg-accent p-6 sm:p-9">
+    <section aria-labelledby="qa-heading">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <Coach state="idle" className="size-24 shrink-0 max-sm:mx-auto" />
         <div className="min-w-0 flex-1 space-y-2">
@@ -33,17 +33,17 @@ export default function QaEntry({ recordingId, active, done, flags, left }: {
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         {active ? (
-          <Link href={href} className={buttonVariants({ variant: "outline", className: "h-12 bg-background px-6 text-base" })}><Play /> Resume questions</Link>
+          <Link href={href} className={buttonVariants({ variant: "outline", className: "h-12 px-6 text-base" })}><Play /> Resume questions</Link>
         ) : canStart ? (
-          <Link href={href} className={buttonVariants({ variant: "outline", className: "h-12 bg-background px-6 text-base" })}><Mic /> Start questions</Link>
+          <Link href={href} className={buttonVariants({ variant: "outline", className: "h-12 px-6 text-base" })}><Mic /> Start questions</Link>
         ) : null}
         {last && (
-          <Link href={`${href}?round=${last.id}`} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 bg-background px-6" })}>
+          <Link href={`${href}?round=${last.id}`} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 px-6" })}>
             Review last round
           </Link>
         )}
         {flags.length > 0 && (
-          <Link href={`${href}?flagged=1`} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 bg-background px-6" })}>
+          <Link href={`${href}?flagged=1`} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 px-6" })}>
             <Flag /> Practice flagged ({flags.length})
           </Link>
         )}

@@ -30,26 +30,25 @@ export default function HearMoments({ moments }: { moments: Moments }) {
       <div className="flex items-center gap-1.5"><h3 className="text-xl font-semibold">Hear the difference</h3><HelpTip topic="moments" /></div>
       {why && <p ref={note} tabIndex={-1} role="status" className="mt-2 rounded-lg text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">{why}</p>}
       <div className="mt-4 grid gap-8 md:grid-cols-2">
-        <Card title={TITLES.best} moment={moments.best} instead={moments.noBest} button={buttons} main />
+        <Card title={TITLES.best} moment={moments.best} instead={moments.noBest} button={buttons} />
         <Card title={TITLES.rough} moment={moments.rough} instead={moments.noRough} button={buttons} />
       </div>
     </div>
   );
 }
 
-function Card({ title, moment, instead, button, main = false }: {
+function Card({ title, moment, instead, button }: {
   title: string;
   moment: Moment | null;
   instead: string | null;
   button: boolean;
-  main?: boolean;
 }) {
   const { status, span, playFrom, toggle } = useAudio();
   const playing = moment !== null && span?.id === moment.id;
   return (
     <div className="min-w-0">
       {moment && button ? (
-        <Button variant={main ? "default" : "outline"} disabled={status !== "ready"} data-sound={playing ? "stop" : "start"}
+        <Button variant="outline" disabled={status !== "ready"} data-sound={playing ? "stop" : "start"}
           onClick={() => (playing ? toggle() : playFrom(moment.startMs / 1000, moment.endMs / 1000, moment))}
           aria-label={playing ? `Stop ${title.toLowerCase()}` : undefined}
           className="h-auto min-h-12 max-w-full justify-start px-5 py-2 text-left text-base whitespace-normal">
