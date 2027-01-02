@@ -75,7 +75,7 @@ export default function VerifyCodeForm({email, note}: VerifyCodeFormProps) {
                 <Input value={code} onChange={(e) => setCode(codeDigits(e.target.value))}
                     id="code" inputMode="numeric" autoComplete="one-time-code"
                     pattern="[0-9]{6}" title="The 6 digits from the email" required
-                    className="h-10 text-center text-lg tabular-nums tracking-[0.5em]" />
+                    className="h-12 text-center text-lg tabular-nums tracking-[0.5em]" />
             </div>
             {errorMessage && <AuthMessage kind="error">{errorMessage}</AuthMessage>}
             <Button type="submit" disabled={verifying || resending} className="h-12 w-full text-base">

@@ -65,7 +65,8 @@ const HELP = {
     ),
     points: [
       ["With a topic:", "you also hear whether you stayed on it, and your pace is judged for that kind of speech."],
-      ["Without one:", "you get general feedback. That's fine too."],
+      ["Kind of speech:", "pick one, such as a debate or a toast, to choose the pace target yourself. You don't need a topic for it."],
+      ["Without either:", "you get general feedback. That's fine too."],
     ],
   },
   script: {

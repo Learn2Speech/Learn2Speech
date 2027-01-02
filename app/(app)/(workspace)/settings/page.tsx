@@ -19,9 +19,9 @@ export const metadata: Metadata = { title: "Settings" };
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-8">
-      <h2 id={id} className="text-2xl font-semibold text-balance xl:pt-5">{title}</h2>
-      <div className="min-w-0 space-y-4">{children}</div>
+    <section aria-labelledby={id} >
+      <h2 id={id} className="mb-5 text-2xl font-semibold">{title}</h2>
+      {children}
     </section>
   );
 }
@@ -36,12 +36,12 @@ async function SettingsContent() {
   const providers: unknown = user.app_metadata?.providers ?? [user.app_metadata?.provider];
   const hasPassword = Array.isArray(providers) && providers.includes("email");
   return (
-    <div className="space-y-12">
+    <div className="max-w-[44rem] space-y-14">
       <Section id="look" title="Look and sound"><LookSettings /></Section>
       <Section id="practice" title="Practice"><PracticeSettings /></Section>
       <Section id="goals" title="Goals and reminders">
-        <WeeklyGoal savedGoal={readGoal(meta?.weekly_goal)} />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="rows">
+          <WeeklyGoal savedGoal={readGoal(meta?.weekly_goal)} />
           <GoalsRow goals={readGoals(meta?.goals)} />
           <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user.email ?? null} />
         </div>
@@ -56,7 +56,7 @@ export default function SettingsPage() {
   return (
     <main className="w-full py-8 sm:py-10">
       <PageHeader title="Settings" description="Changes save by themselves and follow your account to any device." />
-      <Suspense fallback={<div aria-hidden="true" className="space-y-12"><Skeleton className="h-44 rounded-[1.75rem]" /><Skeleton className="h-80 rounded-[1.75rem]" /></div>}>
+      <Suspense fallback={<div aria-hidden="true" className="max-w-[44rem] space-y-14"><Skeleton className="h-40 rounded-[1.25rem]" /><Skeleton className="h-80 rounded-[1.25rem]" /></div>}>
         <SettingsContent />
       </Suspense>
     </main>

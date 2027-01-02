@@ -15,7 +15,7 @@ async function Form({ searchParams }: { searchParams: Promise<{ u?: string; t?: 
 
 export default function UnsubscribePage({ searchParams }: { searchParams: Promise<{ u?: string; t?: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12">
+    <main className="mx-auto w-full max-w-[44rem] px-6 py-12 sm:py-20">
       <PageHeader title="Practice reminder emails" description="Stop getting practice reminders from Learn2Speech." />
       <Suspense>
         <Form searchParams={searchParams} />

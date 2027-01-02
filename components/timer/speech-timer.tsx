@@ -10,6 +10,7 @@ import { useWakeLock } from "@/components/timer/use-wake-lock";
 import { Button } from "@/components/ui/button";
 import Segments from "@/components/ui/segments";
 import Stepper from "@/components/ui/stepper";
+import Fold from "@/components/ui/fold";
 import SwitchToggle from "@/components/ui/switch-toggle";
 import { playSound } from "@/components/ui-sounds";
 import { formatClock } from "@/lib/impromptu/topics";
@@ -164,11 +165,16 @@ export default function SpeechTimer() {
             <Segments options={PRESET_OPTIONS} value={String(length)} labelledBy="timer-presets" onChange={(value) => chooseLength(Number(value))}
               className="flex flex-wrap justify-center gap-1 rounded-[1.6rem] bg-accent p-1" itemClassName="min-h-11 max-sm:px-2.5" />
           </div>
+          {/* the cards' times are always written on the panel; changing them is the extra */}
+          <Fold title="Change the cards" className="border-y py-1">
+          <div className="rows">
           {mark("green", "Green card")}
           {mark("yellow", "Yellow card")}
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <CardShape card="red" className="size-4 text-signal-red" /> Red card: when the time is up.
           </p>
+          </div>
+          </Fold>
         </fieldset>
         <div>
           <SwitchToggle on={rings} onChange={setRings} label="Ring at each card" describedBy="timer-rings" className="text-left text-base" />

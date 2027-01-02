@@ -6,11 +6,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Loader2, Printer, Repeat, Shuffle, Upload } from "lucide-react";
-import DeleteRecordingButton from "@/components/results/delete-recording-button";
-import RenameRecordingButton from "@/components/history/rename-recording-button";
+import { ArrowLeft, Loader2, Repeat } from "lucide-react";
+import RecordingMenu from "@/components/history/recording-menu";
 import ResultsView from "@/components/results/results-view";
-import ShareCardButton from "@/components/results/share-card";
+import type { ShareCardProps } from "@/components/results/share-card";
 import { speechTypeInfo } from "@/lib/topic/speech-types";
 import RedoCompare from "@/components/redo/redo-compare";
 import SinceLastTime from "@/components/results/since-last-time";
@@ -51,38 +50,27 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
   const recording = data as Recording;
   const impromptu = impromptuFromRow(recording);
 
-  // extra: buttons that need the finished results (the share card)
-  const renderHeader = (extra?: React.ReactNode) => (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0 space-y-1">
-        <h1 dir="auto" className="text-left text-3xl leading-[1.05] font-semibold wrap-break-word sm:text-4xl">{recording.original_name}</h1>
-        <p className="text-muted-foreground">
+  // one next step (redo it), and everything else you can do with a recording in the More menu
+  // share: the numbers for the share card, once there are results
+  const renderHeader = (share?: ShareCardProps) => (
+    <div className="mb-10 flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
+      <div className="min-w-0 space-y-2">
+        <h1 dir="auto" className="text-left text-3xl leading-[1.1] font-bold wrap-break-word sm:text-4xl">{recording.original_name}</h1>
+        <p className="text-muted-foreground tabular-nums">
           <LocalDate iso={recording.created_at} dateStyle="long" />
           {recording.duration_ms !== null && ` · ${Math.round(recording.duration_ms / 1000)} seconds`}
           {impromptu && ` · Impromptu, ${formatClock(impromptu.targetSeconds)} target`}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {/* the next step after reading feedback is usually to try again */}
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
         {/* "Redo this speech": record it again with the same topic / script, then see both takes side by side (components/redo) */}
         {recording.status === "done" && (
-          <Link href={`${impromptu ? "/impromptu" : "/record"}?redo=${recording.id}`} className={buttonVariants()}>
+          <Link href={`${impromptu ? "/impromptu" : "/record"}?redo=${recording.id}`} className={buttonVariants({ className: "h-12 px-6 text-base" })}>
             <Repeat /> Redo this speech
           </Link>
         )}
-        {recording.status === "done" && (impromptu ? (
-          <Link href="/impromptu" className={buttonVariants({ variant: "outline" })}>
-            <Shuffle /> Try another topic
-          </Link>
-        ) : (
-          <Link href="/upload" className={buttonVariants({ variant: "outline" })}>
-            <Upload /> Upload another speech
-          </Link>
-        ))}
-        {extra}
-        {/* available in every state, so users can always erase their own data */}
-        <RenameRecordingButton id={recording.id} name={recording.original_name} compact />
-        <DeleteRecordingButton compact name={recording.original_name} id={recording.id} filePath={recording.file_path} videoPaths={[recording.video_path, recording.pose_path]} />
+        <RecordingMenu id={recording.id} name={recording.original_name} filePath={recording.file_path} videoPaths={[recording.video_path, recording.pose_path]}
+          share={share} report={Boolean(share)} another={recording.status !== "done" ? null : impromptu ? "impromptu" : "upload"} />
       </div>
     </div>
   );
@@ -123,21 +111,15 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
     ) : null;
     // the share card (components/results/share-card.tsx): numbers only, made in the browser
     const typedTopic = !impromptu && recording.feedback.topic ? recording.feedback.topic : null;
-    const share = (
-      <ShareCardButton metrics={recording.metrics} durationMs={recording.duration_ms ?? recording.transcript.durationMs}
-        pace={typedTopic ? speechTypeInfo(typedTopic.speechType).pace : undefined}
-        previous={compareWith?.metrics ? { metrics: compareWith.metrics, durationMs: compareWith.duration_ms ?? 0 } : null}
-        name={recording.original_name} topic={impromptu?.topic ?? typedTopic?.topic ?? null} createdAt={recording.created_at} />
-    );
-    // a one-page printable summary for a teacher or coach (app/(app)/history/[id]/report)
-    const report = (
-      <Link href={`/history/${recording.id}/report`} className={buttonVariants({ variant: "outline"})}>
-        <Printer /> Print report
-      </Link>
-    );
+    const share: ShareCardProps = {
+      metrics: recording.metrics, durationMs: recording.duration_ms ?? recording.transcript.durationMs,
+      pace: typedTopic ? speechTypeInfo(typedTopic.speechType).pace : undefined,
+      previous: compareWith?.metrics ? { metrics: compareWith.metrics, durationMs: compareWith.duration_ms ?? 0 } : null,
+      name: recording.original_name, topic: impromptu?.topic || typedTopic?.topic || null, createdAt: recording.created_at,
+    };
     return (
       <>
-        {renderHeader(<>{share}{report}</>)}
+        {renderHeader(share)}
         {daily}
         {earlier?.metrics && earlier.feedback ? (
           <RedoCompare earlierId={earlier.id} earlierName={earlier.original_name}

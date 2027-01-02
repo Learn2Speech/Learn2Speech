@@ -7,7 +7,7 @@ import {getFeedback} from "@/lib/feedback/getFeedback"
 import {impromptuFromRow} from "@/lib/impromptu/topics"
 import {cleanTopic, quickTopicProblem} from "@/lib/topic/check-topic"
 import {classifyTopic} from "@/lib/topic/classify-topic"
-import type {TopicInfo} from "@/lib/topic/speech-types"
+import {isSpeechType, topicInfo, type TopicInfo} from "@/lib/topic/speech-types"
 import {cleanScript, countWords} from "@/lib/script/compare-script"
 import {limitMessage, userLimit} from "@/lib/limits"
 import {after} from "next/server"
@@ -32,7 +32,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     //   topic  - what the speech is about, typed by the speaker (lib/topic)
     //   script - the script they pasted (lib/script)
     //   redoOf - the earlier recording this take redoes, for the side-by-side compare (lib/redo)
-    let body: {topic?: unknown; script?: unknown; redoOf?: unknown} = {}
+    //   speechType - the kind of speech they picked from our list; without it the coach works it out from the topic
+    let body: {topic?: unknown; speechType?: unknown; script?: unknown; redoOf?: unknown} = {}
     try {
         body = ((await request.json()) as typeof body | null) ?? {}
     } catch {
@@ -77,6 +78,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         const problem = quickTopicProblem(typedTopic)
         if (problem) return topicRejected(problem)
     }
+    // The kind of speech picked by hand: only an id from our own list counts, so nothing typed can reach the prompt this way.
+    const pickedType = !impromptu && isSpeechType(body.speechType) ? body.speechType : null
     // A pasted script (ignored on impromptu runs). Fewer than 5 words isn't a script worth comparing.
     const scriptText = !impromptu && typeof body.script === "string" ? cleanScript(body.script) : ""
     const script = countWords(scriptText) >= 5 ? scriptText : null
@@ -115,7 +118,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // free and identical, instead of a new paid analysis that would come out slightly different (lib/same-audio.ts).
     // After the daily limit, because comparing downloads whole recordings; a reused result doesn't count toward it.
     // The status check makes it a claim, like the one below, so a parallel request can't also start an analysis.
-    if (!impromptu && !typedTopic && !script && !redoOf && (data.status === "uploaded" || data.status === "failed")) {
+    if (!impromptu && !typedTopic && !pickedType && !script && !redoOf && (data.status === "uploaded" || data.status === "failed")) {
         const copy = await sameAudioResults(supabase, data)
         if (copy) {
             const {data: saved, error: copyError} = await admin.from("recordings")
@@ -130,11 +133,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // The Claude topic check: after the daily limit (so it can't be called endlessly) and before the claim and
     // transcription (so a rejected topic never costs an AssemblyAI run). A rejection keeps its daily-limit
     // entry on purpose: the check itself was a paid call.
-    let topic: TopicInfo | null = null
+    let topic: TopicInfo | null = topicInfo("", null, pickedType)
     if (typedTopic) {
         const verdict = await classifyTopic(typedTopic)
         if (!verdict.ok) return topicRejected(verdict.reason)
-        topic = {topic: typedTopic, speechType: verdict.speechType}
+        topic = topicInfo(typedTopic, verdict.speechType, pickedType)
     }
     // a row stuck on "analyzing" (server timed out) becomes retryable once its analysis is surely dead
     const stale = new Date(Date.now() - STALE_ANALYSIS_MS).toISOString();

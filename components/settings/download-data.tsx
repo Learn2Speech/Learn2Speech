@@ -44,7 +44,7 @@ export default function DownloadData() {
             <p className="font-medium">Download your data</p>
             <p className="text-sm text-muted-foreground">All your recordings, with their transcripts and feedback, in one .zip file.</p>
           </div>
-          <Button variant="outline" onClick={download} disabled={progress !== null} className="h-11 bg-background px-4">
+          <Button variant="outline" onClick={download} disabled={progress !== null} className="h-11 px-4">
             {progress === null ? <><Download /> Download</> : <><Loader2 className="animate-spin" /> Working...</>}
           </Button>
         </div>

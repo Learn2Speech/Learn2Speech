@@ -20,7 +20,7 @@ export default function CopyTranscriptButton({ text }: { text: string }) {
     setTimeout(() => setState("idle"), 2500);
   }
   return (
-    <Button variant="outline" onClick={copy} className="print:hidden">
+    <Button variant="outline" onClick={copy} className="h-11 px-4 print:hidden">
       <IconSwap swapped={state === "copied"} from={Copy} to={Check} />
       {/* aria-live: screen readers hear the result when it changes */}
       <span aria-live="polite">

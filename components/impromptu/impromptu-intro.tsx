@@ -4,6 +4,7 @@
 // "How impromptu works" button.
 // Closing it draws the first topic.
 // Styled like the other popups (DIALOG_CLASS): flat frame, 8px radius, 48px button, house ease.
+import {toOptionsButton} from "@/components/record/practice-options";
 import {useRef, useState, useSyncExternalStore} from "react";
 import {announceSettings, readSetting, setSetting, subscribeSettings} from "@/components/settings/use-setting";
 import {Button} from "@/components/ui/button";
@@ -40,7 +41,7 @@ export function useImpromptuIntro(onClose?: () => void) {
             {/* keyboard focus starts on "Got it" (Enter by habit must not switch the intro off for good) and,
                 since it can open on page load, ends on the "How impromptu works" button rather than the page top */}
             <DialogContent showCloseButton={false} className={DIALOG_CLASS} initialFocus={gotIt}
-                finalFocus={() => document.querySelector<HTMLElement>("[data-impromptu-help]") ?? true}>
+                finalFocus={() => toOptionsButton()}>
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">How impromptu works</DialogTitle>
                     <DialogDescription className="text-base">

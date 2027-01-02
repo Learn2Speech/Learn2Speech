@@ -25,15 +25,17 @@ import {createClient} from "@/lib/supabase";
 import uploadRecording, {AnalyzeFailedError, analyzeRecording, TopicRejectedError} from "@/lib/upload-recording";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
 import {quickTopicProblem} from "@/lib/topic/check-topic";
+import type {SpeechType} from "@/lib/topic/speech-types";
 
 export const ANALYZING_MESSAGE = "Analyzing...this can take a few minutes.";
 
-export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, setBusy, setMessage, onSent}: {
+export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, redoType, setBusy, setMessage, onSent}: {
     file: File | null;
     impromptu?: ImpromptuInfo | null; // impromptu runs already have a topic, so a typed topic and script are ignored
     script?: string | null; // the pasted script, if any
     redoOf?: string | null; // the earlier recording this take redoes, if any
     redoTopic?: string | null; // that take's typed topic (undefined when not redoing); used until the speaker changes it
+    redoType?: SpeechType | null; // and the kind of speech it was judged as, kept until the topic or the kind is changed
     setBusy: (busy: boolean) => void;
     setMessage: (message: string) => void;
     onSent: () => void; // the feedback is ready: forget this take
@@ -42,6 +44,9 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, setB
     const router = useRouter();
     const [ownTopic, setTopic] = useState<string | null | undefined>(undefined); // undefined = not touched yet
     const topic = ownTopic !== undefined ? ownTopic : redoTopic ?? null;
+    // the kind of speech picked from the menu. null = the coach works it out from the topic (undefined = not touched yet)
+    const [ownType, setSpeechType] = useState<SpeechType | null | undefined>(undefined);
+    const speechType = ownType !== undefined ? ownType : ownTopic === undefined ? redoType ?? null : null;
     const [asking, setAsking] = useState(false);
     const [retrying, setRetrying] = useState(false); // topic popup opened from the "can't evaluate" popup
     const [rejection, setRejection] = useState<string | null>(null);
@@ -92,7 +97,7 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, setB
                 return;
             }
         }
-        const extras = {topic: sendTopic, script: impromptu ? null : script, redoOf};
+        const extras = {topic: sendTopic, speechType: impromptu ? null : speechType, script: impromptu ? null : script, redoOf};
         setBusy(true);
         try {
             let id = heldId;
@@ -189,5 +194,5 @@ export function useGetFeedback({file, impromptu, script, redoOf, redoTopic, setB
         </div>
     );
 
-    return {topic, ask, removeTopic, getFeedback, dialogs, nameField, progress};
+    return {topic, ask, removeTopic, speechType, setSpeechType, getFeedback, dialogs, nameField, progress};
 }

@@ -75,7 +75,7 @@ export default function ProgressChart({ points, title = "Your progress", classNa
   // one recording isn't a trend yet: keep the section so people know the charts are coming
   if (points.length < 2) {
     return (
-      <section aria-labelledby={id} className={cn("mb-10 rounded-[1.75rem] bg-accent p-6 sm:p-9", className)}>
+      <section aria-labelledby={id} className={cn("mb-10 py-4", className)}>
         <h2 id={id} className="text-2xl font-semibold">{title}</h2>
         <p className="mt-3 text-lg text-muted-foreground">
           Not enough recordings yet. Finish {points.length === 0 ? "2 recordings" : "1 more recording"} to see how you&apos;re improving.
@@ -92,7 +92,7 @@ export default function ProgressChart({ points, title = "Your progress", classNa
     return { chart, values, first, latest, direction };
   });
   return (
-    <section aria-labelledby={id} className={cn("mb-10 rounded-[1.75rem] bg-accent p-6 sm:p-9", className)}>
+    <section aria-labelledby={id} className={cn("mb-10 py-4", className)}>
       {/* the answer in words on the left, the three charts beside it */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] lg:gap-8">
       <div>

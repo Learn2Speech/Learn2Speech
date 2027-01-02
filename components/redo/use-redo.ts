@@ -8,7 +8,7 @@ import {loadRedo, redoIdFromUrl, type RedoInfo} from "@/lib/redo/load-redo";
 const noSubscribe = () => () => {};
 const onServer = () => null;
 // marks "looked it up, but it isn't there (or isn't yours, or isn't finished)", so loading can end
-const MISSING: RedoInfo = {id: "", name: "", impromptu: null, topic: null, script: null};
+const MISSING: RedoInfo = {id: "", name: "", impromptu: null, topic: null, speechType: null, script: null};
 
 export function useRedo() {
     // the id in the address bar (null on the server and when there isn't one)

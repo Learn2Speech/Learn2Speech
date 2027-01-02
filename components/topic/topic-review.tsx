@@ -11,7 +11,7 @@ export default function TopicReview({ review }: { review: Review }) {
     <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div className="bubble from-coach self-start bg-accent p-6 sm:p-9">
         <p className="text-sm text-muted-foreground">Your topic</p>
-        <h2 className="mt-1 text-2xl leading-[1.25] font-semibold break-words sm:text-4xl">{review.topic}</h2>
+        <h2 className="mt-1 text-2xl leading-[1.25] font-semibold break-words sm:text-3xl">{review.topic}</h2>
         <p className="mt-4 max-w-[45ch] text-muted-foreground">
           Judged as a {type.label.toLowerCase()}, so your pace target is {type.pace.low} to {type.pace.high} words per minute.
         </p>
@@ -28,9 +28,9 @@ export default function TopicReview({ review }: { review: Review }) {
         )}
         <h3 className="text-2xl font-semibold">Tips for your topic</h3>
         {review.tips.length > 0 ? (
-          <ol className="mt-2 space-y-1">
+          <ol className="rows mt-5">
             {review.tips.map((tip, i) => (
-              <li key={i} className="grid grid-cols-[auto_1fr] gap-x-5 py-4">
+              <li key={i} className="grid grid-cols-[auto_1fr] gap-x-5">
                 <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal text-sm font-semibold text-teal-foreground tabular-nums dark:bg-teal-mark dark:text-background">{i + 1}</span>
                 <p className="text-lg">{tip}</p>
               </li>
@@ -38,7 +38,7 @@ export default function TopicReview({ review }: { review: Review }) {
           </ol>
         ) : (
           // the feedback came back without the topic section (rare): the pace target above still applies
-          <p className="mt-4 rounded-[1.75rem] bg-accent p-5 text-muted-foreground">Topic tips weren&apos;t available for this run.</p>
+          <p className="mt-4 text-muted-foreground">Topic tips weren&apos;t available for this run.</p>
         )}
       </div>
     </div>

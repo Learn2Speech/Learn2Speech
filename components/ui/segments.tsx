@@ -17,7 +17,7 @@ export default function Segments<T extends string>({ options, value, onChange, l
     <div ref={ref} role="group" aria-labelledby={labelledBy} className={cn("group/pill relative isolate", className)}>
       {options.map(([option, label]) => (
         <button key={option} type="button" data-sound="select" data-on={option === value} aria-pressed={option === value} onClick={() => onChange(option)}
-          className={cn("pill-item relative z-10 rounded-full px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          className={cn("pill-item relative z-10 rounded-full px-3.5 pointer-coarse:min-h-11 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
             option !== value && "text-muted-foreground hover:text-foreground", itemClassName)}>
           {label}
         </button>

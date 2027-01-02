@@ -32,26 +32,26 @@ export default function InterviewPast({ past, hasAny }: { past: PastInterview[];
 
   if (!hasAny) return null;
   return (
-    <section className="mt-4 space-y-4 border-t border-foreground pt-6" aria-labelledby="past-interviews">
+    <section className="mt-10 space-y-4" aria-labelledby="past-interviews">
       <h2 id="past-interviews" className="text-xl font-semibold">Your past rounds</h2>
       {past.length > 0 ? (
-        <ul className="divide-y divide-border">
+        <ul className="rows">
           {past.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <span>
                 <span className="font-medium">{INTERVIEW_TYPES[r.type].label}</span>
                 <span className="block text-sm text-muted-foreground">
                   {INTERVIEW_LEVELS[r.difficulty].label} · {r.asked} questions · <LocalDate iso={r.createdAt} />
                 </span>
               </span>
-              <Link href={`/interview?round=${r.id}`} className="font-medium underline underline-offset-2">
+              <Link href={`/interview?round=${r.id}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
                 Review<span className="sr-only"> the {INTERVIEW_TYPES[r.type].label} round</span>
               </Link>
             </li>
           ))}
         </ul>
       ) : <p className="text-muted-foreground">None finished yet.</p>}
-      <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setOpen(true)}>
+      <Button variant="ghost" className="-ml-4 h-11 px-4 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setOpen(true)}>
         <Trash2 /> Delete my interview practice
       </Button>
       <Dialog open={open} onOpenChange={(value) => { if (!deleting) setOpen(value); }}>

@@ -57,6 +57,12 @@ export function RunsBar({ usage }: { usage: UsageLeft | undefined }) {
   );
 }
 
+// On the page itself only when it matters: three or fewer left (the full count is in Options)
+export function RunsLow({ usage }: { usage: UsageLeft | null | undefined }) {
+  if (!usage || usage.blocked || usage.left > 3) return null;
+  return <p className="flex items-center gap-0.5 text-sm font-medium tabular-nums">{usage.left === 1 ? "1 run" : `${usage.left} runs`} left today<HelpTip topic="runs" /></p>;
+}
+
 const clockTime = (iso: string) => {
   const at = new Date(iso);
   const time = at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });

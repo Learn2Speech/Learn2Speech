@@ -17,7 +17,7 @@ const SECTIONS: Section[] = [
       "We collect what the app needs to coach you: your email, your recordings, and the results we make from them.",
       "Only you can see your recordings and results. The database itself enforces this, and you can delete any recording at any time.",
       "We don't sell your data, show ads, or use tracking or analytics tools.",
-      "Your audio is sent to AssemblyAI for transcription, and the transcript (plus your speech topic and parts of your script, if you add them) to Anthropic (Claude) for feedback. Nobody else gets it.",
+      "Your audio is sent to AssemblyAI for transcription, and the transcript (plus your speech topic, the kind of speech you picked and parts of your script, if you add them) to Anthropic (Claude) for feedback. Nobody else gets it.",
       "Q&A practice answers are never saved as audio by us: each one goes from your browser through our server to AssemblyAI to be turned into text (see AssemblyAI below).",
     ],
   },
@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
     points: [
       "Account: your email address and password. Your password is stored scrambled (hashed) by our login provider, Supabase; we never see it. If you sign in with Google, we receive your email address and name from Google, and use them only to create your account and log you in.",
       "Recordings: the audio files you upload or record in your browser, their original file names and sizes, and when you uploaded them.",
-      "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
+      "Results: the transcript of each recording (every word with its timing), your pace, filler word and pause measurements, the coaching feedback, and the speech topic, kind of speech and script you added, if any. When you redo a speech, the new results also note which earlier recording they redo, so the two can be shown side by side.",
       "Practice settings saved with your account: your weekly practice goal on the History page, the personal goals you set on the Progress page (pace, filler words and long pauses), and, if you use it, the date you started your progress chart fresh. If you turn on practice reminders: the day you picked, your next speech date if you add one, your time zone (so emails arrive on the right day), when you turned them on, and when we last emailed you. Also that you've seen the welcome shown to new accounts, and your app settings, so they're the same next time you log in: light or dark mode, button sounds, the Space shortcut, whether to show the impromptu introduction, your impromptu speech length, thinking time and time signals, the live filler counter, whether the side menu is hidden, and the two switches on the History page, whether results offer Q&A, and whether the Q&A coach speaks out loud and in which voice. Deleting your account deletes all of these. Your streak isn't saved anywhere; it's worked out from your recordings each time you open History.",
       "Q&A practice (only if you use it, after a recording): the questions the coach asked, the text of your spoken answers, how long each answer was, its filler word count, the coach's reply, scores, answer checklist, model answer and practice step, and the questions you flag to practice again. The audio of your answers is never stored. Deleting the recording, or your account, deletes them.",
       "Interview practice (only if you use it): the interview type you picked, what it's for if you type it, the questions, the text of your spoken answers, how long each was, its filler word count, the coach's reply and scores, and the interview questions you flag. Interview answers can be more personal than a speech, so we suggest leaving out things you want kept private, like health or family details; the coach is told never to ask about or repeat them. The audio is never stored. \"Delete my interview practice\" on the Interview page deletes all of it at once, and so does deleting your account.",
@@ -97,7 +97,7 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <ReadingPage title="Privacy Policy" updated="Last updated December 30, 2026" sections={SECTIONS}>
+    <ReadingPage title="Privacy Policy" updated="Last updated January 1, 2027" sections={SECTIONS}>
       Contact: <a href="mailto:learn2speechteam@gmail.com" className="font-medium text-foreground underline underline-offset-4">learn2speechteam@gmail.com</a>
       {" · "}See also our <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link>.
     </ReadingPage>

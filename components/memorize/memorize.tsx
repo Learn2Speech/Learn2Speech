@@ -64,7 +64,7 @@ export default function Memorize({ earlier }: { earlier: Promise<EarlierScript[]
           </p>
           <div className="flex flex-wrap gap-3">
             <Button type="button" size="lg" className="h-12 px-6" onClick={() => setEditing(true)}><Plus /> Paste a script</Button>
-            <Button type="button" size="lg" variant="outline" className="h-12 border-foreground/30! px-6" onClick={() => start(EXAMPLE)}>Try an example</Button>
+            <Button type="button" size="lg" variant="outline" className="h-12 px-6" onClick={() => start(EXAMPLE)}>Try an example</Button>
           </div>
         </section>
         <Suspense fallback={null}><Earlier earlier={earlier} onPick={start} /></Suspense>
@@ -84,13 +84,13 @@ function Earlier({ earlier, onPick }: { earlier: Promise<EarlierScript[]>; onPic
   const list = use(earlier);
   if (list.length === 0) return null;
   return (
-    <section aria-labelledby="earlier-scripts" className="border-t border-foreground pt-6">
-      <h2 id="earlier-scripts" className="text-xl font-semibold">Or pick one you used before</h2>
-      <ul className="mt-3 divide-y">
+    <section aria-labelledby="earlier-scripts" className="max-w-[44rem] pt-6">
+      <h2 id="earlier-scripts" className="text-2xl font-semibold">Or pick one you used before</h2>
+      <ul className="mt-4 divide-y">
         {list.map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => onPick(item.text)}
-              className="flex w-full flex-col items-start gap-0.5 rounded-lg px-2 py-3 text-left hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+              className="flex w-full flex-col items-start gap-0.5 rounded-2xl py-3.5 text-left underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
               <span className="font-medium">{item.name}</span>
               <span className="line-clamp-1 text-muted-foreground">{countWords(item.text)} words · {item.text}</span>
             </button>
@@ -135,8 +135,8 @@ function Rounds({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
         </div>
 
         <div>
-          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">Round {level + 1} of {LEVELS.length}</p>
-          <p aria-hidden="true" className="mt-1 text-[clamp(3.5rem,10vw,6rem)] leading-[0.9] font-black tracking-[-0.04em] text-(--brand) tabular-nums">{current.short}</p>
+          <p className="text-sm font-medium text-muted-foreground tabular-nums">Round {level + 1} of {LEVELS.length}</p>
+          <p aria-hidden="true" className="mt-1 text-[clamp(3.5rem,10vw,6rem)] leading-[0.9] font-bold tracking-[-0.04em] text-(--brand) tabular-nums">{current.short}</p>
           <p role="status" className="mt-2 text-xl font-semibold">{current.label}</p>
           <ol aria-hidden="true" className="mt-4 grid grid-cols-6 gap-1">
             {LEVELS.map((l, i) => <li key={l.label} className={cn("h-1.5 rounded-full", i <= level ? "bg-(--brand)" : "bg-foreground/15")} />)}
@@ -144,7 +144,7 @@ function Rounds({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button type="button" variant="outline" size="lg" className="h-12 border-foreground/30! px-5" disabled={level === 0} onClick={() => go(level - 1)}>
+          <Button type="button" variant="outline" size="lg" className="h-12 px-5" disabled={level === 0} onClick={() => go(level - 1)}>
             <ArrowLeft /> Back a level
           </Button>
           {level < LAST_LEVEL ? (
@@ -157,7 +157,7 @@ function Rounds({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
       </div>
 
       <div className="grid content-start gap-6 lg:col-start-1 lg:row-start-2">
-        <section aria-labelledby="weak-lines" className="border-t border-foreground pt-5">
+        <section aria-labelledby="weak-lines" className="pt-4">
           <div className="flex items-center justify-between gap-3">
             <h2 id="weak-lines" className="text-xl font-semibold">Lines to work on</h2>
             {peeked.length > 0 && (
@@ -167,7 +167,7 @@ function Rounds({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
           {weak.length === 0 ? (
             <p className="mt-2 text-muted-foreground">Nothing yet. Words you peek at are marked, and their lines show up here.</p>
           ) : (
-            <ol className="mt-3 grid gap-3">
+            <ol className="rows mt-4">
               {weak.map((line) => (
                 <li key={line.text} className="grid gap-0.5">
                   <span className="text-sm font-medium text-muted-foreground tabular-nums">{line.peeks} {line.peeks === 1 ? "peek" : "peeks"}</span>
@@ -178,10 +178,10 @@ function Rounds({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
           )}
         </section>
 
-        <section aria-labelledby="final-take" className="rounded-lg border p-5">
+        <section aria-labelledby="final-take" className="rounded-[1.75rem] bg-accent p-6">
           <h2 id="final-take" className="text-xl font-semibold">Final take <span className="font-normal text-muted-foreground">(optional)</span></h2>
           <p className="mt-1 text-muted-foreground">Say it from memory on Record. We compare it with your script and show the words you skipped. Needs an account.</p>
-          <Link href="/record?memorize=1" prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4 h-12 border-foreground/30! px-5")}>
+          <Link href="/record?memorize=1" prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4 h-12 bg-background px-5")}>
             <Mic /> Record a final take
           </Link>
         </section>
@@ -194,7 +194,7 @@ function Rounds({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
             if (t.type === "space") return <span key={i}>{t.text}</span>;
             const marked = marks.has(t.index);
             if (!hidden.has(t.index) || open.has(t.index)) {
-              return <span key={i}>{t.before}<span className={cn(marked && "rounded bg-primary/15 px-0.5 box-decoration-clone")}>{t.core}</span>{t.after}</span>;
+              return <span key={i}>{t.before}<span className={cn(marked && "rounded-full bg-highlight/30 px-0.5 box-decoration-clone")}>{t.core}</span>{t.after}</span>;
             }
             const letter = hint(t.core, level);
             return (

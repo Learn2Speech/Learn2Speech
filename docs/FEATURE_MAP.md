@@ -5,8 +5,9 @@ Shared plumbing is listed at the bottom.
 
 ## Topic mode (type what your speech is about)
 
-Optional: "Add" in the Topic row opens a popup for it (it never opens by itself). Get feedback rejects keysmash topics. An
-accepted topic sets the pace target for that kind of speech and adds tips for that topic.
+Optional: the "Add a topic" pill opens a popup for it (it never opens by itself), and the pill beside it picks the kind of
+speech. Get feedback rejects keysmash topics. An accepted topic adds tips for that topic. The pace target comes from the kind
+you picked, or from the topic when you didn't pick one. A kind works without a topic. Tests: `tests/speech-type.test.ts`.
 
 | Piece | File |
 |---|---|
@@ -15,7 +16,7 @@ accepted topic sets the pace target for that kind of speech and adds tips for th
 | Claude topic check (server, before transcription) | `lib/topic/classify-topic.ts` |
 | Topic popup | `components/topic/topic-dialog.tsx` |
 | "Can't evaluate that topic" popup | `components/topic/topic-rejected-dialog.tsx` |
-| Topic line above the buttons | `components/topic/topic-bar.tsx` |
+| Topic pill, kind-of-speech picker and pace target | `components/topic/speech-setup.tsx` |
 | Results section (on topic, tips) | `components/topic/topic-review.tsx` |
 
 ## Live filler counter (Record page)
@@ -630,6 +631,20 @@ everyone, no AI, nothing sent: the script, round and marks live in localStorage 
 
 Taken out of the app on 2026-12-19; the whole feature is saved in git. The Practice menu shows an unclickable
 "Video feature incoming!". How to find it and bring it back: `docs/VIDEO_ARCHIVE.md`.
+
+## Shared page parts
+
+Design rules are in `DESIGN.md`; the short version for building is `.claude/skills/l2s/SKILL.md`.
+
+| Piece | File |
+|---|---|
+| "Options" on Record and Impromptu (script, filler counter, Space, mic test) | `components/record/practice-options.tsx` |
+| Panel that slides in (right on computers, bottom on phones) | `components/ui/drawer.tsx` |
+| Small panel under a button, such as Filters | `components/ui/popover.tsx` |
+| Section that folds open | `components/ui/fold.tsx` |
+| "More" menu, and the one for a recording | `components/ui/more-menu.tsx`, `components/history/recording-menu.tsx` |
+| Dropdown that looks like a pill | `components/ui/pill-select.tsx` |
+| `rows`, `press` and `lift` styles | `app/globals.css` |
 
 ## Shared plumbing
 

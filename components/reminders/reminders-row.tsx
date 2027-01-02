@@ -62,12 +62,12 @@ export default function RemindersRow({ reminders, today, email }: {
   }
 
   return (
-    <section aria-labelledby="reminders-heading" className="flex flex-col items-start justify-between gap-5 rounded-[1.75rem] bg-accent p-6">
-      <div>
-        <h2 id="reminders-heading" className="mb-2 text-xl font-semibold">Reminders</h2>
-        <p className="text-pretty text-muted-foreground">{describeReminders(reminders, today)}</p>
+    <section aria-labelledby="reminders-heading" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 flex-1 basis-60">
+        <h3 id="reminders-heading" className="font-medium">Reminders</h3>
+        <p className="text-sm text-muted-foreground">{describeReminders(reminders, today)}</p>
       </div>
-      <Button type="button" variant="outline" onClick={openForm} className="h-11 bg-background px-4">
+      <Button type="button" variant="outline" onClick={openForm} className="h-11 px-4">
         {reminders.email ? <><Pencil /> Change reminders</> : <><Bell /> Set up reminders</>}
       </Button>
 

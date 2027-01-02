@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
                 title="Check your email"
                 subtitle="Type the code and choose a new password."
                 footer={<p>Wrong email? <button type="button" onClick={() => setSentTo("")} className="font-medium text-foreground underline-offset-4 hover:underline">Go back</button></p>}>
-                <form onSubmit={resetPassword} className="space-y-4">
+                <form onSubmit={resetPassword} className="space-y-5 [&_[data-slot=input]]:h-12">
                     <p className="text-sm text-muted-foreground">
                         If an account exists for <span className="font-medium text-foreground">{sentTo}</span>, we emailed it a 6-digit code.
                     </p>
@@ -89,12 +89,12 @@ export default function ForgotPasswordPage() {
                         <Input value={code} onChange={(e) => setCode(codeDigits(e.target.value))}
                             id="code" inputMode="numeric" autoComplete="one-time-code"
                             pattern="[0-9]{6}" title="The 6 digits from the email" required
-                            className="h-10 text-center text-lg tabular-nums tracking-[0.5em]" />
+                            className="text-center text-lg tabular-nums tracking-[0.5em]" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="password">New password</Label>
                         <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} id="password" autoComplete="new-password" required minLength={8} />
-                        <p className="text-xs text-muted-foreground">At least 8 characters.</p>
+                        <p className="text-sm text-muted-foreground">At least 8 characters.</p>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="confirm-password">Confirm new password</Label>
@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
             title="Forgot your password?"
             subtitle="Type your email and we'll send you a 6-digit code."
             footer={<p>Remembered it? <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">Log in</Link></p>}>
-            <form onSubmit={sendCode} className="space-y-4">
+            <form onSubmit={sendCode} className="space-y-5 [&_[data-slot=input]]:h-12">
                 <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
                     <Input value={email} onChange={(e) => setEmail(e.target.value)} id="email" type="email" autoComplete="email" required />

@@ -7,6 +7,7 @@ import {useEffect, useRef, useState} from "react";
 import {CircleCheck, Mic} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import {Button} from "@/components/ui/button";
+import {toOptionsButton} from "@/components/record/practice-options";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import VolumeBars from "@/components/record/volume-bars";
 import {micProblem} from "@/components/record/mic-permission";
@@ -54,7 +55,8 @@ export default function MicCheck({open, onClose}: {open: boolean; onClose: () =>
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
             <DialogContent showCloseButton={false}
-                className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 sm:max-w-md">
+                finalFocus={toOptionsButton}
+                className="gap-6 rounded-[1.75rem] p-6 sm:p-8 sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold tracking-[-0.03em]">Check your microphone</DialogTitle>
                     <DialogDescription className="text-base">

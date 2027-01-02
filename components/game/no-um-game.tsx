@@ -210,7 +210,7 @@ export default function NoUmGame() {
   const fillers = `${FILLER_WORDS.slice(0, -1).join(", ")} or ${FILLER_WORDS.at(-1)}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 text-center">
+    <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-7 text-center">
       <div className="bubble from-coach w-full bg-accent p-5 text-left sm:p-6">
         <p className="text-sm font-medium text-muted-foreground">Your topic</p>
         <p dir="auto" className="text-xl font-semibold max-sm:min-h-14">{topic}</p>
@@ -270,7 +270,7 @@ export default function NoUmGame() {
       )}
       {!active && ready && <MicPermissionNote state={micPermission} />}
 
-      <p className="font-medium">{best ? `Your best: ${secondsText(best)}` : "No best score yet"}</p>
+      <p className="font-medium tabular-nums">{best ? `Your best: ${secondsText(best)}` : "No best score yet"}</p>
 
       <div className="max-w-[55ch] text-sm text-muted-foreground">
         <p>

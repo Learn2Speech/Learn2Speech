@@ -11,7 +11,7 @@ import CharacterCount from "@/components/ui/character-count";
 import {Label} from "@/components/ui/label";
 import {cleanTopic, MAX_TOPIC_LENGTH} from "@/lib/topic/check-topic";
 
-export const DIALOG_CLASS = "gap-6 rounded-[1.75rem] p-6 sm:p-8 ring-border sm:max-w-md";
+export const DIALOG_CLASS = "gap-6 rounded-[1.75rem] p-6 sm:p-8 sm:max-w-md";
 
 export default function TopicDialog({open, initial, retrying, onChoose, onDismiss}: {
     open: boolean;

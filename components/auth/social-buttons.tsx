@@ -62,7 +62,7 @@ export default function SocialButtons() {
                 </Button>
             ))}
             {(errorMessage || failedBefore) && <AuthMessage kind="error">{errorMessage || "Sign-in didn't finish. Please try again."}</AuthMessage>}
-            <p className="text-center text-xs text-muted-foreground">
+            <p className="text-center text-sm text-muted-foreground">
                 By continuing you agree to the{" "}
                 <Link href="/terms" target="_blank" className="underline underline-offset-4">Terms</Link> and{" "}
                 <Link href="/privacy" target="_blank" className="underline underline-offset-4">Privacy Policy</Link>.

@@ -7,20 +7,20 @@ import LocalDate from "@/components/local-date";
 import HelpTip from "@/components/help/help-tip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Mic, Search, Shuffle, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Mic, Search, Shuffle, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import formatSize from "@/lib/format-size";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import DeleteRecordingButton from "@/components/results/delete-recording-button";
 import DeleteFailedButton from "@/components/history/delete-failed-button";
 import { EASE, reducedMotion, slideIn, useMovingRows } from "@/components/motion";
 import Segments from "@/components/ui/segments";
 import { setSetting, useSetting } from "@/components/settings/use-setting";
 import SwitchToggle from "@/components/ui/switch-toggle";
-import RenameRecordingButton from "@/components/history/rename-recording-button";
+import RecordingMenu from "@/components/history/recording-menu";
+import Popover from "@/components/ui/popover";
 import { impromptuFromRow } from "@/lib/impromptu/topics";
 import type { Recording } from "@/lib/recording-types";
 
@@ -77,6 +77,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   });
   const failedIds = rows.filter((row) => row.status === "failed").map((row) => row.id);
   const filtering = Boolean(q || from || to || type !== "all");
+  const filtersOn = [from, to, hideDuplicates].filter(Boolean).length;
   const pageCount = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const page = Math.min(pickedPage, pageCount); // a delete can empty the last page
   const onPage = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -97,65 +98,70 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
   return (
     <>
       <div ref={topRef}>
-        <div role="search" className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <div className="grid min-w-[min(14rem,100%)] flex-1 gap-1.5">
-            <Label htmlFor="history-search">Search</Label>
-            <div className="relative">
-              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input ref={searchRef} id="history-search" type="search" value={query} onChange={filter(setQuery)}
-                placeholder="Name or topic" className="h-11 pl-9 text-base md:text-base" />
+        {/* search and type stay out; the rest waits behind Filters, which says how many are on */}
+        <div role="search" className="mb-8 flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[min(14rem,100%)] flex-1">
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input ref={searchRef} type="search" aria-label="Search by name or topic" value={query} onChange={filter(setQuery)}
+              placeholder="Name or topic" className="rounded-full pl-11" />
+          </div>
+          <span id="history-type" className="sr-only">Type</span>
+          <Segments options={TYPES} value={type} onChange={(v) => { setType(v); setPage(1); }} labelledBy="history-type" className="flex min-h-11 items-stretch rounded-full bg-accent p-1" />
+          <Popover label="Filters" trigger={
+            <Button variant="outline" className="h-11 px-4 text-base"><SlidersHorizontal /> Filters{filtersOn > 0 && <span className="tabular-nums"> ({filtersOn} on)</span>}</Button>
+          }>
+            <div className="rows">
+              <div className="grid gap-4">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="history-from">From</Label>
+                  <Input id="history-from" type="date" value={from} max={to || undefined} onChange={filter(setFrom)} />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="history-to">To</Label>
+                  <Input id="history-to" type="date" value={to} min={from || undefined} onChange={filter(setTo)} />
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <SwitchToggle on={hideDuplicates} onChange={(on) => { setSetting("hide_duplicates", on ? "on" : "off"); setPage(1); }} label="Hide duplicates" className="text-base" />
+                <HelpTip topic="duplicates" />
+              </div>
             </div>
-          </div>
-          <div className="grid gap-1.5">
-            <span id="history-type" className="text-sm leading-none font-medium select-none">Type</span>
-            <Segments options={TYPES} value={type} onChange={(v) => { setType(v); setPage(1); }} labelledBy="history-type" className="inline-flex min-h-11 max-w-full flex-wrap rounded-[1.75rem] bg-accent p-1" />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="history-from">From</Label>
-            <Input id="history-from" type="date" value={from} max={to || undefined} onChange={filter(setFrom)} className="h-11 w-auto max-w-full text-base md:text-base" />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="history-to">To</Label>
-            <Input id="history-to" type="date" value={to} min={from || undefined} onChange={filter(setTo)} className="h-11 w-auto max-w-full text-base md:text-base" />
-          </div>
-          {/* always shown, so the filter doesn't vanish when the last duplicate is deleted */}
-          <SwitchToggle on={hideDuplicates} onChange={(on) => { setSetting("hide_duplicates", on ? "on" : "off"); setPage(1); }} label="Hide duplicates" />
-          <HelpTip topic="duplicates" className="-ml-2" />
-          {/* only when some analyses failed: clears them all at once */}
-          {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
+          </Popover>
           {filtering && (
             <Button variant="ghost" onClick={() => { setQuery(""); setFrom(""); setTo(""); setType("all"); setPage(1); searchRef.current?.focus(); }} className="h-11">
               <X /> Clear
             </Button>
           )}
+          {/* only when some analyses failed: clears them all at once */}
+          {failedIds.length > 0 && <DeleteFailedButton ids={failedIds} />}
           {/* says how many match, and screen readers hear it as the list narrows */}
-          <p aria-live="polite" className="w-full text-sm text-muted-foreground tabular-nums">
+          <p aria-live="polite" className="w-full text-sm text-muted-foreground tabular-nums empty:hidden">
             {filtering || hideDuplicates ? `Showing ${shown.length} of ${rows.length} recordings` : ""}
           </p>
         </div>
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-[1.75rem] bg-accent px-7 py-10 text-lg text-muted-foreground">No recordings match. Try a different word or dates.</p>
+        <p className="py-10 text-lg text-muted-foreground">No recordings match. Try a different word or dates.</p>
       ) : (
-        <div className="-mx-4">
+        <div>
         {/* column names for the eye only: each number says its unit to screen readers */}
-        <div aria-hidden="true" className={cn(COLUMNS, "pb-2 pr-28 pl-4 text-sm text-muted-foreground max-md:hidden")}>
+        <div aria-hidden="true" className={cn(COLUMNS, "border-b pb-3 pr-16 text-sm text-muted-foreground max-md:hidden")}>
           <span>Recording</span><span className="text-right">Words/min</span><span className="text-right">Fillers</span><span className="text-right">Pauses</span>
         </div>
-        <ul ref={listRef} tabIndex={-1} aria-label="Recordings" className="relative space-y-1 rounded-[1.75rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <ul ref={listRef} tabIndex={-1} aria-label="Recordings" className="relative divide-y rounded-[1.25rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           {onPage.map((row) => {
             const impromptu = impromptuFromRow(row);
             return (
               <li key={row.id} data-row={row.id} className="relative">
                 {/* the row is a link to the full results; the buttons sit on top of it at the right, outside the link */}
-                <Link href={`/history/${row.id}`} className={cn(COLUMNS, "py-4 pr-24 pl-4 md:pr-28 rounded-[1.75rem] transition-colors duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset")}>
+                <Link href={`/history/${row.id}`} className={cn(COLUMNS, "group/row rounded-[1.25rem] py-5 pr-14 md:pr-16 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}>
                   <div className="flex min-w-0 gap-4">
                     <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal text-teal-foreground max-sm:hidden">
                       {impromptu ? <Shuffle className="size-5" /> : <Mic className="size-5" />}
                     </span>
                     <div className="min-w-0">
-                    <p dir="auto" className="truncate text-left text-lg font-semibold" title={row.original_name}>{row.original_name}</p>
+                    <p dir="auto" className="truncate text-left text-lg font-semibold underline-offset-4 group-hover/row:underline" title={row.original_name}>{row.original_name}</p>
                     <p className="text-sm text-muted-foreground">
                       <LocalDate iso={row.created_at} /> · {formatSize(row.size_bytes)}
                     </p>
@@ -167,7 +173,7 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                       {row.redo && <Badge variant="outline">Redo</Badge>}
                       {/* practiced from a pasted script (components/script) */}
                       {row.script && <Badge variant="outline">Script</Badge>}
-                      <StatusBadge status={row.status} />
+                      {row.status !== "done" && <StatusBadge status={row.status} />}
                     </div>
                     {impromptu && <p className="mt-2 text-foreground">Topic: {impromptu.topic}</p>}
                     {/* a topic the speaker typed lives in the feedback (topic mode) */}
@@ -181,16 +187,15 @@ export default function HistoryList({ rows, duplicates }: { rows: HistoryRow[]; 
                   </div>
                   {/* the numbers line up in columns so runs are easy to compare; phones get them on one line with units */}
                   {row.status === "done" && row.scores && (
-                    <p className="flex flex-wrap gap-x-4 tabular-nums max-md:mt-3 max-md:-mr-20 md:contents">
+                    <p className="flex flex-wrap gap-x-4 tabular-nums max-md:mt-3 max-md:-mr-10 md:contents">
                       {([[row.scores.wordsPerMinute || "–", "words/min"], [row.scores.fillerCount, "fillers"], [row.scores.pauses, "pauses"]] as const).map(([value, unit]) => (
                         <span key={unit} className="md:text-right"><span className="text-2xl leading-none font-bold text-(--brand)">{value}</span> <span className="text-sm text-muted-foreground md:sr-only">{unit}</span></span>
                       ))}
                     </p>
                   )}
                 </Link>
-                <div className="absolute top-3 right-2 flex gap-1 rounded-full hover:bg-accent focus-within:bg-accent">
-                  <RenameRecordingButton id={row.id} name={row.original_name} compact />
-                  <DeleteRecordingButton id={row.id} filePath={row.file_path} videoPaths={[row.video_path, row.pose_path]} name={row.original_name} compact onDeleted={() => leave(row.id)} />
+                <div className="absolute top-4 right-0">
+                  <RecordingMenu compact id={row.id} name={row.original_name} filePath={row.file_path} videoPaths={[row.video_path, row.pose_path]} onDeleted={() => leave(row.id)} />
                 </div>
               </li>
             );

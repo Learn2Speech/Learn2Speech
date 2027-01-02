@@ -35,7 +35,7 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
   const first = takes[0], last = takes[takes.length - 1];
 
   return (
-    <section aria-labelledby={id} className="mb-8 rounded-[1.75rem] bg-accent p-6 sm:p-9">
+    <section aria-labelledby={id} className="mb-16">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div className="flex items-center gap-1.5"><h2 id={id} className="text-2xl font-semibold">{KIND_TITLES[kind]}</h2><HelpTip topic="trend" /></div>
         <p className="text-sm text-muted-foreground tabular-nums">
@@ -68,7 +68,7 @@ export default function KindSection({ kind, takes }: { kind: TakeKind; takes: Ta
 
 function BestTake({ take, kind }: { take: Take | null; kind: TakeKind }) {
   return (
-    <div className="self-start rounded-[1.25rem] bg-background p-5 sm:p-6">
+    <div className="self-start rounded-[1.75rem] bg-accent p-5 sm:p-6">
       <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
         <Award className="size-4 text-(--brand)" aria-hidden="true" /> Best take
       </p>
@@ -82,7 +82,7 @@ function BestTake({ take, kind }: { take: Take | null; kind: TakeKind }) {
             {take.metrics.wordsPerMinute} words a minute{offPace(take) === 0 ? " (on target)" : ""}, {formatRate(fillerRate(take))} filler words
             and {formatRate(pauseRate(take))} long pauses a minute.
           </p>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 border-t pt-3 text-sm text-muted-foreground">
             Picked for the steadiest pace, fewest filler words and fewest long pauses a minute. Takes under 30 seconds don&apos;t count.
           </p>
         </>

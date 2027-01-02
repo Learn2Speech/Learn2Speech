@@ -4,6 +4,7 @@ import buildAudioPath from "@/lib/build-audio-path";
 import {uploadResumable} from "@/lib/resumable-upload";
 import {OFFLINE} from "@/lib/form-checks";
 import type {ImpromptuInfo} from "@/lib/impromptu/topics";
+import type {SpeechType} from "@/lib/topic/speech-types";
 
 // Thrown when the server can't evaluate the typed topic (keysmash, gibberish...). The recording is already
 // uploaded and still waiting, so the page can call analyzeRecording again with recordingId instead of re-uploading.
@@ -23,9 +24,9 @@ export class AnalyzeFailedError extends Error {
     }
 }
 
-// The optional extras sent with "Get feedback": a typed topic (lib/topic), a pasted script (lib/script),
+// The optional extras sent with "Get feedback": a typed topic and a picked kind of speech (lib/topic), a pasted script (lib/script),
 // and the earlier recording this take redoes (lib/redo). Impromptu runs send none of the first two.
-export type AnalyzeExtras = {topic?: string | null; script?: string | null; redoOf?: string | null};
+export type AnalyzeExtras = {topic?: string | null; speechType?: SpeechType | null; script?: string | null; redoOf?: string | null};
 
 // Asks the server to analyze a recording that is already saved.
 // Throws TopicRejectedError if the topic can't be evaluated, or an Error whose message is safe to show.
@@ -37,6 +38,7 @@ export async function analyzeRecording(id: string, extras: AnalyzeExtras = {}): 
             headers: {"content-type": "application/json"},
             body: JSON.stringify({
                 ...(extras.topic ? {topic: extras.topic} : {}),
+                ...(extras.speechType ? {speechType: extras.speechType} : {}),
                 ...(extras.script ? {script: extras.script} : {}),
                 ...(extras.redoOf ? {redoOf: extras.redoOf} : {}),
             }),

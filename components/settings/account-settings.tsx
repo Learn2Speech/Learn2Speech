@@ -39,21 +39,21 @@ export default function AccountSettings({ email, hasPassword, provider }: { emai
           {/* always there, so screen readers hear the message arrive */}
           <p role="status" className={changed ? "mt-1 text-sm font-medium" : undefined}>{changed}</p>
         </div>
-        {hasPassword && <Button variant="outline" onClick={() => { setChanged(""); show("password"); }} className="h-11 bg-background px-4">Change password</Button>}
+        {hasPassword && <Button variant="outline" onClick={() => { setChanged(""); show("password"); }} className="h-11 px-4">Change password</Button>}
       </div>
       <div className={ROW}>
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-medium">Log out on all devices</p>
           <p className="text-sm text-muted-foreground">For when you left yourself logged in somewhere, like a school computer.</p>
         </div>
-        <Button variant="outline" onClick={() => show("everywhere")} className="h-11 bg-background px-4">Log out everywhere</Button>
+        <Button variant="outline" onClick={() => show("everywhere")} className="h-11 px-4">Log out everywhere</Button>
       </div>
       <div className={ROW}>
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-medium">Delete account</p>
           <p className="text-sm text-muted-foreground">Removes your account and every recording for good.</p>
         </div>
-        <Button variant="destructive" onClick={() => show("delete")} className="h-11 bg-background px-4 dark:bg-background">Delete account</Button>
+        <Button variant="destructive" onClick={() => show("delete")} className="h-11 px-4">Delete account</Button>
       </div>
       <PasswordDialog key={`password-${opened}`} open={open === "password"} email={email} onClose={close} onDone={(text) => { setChanged(text); close(); }} />
       <EverywhereDialog key={`everywhere-${opened}`} open={open === "everywhere"} onClose={close} />

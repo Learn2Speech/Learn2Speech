@@ -14,7 +14,8 @@
 //                   so the feedback can also judge staying on topic, structure and use of time.
 //
 // Extras on this page (each lives in its own folder):
-//   components/topic       - the typed topic and its popups (free practice)
+//   components/topic       - the typed topic, its popups and the kind of speech (free practice)
+//   components/record/practice-options - the "Options" drawer: everything not needed before pressing Record
 //   components/script      - a pasted script, compared with what you said (free practice)
 //   components/live-fillers - the optional live filler counter while recording (both modes)
 //   components/redo        - /record?redo=<id>: record an earlier speech again, then compare the two takes
@@ -23,17 +24,17 @@ import VoiceRays from "@/components/voice-rays";
 import {reducedMotion} from "@/components/motion";
 import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from "react";
 import {setSetting, useSetting} from "@/components/settings/use-setting";
-import {CalendarDays, CircleHelp, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
+import {CalendarDays, Mic, Minus, Plus, Shuffle, Square, Trash2} from "lucide-react";
 import {AuthMessage} from "@/components/auth/auth-card";
 import PageHeader from "@/components/page-header";
 import SwitchToggle from "@/components/ui/switch-toggle";
 import PracticeSwitch from "@/components/practice-switch";
 import {Button} from "@/components/ui/button";
 import Waiting from "@/components/upload/waiting";
-import TopicBar from "@/components/topic/topic-bar";
-import ScriptBar from "@/components/script/script-bar";
+import SpeechSetup from "@/components/topic/speech-setup";
+import ScriptBar, {ScriptReader} from "@/components/script/script-bar";
 import {useScript} from "@/components/script/use-script";
-import LiveFillerToggle from "@/components/live-fillers/live-filler-toggle";
+import LiveFillerToggle, {LiveFillerOn} from "@/components/live-fillers/live-filler-toggle";
 import LiveFillerCounter from "@/components/live-fillers/live-filler-counter";
 import {useLiveFillers} from "@/components/live-fillers/use-live-fillers";
 import RedoBanner from "@/components/redo/redo-banner";
@@ -41,7 +42,8 @@ import {useRedo} from "@/components/redo/use-redo";
 import FilePreview from "@/components/practice/file-preview";
 import {useLeaveWarning} from "@/components/leave-page";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
-import VolumeBars from "@/components/record/volume-bars";
+import VolumeBars, {RestingBars} from "@/components/record/volume-bars";
+import PracticeOptions from "@/components/record/practice-options";
 import MicCheck from "@/components/record/mic-check";
 import {micProblem, MicPermissionNote, useMicPermission} from "@/components/record/mic-permission";
 import {useImpromptuIntro} from "@/components/impromptu/impromptu-intro";
@@ -50,7 +52,7 @@ import {useToday} from "@/components/daily/use-today";
 import {DAILY_LENGTH, dailyTopic} from "@/lib/daily/daily-topic";
 import {formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, randomTopic, type ImpromptuInfo, type SpeechLength} from "@/lib/impromptu/topics";
 import {holdSounds, playSound} from "@/components/ui-sounds";
-import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
+import {LimitReached, RunsLow, useUsage} from "@/components/usage/runs-left";
 import {cn} from "@/lib/utils";
 import {useSpaceShortcut} from "@/components/record/use-space-shortcut";
 import QaAsk from "@/components/qa/qa-ask";
@@ -123,10 +125,12 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
     // /record?memorize=1 brings the script from Memorize mode, folded away so the take is from memory
     const fromMemory = useMemorizeScript();
     const scriptFlow = useScript(earlier ? earlier.script : fromMemory ?? undefined);
+    const fromMemoryNow = Boolean(fromMemory) && scriptFlow.script === fromMemory;
     // the typed topic, its popups, and the "Get feedback" step (impromptu takes ignore the typed topic and script)
     const topicFlow = useGetFeedback({
         file, impromptu: take, script: scriptFlow.script, redoOf: earlier?.id ?? null,
         redoTopic: earlier && !earlier.impromptu ? earlier.topic : undefined,
+        redoType: earlier && !earlier.impromptu ? earlier.speechType : undefined,
         setBusy, setMessage, onSent: clearTake,
     });
     // impromptu: the "how it works" popup, shown once per device and again from its button
@@ -354,23 +358,19 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
             {topicFlow.dialogs}
             {scriptFlow.dialog}
             <PracticeSwitch current={impromptuMode ? "/impromptu" : "/record"} />
-            <div className="flex items-start justify-between gap-x-6 max-sm:flex-col">
-                <PageHeader title={impromptuMode ? "Impromptu speaking" : "Record a practice run"} />
-                {impromptuMode && (
-                    <Button variant="ghost" onClick={intro.show} disabled={active} data-impromptu-help className="h-10 shrink-0 max-sm:-ml-3 max-sm:-mt-6 max-sm:mb-3">
-                        <CircleHelp /> How impromptu works
-                    </Button>
-                )}
-            </div>
+            <PageHeader title={impromptuMode ? "Impromptu speaking" : "Record a practice run"} />
             {/* While it's saving and analyzing, the recorder is swapped for the same waiting screen as Upload */}
             {busy && file ? (
                 <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
-                // the stage in the middle (topic, clock, one button), and the settings in a column beside it
-                <div className="grid gap-6 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
-                    <div className="flex min-w-0 flex-col items-center justify-center gap-5 text-center sm:gap-6">
+                // one column: what the speech is, the clock with your voice level, one button. The rest is in Options.
+                    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col items-center justify-center gap-5 text-center sm:gap-6">
                         {usage?.blocked && !active && <LimitReached usage={usage} />}
                         {redoFlow.redo && <div className="w-full text-left"><RedoBanner redo={redoFlow.redo} onCancel={redoFlow.cancel} locked={active} /></div>}
+                        {!impromptuMode && (!file || active) && (
+                            <SpeechSetup topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic}
+                                speechType={topicFlow.speechType} onSpeechType={topicFlow.setSpeechType} locked={active} />
+                        )}
                         {impromptuMode && (
                             <ImpromptuTopic topic={topic} drawn={!!pickedTopic} onNewTopic={newTopic} locked={active}
                                 day={todays ? today : null} isToday={!!todays && topic === todays} onToday={todaysTopic} />
@@ -395,6 +395,8 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                                 {impromptuMode && phase === "idle" && !file ? formatClock(length) : clock}
                                             </span>
                                         </p>
+                                        {/* before recording: the bars at rest, so you know where your voice will show */}
+                                        {!impromptuMode && phase === "idle" && !file && <RestingBars />}
                                         {recording && stream && <VolumeBars stream={stream} onQuiet={setQuiet}
                                             onLevel={(level) => { if (rays.current && !reducedMotion()) rays.current.style.transform = `scale(${1 + level * 0.12})`; }} />}
                                     </Dial>
@@ -410,6 +412,9 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                     <div ref={bringIntoView} className="w-full max-w-lg scroll-mb-28 space-y-4 text-left">
                                         <FilePreview file={file} label="Your recording" />
                                         {topicFlow.nameField}
+                                        {/* still changeable after speaking: it's only used when you ask for feedback */}
+                                        {!impromptuMode && <SpeechSetup topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic}
+                                            speechType={topicFlow.speechType} onSpeechType={topicFlow.setSpeechType} />}
                                         <Button onClick={() => topicFlow.getFeedback()} disabled={busy} className="h-12 w-full text-base">
                                             {busy ? "Working..." : "Get feedback"}
                                         </Button>
@@ -430,11 +435,6 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                                 className={file ? "h-11" : "h-14 px-8 text-lg"}>
                                                 <Mic /> {file ? "Record again" : impromptuMode && thinkFirst ? "Start: 30 seconds to think" : "Start recording"}
                                             </Button>
-                                            {!file && (
-                                                <Button variant="ghost" onClick={() => setMicOpen(true)} disabled={busy} className="h-14 px-5 text-base">
-                                                    Check mic
-                                                </Button>
-                                            )}
                                             {/* nothing has left the device yet, so deleting just forgets the take */}
                                             {file && (
                                                 <Button variant="ghost" onClick={() => { setMessage(""); clearTake(); }} disabled={busy} className="h-11">
@@ -442,9 +442,46 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                                 </Button>
                                             )}
                                         </div>
-                                        {!file && space.enabled && <p className="text-sm text-muted-foreground pointer-coarse:hidden">or press <Kbd>Space</Kbd></p>}
                                         <MicPermissionNote state={micPermission} />
+                                        <RunsLow usage={usage} />
                                         <QaAsk />
+                                        <LiveFillerOn live={live} />
+                                        {impromptuMode && !file && (
+                                            <LengthStepper length={length} onLength={(l) => { setLength(l); setSetting("speech_length", String(l)); clearTake(); }} />
+                                        )}
+                                        <PracticeOptions usage={usage} disabled={busy}
+                                            on={<>{impromptuMode && timeSignals && <span>Time signals on </span>}{!file && space.enabled && <span className="pointer-coarse:hidden"><Kbd>Space</Kbd> also starts recording</span>}</>}>
+                                            {(leaveTo) => (
+                                                <>
+                                                    {impromptuMode ? (
+                                                        <>
+                                                            <SwitchToggle on={thinkFirst} onChange={(on) => setSetting("think_first", on ? "on" : "off")} label="30 seconds to think first" className="w-full text-left text-base" />
+                                                            <div className="flex items-center gap-2">
+                                                                <SwitchToggle on={timeSignals} onChange={(on) => setSetting("time_signals", on ? "on" : "off")} label="Time signals" className="text-left text-base" />
+                                                                <HelpTip topic="signals" />
+                                                            </div>
+                                                        </>
+                                                    ) : (
+                                                        <ScriptBar script={scriptFlow.script} onEdit={leaveTo(scriptFlow.edit)} onRemove={scriptFlow.remove} fromMemory={fromMemoryNow} />
+                                                    )}
+                                                    <LiveFillerToggle live={live} locked={busy} />
+                                                    <SwitchToggle on={space.enabled} onChange={(on) => setSetting("space_shortcut", on ? "on" : "off")} label="Space bar starts and stops recording" className="w-full text-left text-base pointer-coarse:hidden" />
+                                                    <div className="flex items-center justify-between gap-4">
+                                                        <div>
+                                                            <p className="font-medium">Microphone</p>
+                                                            <p className="text-sm text-muted-foreground">Test it before you start. Nothing is saved.</p>
+                                                        </div>
+                                                        <Button variant="outline" onClick={leaveTo(() => setMicOpen(true))} className="h-11 shrink-0 px-4">Test</Button>
+                                                    </div>
+                                                    {impromptuMode && (
+                                                        <div className="flex items-center justify-between gap-4">
+                                                            <p className="font-medium">How impromptu works</p>
+                                                            <Button variant="outline" onClick={leaveTo(intro.show)} className="h-11 shrink-0 px-4">Show me</Button>
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )}
+                                        </PracticeOptions>
                                     </div>
                                 ) : (
                                     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
@@ -454,26 +491,14 @@ export default function PracticeRecorder({mode}: {mode: Mode}) {
                                         {space.enabled && <p className="text-sm text-muted-foreground pointer-coarse:hidden">or press <Kbd>Space</Kbd></p>}
                                     </div>
                                 )}
+                                {/* a script you're reading from stays within reach while you speak (never one you're saying from memory) */}
+                                {!impromptuMode && scriptFlow.script && !fromMemoryNow && (!file || active) && <ScriptReader script={scriptFlow.script} />}
+                                {!impromptuMode && fromMemoryNow && !file && <p className="text-sm text-muted-foreground">Saying your script from memory</p>}
                                 {(recording || (file && !active)) && <LiveFillerCounter live={live} recording={recording} />}
                             </>
                         )}
                         {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
                     </div>
-                    {(!impromptuMode || topic) && (
-                        <section aria-label="Settings" className="flex flex-col gap-5">
-                            {phase === "idle" && usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
-                            {impromptuMode && !active && (
-                                <ImpromptuSettings length={length} thinkFirst={thinkFirst} timeSignals={timeSignals}
-                                    onTimeSignals={(on) => setSetting("time_signals", on ? "on" : "off")}
-                                    onLength={(l) => { setLength(l); setSetting("speech_length", String(l)); clearTake(); }}
-                                    onThinkFirst={(on) => setSetting("think_first", on ? "on" : "off")} />
-                            )}
-                            {!impromptuMode && <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} locked={active} />}
-                            {!impromptuMode && <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} locked={active} fromMemory={Boolean(fromMemory) && scriptFlow.script === fromMemory} />}
-                            {phase === "idle" && <LiveFillerToggle live={live} locked={busy} />}
-                        </section>
-                    )}
-                </div>
             )}
         </main>
     );
@@ -491,7 +516,7 @@ const RING: Record<DialTone, string> = { calm: "stroke-teal-mark", soon: "stroke
 
 function Dial({rays, tone, progress, small, idle, children}: {rays: React.Ref<SVGSVGElement>; tone: DialTone; progress: number; small: boolean; idle: boolean; children: React.ReactNode}) {
     return (
-        <div className={cn("on-teal relative flex flex-col items-center justify-center gap-2 rounded-full transition-colors duration-200", tone === "over" ? "bg-destructive text-white" : "bg-teal", small ? "size-36" : idle ? "my-4 size-36 sm:my-8 sm:size-44" : "my-6 size-44 sm:my-10 sm:size-64")}>
+        <div className={cn("on-teal press relative flex flex-col items-center justify-center gap-2 rounded-full transition-colors duration-200", tone === "over" ? "bg-destructive text-white" : "bg-teal", small ? "size-36" : idle ? "my-4 size-36 sm:my-8 sm:size-44" : "my-6 size-44 sm:my-10 sm:size-64")}>
             {!small && <VoiceRays ref={rays} className={tone === "over" ? "stroke-destructive/50" : ""} />}
             <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 -rotate-90 fill-none" strokeWidth={3} strokeLinecap="round">
                 <circle cx="50" cy="50" r="46" className="stroke-foreground/15" />
@@ -548,19 +573,13 @@ function ImpromptuTopic({topic, drawn, onNewTopic, locked, day, isToday, onToday
     );
 }
 
-// The impromptu choices beside the clock: your own length, 0:30 to 5:00 in 15-second steps (the clock shows it too),
-// whether to take 30 seconds to think first, and whether to show time cards while speaking
-function ImpromptuSettings({length, onLength, thinkFirst, onThinkFirst, timeSignals, onTimeSignals}: {
+// Impromptu's own length, 0:30 to 5:00 in 15-second steps (the clock shows it too)
+function LengthStepper({length, onLength}: {
     length: SpeechLength;
     onLength: (l: SpeechLength) => void;
-    thinkFirst: boolean;
-    onThinkFirst: (on: boolean) => void;
-    timeSignals: boolean;
-    onTimeSignals: (on: boolean) => void;
 }) {
     return (
-        <>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 <p id="speech-length" className="font-medium">Speech length</p>
                 <div role="group" aria-labelledby="speech-length" className="inline-flex items-center rounded-full bg-accent p-1">
                     <button type="button" onClick={() => onLength(length - LENGTH_STEP)} disabled={length <= MIN_LENGTH}
@@ -570,11 +589,5 @@ function ImpromptuSettings({length, onLength, thinkFirst, onThinkFirst, timeSign
                         data-sound="tick" data-pitch={length / MAX_LENGTH} aria-label="15 seconds longer" className={STEP_CLASS}><Plus className="size-4" /></button>
                 </div>
             </div>
-            <SwitchToggle on={thinkFirst} onChange={onThinkFirst} label="30 seconds to think first" className="text-left text-base" />
-            <div className="flex items-center gap-2">
-                <SwitchToggle on={timeSignals} onChange={onTimeSignals} label="Time signals" className="text-left text-base" />
-                <HelpTip topic="signals" />
-            </div>
-        </>
     );
 }

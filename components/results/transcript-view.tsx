@@ -112,7 +112,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="text-2xl font-semibold">Transcript</h2>
           <CopyTranscriptButton text={transcript.text} />
-          <Button variant="outline" onClick={download} className="print:hidden"><Download /> Download .txt</Button>
+          <Button variant="ghost" onClick={download} className="h-11 px-4 print:hidden"><Download /> Download .txt</Button>
         </div>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
@@ -136,7 +136,7 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
           {status === "ready" ? (
             <>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <Button onClick={toggle} data-sound={playing ? "stop" : "start"} className="h-11 w-28 shrink-0 px-4">
+                <Button variant="outline" onClick={toggle} data-sound={playing ? "stop" : "start"} className="h-11 w-28 shrink-0 px-4">
                   {playing ? <><Pause /> Pause</> : <><Play /> Play</>}
                 </Button>
                 <span className="w-24 shrink-0 text-sm tabular-nums">
@@ -181,11 +181,11 @@ export default function TranscriptView({ transcript, metrics, recordingId, name,
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 print:hidden">
           <label htmlFor="transcript-search" className="sr-only">Search the transcript</label>
           <div className="relative w-full max-w-xs">
-            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="transcript-search" type="search" placeholder="Search the transcript" value={query} autoComplete="off"
               onChange={(e) => { setQuery(e.target.value); setActive(0); }}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); } }}
-              className="h-11 pl-9 text-base" />
+              className="rounded-full pl-10" />
           </div>
           {query.trim() && (
             <>

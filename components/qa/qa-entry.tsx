@@ -33,9 +33,9 @@ export default function QaEntry({ recordingId, active, done, flags, left }: {
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         {active ? (
-          <Link href={href} className={buttonVariants({ className: "h-12 px-6 text-base" })}><Play /> Resume questions</Link>
+          <Link href={href} className={buttonVariants({ variant: "outline", className: "h-12 bg-background px-6 text-base" })}><Play /> Resume questions</Link>
         ) : canStart ? (
-          <Link href={href} className={buttonVariants({ className: "h-12 px-6 text-base" })}><Mic /> Start questions</Link>
+          <Link href={href} className={buttonVariants({ variant: "outline", className: "h-12 bg-background px-6 text-base" })}><Mic /> Start questions</Link>
         ) : null}
         {last && (
           <Link href={`${href}?round=${last.id}`} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 bg-background px-6" })}>
@@ -55,9 +55,9 @@ export default function QaEntry({ recordingId, active, done, flags, left }: {
       {flags.length > 0 && (
         <div className="mt-8">
           <h3 className="text-lg font-semibold">Flagged to practice</h3>
-          <ul className="mt-3 space-y-3">
+          <ul className="rows mt-4">
             {flags.map((f) => (
-              <li key={f.id} className="rounded-[1.25rem] bg-background p-4 sm:p-5">
+              <li key={f.id}>
                 <div className="flex items-start gap-2">
                   <p dir="auto" className="min-w-0 flex-1 font-medium">{f.question}</p>
                   <RemoveFlagButton flagId={f.id} question={f.question} />

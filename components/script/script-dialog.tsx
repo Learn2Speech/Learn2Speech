@@ -3,6 +3,7 @@
 // Styled like the topic popup (components/topic/topic-dialog.tsx), a bit wider for the text box.
 import {useState} from "react";
 import {Button} from "@/components/ui/button";
+import {toOptionsButton} from "@/components/record/practice-options";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import CharacterCount from "@/components/ui/character-count";
 import {Label} from "@/components/ui/label";
@@ -19,7 +20,8 @@ export default function ScriptDialog({open, initial, onSave, onDismiss, descript
     return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) onDismiss(); }}>
             <DialogContent showCloseButton={false}
-                className="gap-6 rounded-[1.75rem] p-6 ring-border sm:p-8 sm:max-w-2xl">
+                finalFocus={toOptionsButton}
+                className="gap-6 rounded-[1.75rem] p-6 sm:p-8 sm:max-w-2xl">
                 {/* its own component, so the text starts fresh each time the popup opens */}
                 <ScriptForm initial={initial} onSave={onSave} onCancel={onDismiss} description={description} />
             </DialogContent>
