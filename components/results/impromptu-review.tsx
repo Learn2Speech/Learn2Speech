@@ -35,7 +35,7 @@ function Part({ label, ok }: { label: string; ok: boolean }) {
 
 function Row({ title, detail, check, children }: { title: string; detail?: string; check: ImpromptuCheck; children?: React.ReactNode }) {
   return (
-    <li className="py-5">
+    <li>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-lg font-semibold">
           {title}
@@ -64,7 +64,7 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
         <h2 className="mt-1 text-2xl leading-[1.25] font-semibold sm:text-3xl">{topic}</h2>
       </div>
       {review ? (
-        <ul className="space-y-1">
+        <ul className="rows">
           <Row title="Stayed on topic" check={review.onTopic} />
           <Row title="Structure" check={review.structure}>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
@@ -77,7 +77,7 @@ export default function ImpromptuReview({ topic, targetSeconds, durationMs, revi
         </ul>
       ) : (
         // the feedback came back without the impromptu section (rare): still show the timing we know
-        <p className="rounded-[1.75rem] bg-accent p-5 text-muted-foreground">
+        <p className="text-lg text-muted-foreground">
           You spoke for {formatClock(durationMs / 1000)} of {formatClock(targetSeconds)}{time ? `: ${time.phrase}` : ""}. The topic and structure check wasn&apos;t available for this run.
         </p>
       )}

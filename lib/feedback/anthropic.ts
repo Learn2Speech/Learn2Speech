@@ -176,12 +176,13 @@ export function parseFeedback(text: string, expectImpromptu = false, topic: Topi
     }
     if (topic) {
         feedback.topic = {topic: topic.topic, speechType: topic.speechType, tips: []};
-        const section = (data as {topicReview?: unknown}).topicReview;
+        // only a typed topic has its own section; a kind of speech picked by hand just sets the pace target
+        const section = topic.topic ? (data as {topicReview?: unknown}).topicReview : null;
         if (isTopicSection(section)) {
             const s = section as {onTopic?: {rating: ImpromptuReview["onTopic"]["rating"]; comment: string}; tips: string[]};
             feedback.topic.tips = [...s.tips];
             if (s.onTopic) feedback.topic.onTopic = {rating: s.onTopic.rating, comment: s.onTopic.comment};
-        } else {
+        } else if (topic.topic) {
             console.error("Claude's reply was missing a valid topic section; saving the topic without tips.");
         }
     }

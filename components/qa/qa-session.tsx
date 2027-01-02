@@ -571,7 +571,7 @@ function Setup({ topic, interview, difficulty, setDifficulty, count, setCount, s
         {/* phones use the Voice button in the top bar, so Start stays on the first screen */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:hidden">
           <p><span className="text-sm font-medium">Coach&apos;s voice</span><span className="block text-muted-foreground">{voiceName}</span></p>
-          <Button variant="outline" className="border-foreground/30!" onClick={onVoice}><AudioLines /> Change</Button>
+          <Button variant="outline" className="h-11 bg-background px-4" onClick={onVoice}><AudioLines /> Change</Button>
         </div>
         <p className="text-sm">
           {interview ? `Today: ${left.answersLeft} answers left. Each answer and each second try uses one.`
@@ -668,24 +668,24 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
   const checks = checksFor(useContext(KindContext));
   const quote = view.said && view.better ? view.said : null;
   return (
-    <div className="space-y-5" aria-busy={!done}>
+    <div className="space-y-8" aria-busy={!done}>
       <div ref={boxRef} tabIndex={-1} className="say bubble from-coach bg-accent p-6 outline-none sm:p-8">
         <p className="text-xl leading-snug font-semibold">{view.reaction}</p>
       </div>
 
       {answer.transcript && (
-        <details className="group rounded-[1.75rem] bg-accent px-6 py-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <details className="group border-y py-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl min-h-11 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             What you said <ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <p dir="auto" className="mt-3 leading-relaxed text-muted-foreground"><Highlight text={answer.transcript} part={quote} /></p>
         </details>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <section className="rounded-[1.75rem] bg-accent p-6">
+      <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <section>
           <h2 className="text-lg font-semibold">How it went</h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="rows mt-4">
             {SCORE_PARTS.map(([part, label]) => (
               <li key={part} className="flex items-center justify-between gap-3"><span>{label}</span>{view[part] ? <Rating rating={view[part]} /> : <Pending />}</li>
             ))}
@@ -696,7 +696,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
             </p>
           )}
         </section>
-        <section className="rounded-[1.75rem] bg-accent p-6">
+        <section>
           <h2 className="text-lg font-semibold">Answer checklist</h2>
           <ul className="mt-3 space-y-2">
             {checks.map((c) => <Tick key={c.key} met={view.checklist?.[c.key]} label={c.label} />)}
@@ -705,12 +705,12 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
         </section>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <section className="rounded-[1.75rem] bg-accent p-6">
+      <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <section>
           <h2 className="text-lg font-semibold">What worked</h2>
           <p className="mt-2">{view.wentWell || <Pending />}</p>
         </section>
-        <section className="rounded-[1.75rem] bg-accent p-6">
+        <section>
           <h2 className="text-lg font-semibold">Fix this first</h2>
           <p className="mt-2">{view.tip || <Pending />}</p>
           {view.said && (
@@ -730,7 +730,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
         <ModelParts model={view.model} stronger={view.stronger} />
       </section>
 
-      <section className="rounded-[1.75rem] border border-foreground/15 p-6">
+      <section>
         <h2 className="text-lg font-semibold">Practice this</h2>
         <p className="mt-2">{view.next || (done ? "Answer it again out loud, using the model answer's four parts in your own words." : <Pending />)}</p>
       </section>
@@ -753,7 +753,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
 function Highlight({ text, part }: { text: string; part: string | null }) {
   const at = part ? text.toLowerCase().indexOf(part.toLowerCase()) : -1;
   if (!part || at === -1) return <>{text}</>;
-  return <>{text.slice(0, at)}<mark className="rounded bg-primary/15 px-0.5 text-foreground">{text.slice(at, at + part.length)}</mark>{text.slice(at + part.length)}</>;
+  return <>{text.slice(0, at)}<mark className="rounded-full bg-highlight/30 px-1 text-foreground">{text.slice(at, at + part.length)}</mark>{text.slice(at + part.length)}</>;
 }
 
 function Summary({ round, answers, flagged, onFlag, exitHref, voice, canStart, canFlagged, onNew, onFlagged, focusRef }: {
@@ -791,14 +791,14 @@ function Summary({ round, answers, flagged, onFlag, exitHref, voice, canStart, c
       )}
 
       {summary.checks.length > 0 && (
-        <section className="rounded-[1.75rem] bg-accent p-6 sm:p-8">
+        <section>
           <h2 className="text-xl font-semibold">Answer checklist, this round</h2>
           <p className="mt-1 text-sm text-muted-foreground">How many answers did each one. Weakest first.</p>
           <ul className="mt-4 space-y-3">
             {summary.checks.map((c) => (
               <li key={c.key}>
                 <div className="flex items-baseline justify-between gap-3"><span>{c.label}</span><span className="text-sm font-semibold tabular-nums">{c.met} of {c.of}</span></div>
-                <div className="mt-1 h-2 rounded-full bg-background" aria-hidden="true">
+                <div className="mt-1 h-2 rounded-full bg-foreground/10" aria-hidden="true">
                   <div className="h-2 rounded-full bg-(--teal-mark)" style={{ width: `${(c.met / c.of) * 100}%` }} />
                 </div>
               </li>
@@ -808,9 +808,9 @@ function Summary({ round, answers, flagged, onFlag, exitHref, voice, canStart, c
       )}
 
       {summary.answered > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-3">
           {summary.parts.map((p) => (
-            <li key={p.part} className="rounded-[1.75rem] bg-accent p-5">
+            <li key={p.part}>
               <p className="font-semibold">{p.label}</p>
               <p className="mt-1 text-sm text-muted-foreground">{p.strong} strong · {p.okay} okay · {p.weak} needs work</p>
             </li>
@@ -821,15 +821,15 @@ function Summary({ round, answers, flagged, onFlag, exitHref, voice, canStart, c
       <section>
         <h2 className="text-xl font-semibold">Every answer</h2>
         <p className="mt-1 text-sm text-muted-foreground">Open one to see what you said, what to fix and its model answer.</p>
-        <ol className="mt-4 space-y-3">
+        <ol className="rows mt-4">
           {round.questions.map((q, i) => {
             const a = latest.get(i);
             const e = a?.evaluation;
             return (
-              <li key={i} className="rounded-[1.75rem] bg-accent">
+              <li key={i}>
                 {a && e ? (
                   <details className="group">
-                    <summary className="cursor-pointer list-none rounded-[1.75rem] p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-6">
+                    <summary className="cursor-pointer list-none rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                       <span className="flex items-start justify-between gap-3">
                         <span dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</span>
                         <ChevronDown className="mt-0.5 size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -838,7 +838,7 @@ function Summary({ round, answers, flagged, onFlag, exitHref, voice, canStart, c
                         {SCORE_PARTS.map(([part, label]) => <span key={part} className="flex items-center gap-1.5 text-sm"><span className="sr-only">{label}:</span><Rating rating={e[part]} /></span>)}
                       </span>
                     </summary>
-                    <div className="space-y-4 px-5 pb-5 sm:px-6 sm:pb-6">
+                    <div className="space-y-4 pt-4">
                       {a.transcript && <p className="leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">You said: </span><Highlight text={a.transcript} part={e.fixLine?.said ?? null} /></p>}
                       {e.wentWell && <p><span className="font-semibold">What worked: </span>{e.wentWell}</p>}
                       <p><span className="font-semibold">Fix this first: </span>{e.tip}</p>
@@ -857,7 +857,7 @@ function Summary({ round, answers, flagged, onFlag, exitHref, voice, canStart, c
                     </div>
                   </details>
                 ) : (
-                  <div className="p-5 sm:p-6">
+                  <div>
                     <p dir="auto" className="font-medium"><span className="text-muted-foreground">{i + 1}.</span> {q.text}</p>
                     <p className="mt-2 text-sm text-muted-foreground">Skipped</p>
                   </div>

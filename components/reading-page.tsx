@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { TIP_GROUPS } from "@/components/nav-links";
 
-const LINK = "block rounded-full px-4 py-1.5 leading-snug text-muted-foreground transition-colors outline-none hover:bg-foreground/7 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
+const LINK = "block rounded-full px-4 py-1.5 pointer-coarse:py-3 leading-snug text-muted-foreground transition-colors outline-none hover:bg-foreground/7 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
 
 type Section = { heading: string; body?: string; points?: string[]; id?: string };
 
@@ -60,10 +60,10 @@ export default function ReadingPage({ title, updated, sections, tipPage, childre
       <div>
         <h1 className="text-4xl leading-[1.02] font-bold sm:text-5xl">{title}</h1>
         <p className="mt-3 text-muted-foreground">{updated}</p>
-        <div className="mt-10 space-y-12">
+        <div className="mt-12 space-y-14">
           {sections.map((s) => (
             <section key={s.heading} id={s.id ?? slug(s.heading)}>
-              <h2 className="mb-2 text-2xl font-semibold">{s.heading}</h2>
+              <h2 className="mb-3 text-2xl font-semibold">{s.heading}</h2>
               {s.body && <p className="leading-relaxed text-muted-foreground">{s.body}</p>}
               {s.points && (
                 <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground marker:text-brand">

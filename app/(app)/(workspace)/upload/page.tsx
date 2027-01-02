@@ -11,13 +11,14 @@ import {AuthMessage} from "@/components/auth/auth-card";
 import Waiting from "@/components/upload/waiting";
 import PageHeader from "@/components/page-header";
 import PracticeSwitch from "@/components/practice-switch";
-import TopicBar from "@/components/topic/topic-bar";
+import SpeechSetup from "@/components/topic/speech-setup";
+import PracticeOptions from "@/components/record/practice-options";
 import ScriptBar from "@/components/script/script-bar";
 import {useScript} from "@/components/script/use-script";
 import FilePreview from "@/components/practice/file-preview";
 import {useLeaveWarning} from "@/components/leave-page";
 import {useGetFeedback} from "@/components/practice/use-get-feedback";
-import {LimitReached, RunsBar, useUsage} from "@/components/usage/runs-left";
+import {LimitReached, RunsLow, useUsage} from "@/components/usage/runs-left";
 import {playSound} from "@/components/ui-sounds";
 import {Button} from "@/components/ui/button";
 import QaAsk from "@/components/qa/qa-ask";
@@ -57,13 +58,12 @@ export default function UploadPage() {
             {busy && file ? (
                 <Waiting stage={working ? 1 : 0} fileName={file.name} progress={topicFlow.progress} />
             ) : (
-                // the file picker fills the middle; settings and help sit in a column beside it
-                <div className="grid gap-6 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
-                <form onSubmit={handleUpload} className="flex min-w-0 flex-col gap-5">
+                // one column: the file, then what the speech is, then one button. The rest is in Options.
+                <form onSubmit={handleUpload} className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-5">
                     {usage?.blocked && <LimitReached usage={usage} />}
                     {/* the whole dashed box is the label, so clicking anywhere in it opens the file picker */}
                     <label htmlFor="audio"
-                        className={`${file ? "min-h-48" : "min-h-64 flex-1 sm:min-h-96"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
+                        className={`${file ? "min-h-40" : "min-h-56 flex-1 sm:min-h-72"} flex cursor-pointer py-8 flex-col items-center justify-center bubble from-you gap-5 bg-accent px-6 text-center transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_5%)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50`}>
                         <span className="relative m-4 flex size-20 items-center justify-center rounded-full bg-teal text-teal-foreground dark:bg-teal-mark dark:text-background">
                             <VoiceRays />
                             {file ? <FileAudio className="size-9" /> : <UploadIcon className="size-9" />}
@@ -100,19 +100,21 @@ export default function UploadPage() {
                         </div>
                     )}
                     {file && topicFlow.nameField}
+                    <SpeechSetup topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic}
+                        speechType={topicFlow.speechType} onSpeechType={topicFlow.setSpeechType} />
                     {message && !working && <AuthMessage kind="error">{message}</AuthMessage>}
                     <QaAsk />
                     <Button type="submit" disabled={!file} size="lg" className="h-12 w-full text-base">
                         Upload and analyze
                     </Button>
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <PracticeOptions usage={usage} on={scriptFlow.script ? "Script added" : null}>
+                            {(leaveTo) => <ScriptBar script={scriptFlow.script} onEdit={leaveTo(scriptFlow.edit)} onRemove={scriptFlow.remove} />}
+                        </PracticeOptions>
+                        <RunsLow usage={usage} />
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /> Only you can see your recordings.</p>
+                    </div>
                 </form>
-                <section aria-label="Settings" className="flex flex-col gap-5">
-                    {usage !== null && !usage?.blocked && <RunsBar usage={usage} />}
-                    <TopicBar topic={topicFlow.topic} onChange={topicFlow.ask} onRemove={topicFlow.removeTopic} />
-                    <ScriptBar script={scriptFlow.script} onEdit={scriptFlow.edit} onRemove={scriptFlow.remove} />
-                    <p className="flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /> Only you can see your recordings.</p>
-                </section>
-                </div>
             )}
         </main>
     );

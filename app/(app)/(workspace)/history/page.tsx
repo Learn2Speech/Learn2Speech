@@ -78,8 +78,8 @@ async function RecordingsList() {
                 {(chartStart || allFinished.length >= 2) && <ChartReset chartStart={chartStart} hiddenCount={allFinished.length - finished.length} />}
             </div>}>
             <ProgressChart points={points} className="mb-0" />
+            {showImpromptu && <ProgressChart points={impromptuPoints} title="Impromptu progress" className="mt-8 mb-0" />}
         </PinnableChart>
-        {showImpromptu && <ProgressChart points={impromptuPoints} title="Impromptu progress" />}
         <HistoryList rows={data.map(listRow)} duplicates={[...duplicates]} />
         </>
     );
@@ -91,7 +91,7 @@ function listRow({ metrics, feedback, ...row }: Row): HistoryRow {
         ...row,
         scores: metrics && feedback ? { wordsPerMinute: metrics.wordsPerMinute, fillerCount: metrics.fillerCount, pauses: metrics.pauses.length } : null,
         summary: feedback?.summary ?? null,
-        typedTopic: feedback?.topic?.topic ?? null,
+        typedTopic: feedback?.topic?.topic || null,
         redo: Boolean(feedback?.redoOf),
         script: Boolean(feedback?.script),
     }
@@ -100,8 +100,8 @@ function listRow({ metrics, feedback, ...row }: Row): HistoryRow {
 // Gray placeholder rows shown while the list loads, shaped like the real rows.
 function ListSkeleton() {
     return (
-        <div className="space-y-3">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-[1.75rem]" />)}
+        <div className="rows">
+            {[0, 1, 2, 3].map((i) => <div key={i}><Skeleton className="h-20 w-full rounded-[1.25rem]" /></div>)}
         </div>
     );
 }

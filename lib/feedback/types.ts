@@ -30,10 +30,10 @@ export type ImpromptuReview = {
   timeUse: ImpromptuCheck; // rating worked out in code from the length; Claude writes the comment
 };
 
-// Extra feedback for runs where the speaker typed a topic (lib/topic). topic and speechType are filled in
+// Extra feedback for runs where the speaker typed a topic, or picked a kind of speech (lib/topic). topic and speechType are filled in
 // by our code from the checked topic; onTopic and tips come from Claude.
 export type TopicReview = {
-  topic: string; // what the speaker typed, cleaned (lib/topic/check-topic.ts)
+  topic: string; // what the speaker typed, cleaned (lib/topic/check-topic.ts); "" when they only picked a kind of speech
   speechType: SpeechType; // the kind of speech, which sets the pace target
   onTopic?: ImpromptuCheck; // did the speech actually cover the topic?
   tips: string[]; // tips that only make sense for this topic (empty if Claude's section was missing)
@@ -45,7 +45,7 @@ export type CoachingFeedback = {
   strengths: string[]; // what went well, so feedback isn't only criticism
   improvements: Improvement[]; // the most important things to fix, best first
   impromptu?: ImpromptuReview; // only on impromptu runs (older recordings and uploads don't have it)
-  topic?: TopicReview; // only on runs with a typed topic
+  topic?: TopicReview; // only on runs with a typed topic or a picked kind of speech
   script?: ScriptReview; // only on runs with a pasted script (lib/script)
   redoOf?: string; // id of the earlier recording this one redoes, for the side-by-side compare (lib/redo)
 };

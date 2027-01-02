@@ -9,6 +9,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { Printer } from "lucide-react";
 import { createServerSupabase } from "@/lib/supabase-server";
+import Fold from "@/components/ui/fold";
 import PageHeader from "@/components/page-header";
 import KindSection from "@/components/progress/kind-section";
 import GoalsRow from "@/components/goals/goals-row";
@@ -50,10 +51,13 @@ async function ProgressContent() {
   // practice reminder emails (lib/reminders), right under the goals
   const reminders = readReminders(user?.user_metadata?.reminders);
   const settings = (
-    <div className="mt-8 grid gap-4 md:grid-cols-2">
-      <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />
-      <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user?.email ?? null} />
-    </div>
+    <section aria-labelledby="aims" className="mt-14 max-w-[44rem]">
+      <h2 id="aims" className="mb-5 text-2xl font-semibold">Goals and reminders</h2>
+      <div className="rows">
+        <GoalsRow goals={readGoals(user?.user_metadata?.goals)} />
+        <RemindersRow reminders={reminders} today={dayKey(new Date(), reminders.timeZone)} email={user?.email ?? null} />
+      </div>
+    </section>
   );
 
   if (takes.length === 0) {
@@ -84,16 +88,18 @@ async function ProgressContent() {
         return ofKind.length > 0 && <KindSection key={kind} kind={kind} takes={ofKind} />;
       })}
       {settings}
-      <div className="mt-8 flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
-      <p className="max-w-[70ch] text-sm text-muted-foreground">
+      <div className="mt-14 flex max-w-[44rem] flex-col items-start gap-4">
+      {/* a printable week for a teacher or coach (app/(app)/progress/report) */}
+      <Link href="/progress/report" className={buttonVariants({ variant: "outline", className: "h-12 px-6 text-base" })}>
+        <Printer /> Print a weekly report
+      </Link>
+      <Fold title="How this is counted" className="w-full">
+      <p className="text-muted-foreground">
         Practice runs, impromptu and script runs are compared separately, because each has its own targets. Filler words
         and long pauses are counted per minute, so longer speeches aren&apos;t punished. Only finished recordings of 15
         seconds or more count, and the same audio uploaded twice counts once.
       </p>
-      {/* a printable week for a teacher or coach (app/(app)/progress/report) */}
-      <Link href="/progress/report" className={buttonVariants({ variant: "outline", size: "lg" })}>
-        <Printer /> Print a weekly report
-      </Link>
+      </Fold>
       </div>
     </>
   );

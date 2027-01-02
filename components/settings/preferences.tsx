@@ -14,7 +14,7 @@ import { formatClock, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH } from "@/lib/imprompt
 import type { SettingName } from "@/lib/settings/settings";
 import { MAX_WEEKLY_GOAL, MIN_WEEKLY_GOAL } from "@/lib/streak/streak";
 
-export const BOX = "divide-y rounded-[1.75rem] bg-accent px-6 [&>*]:py-5";
+export const BOX = "rows";
 export const ROW = "flex flex-wrap items-center justify-between gap-x-6 gap-y-3";
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["system", "Match my device"]] as const;
 
@@ -34,14 +34,14 @@ function Stepper({ label, hint, value, shown, step, min, max, onChange }: {
   label: string; hint: string; value: number; shown: string; step: number; min: number; max: number; onChange: (value: number) => void;
 }) {
   const id = useId();
-  const button = "flex size-11 items-center justify-center rounded-full outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
+  const button = "flex size-11 items-center justify-center rounded-full outline-none transition-colors hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
   return (
     <div className={ROW}>
       <div>
         <p id={id} className="font-medium">{label}</p>
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
-      <div role="group" aria-labelledby={id} className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-background p-1">
+      <div role="group" aria-labelledby={id} className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-accent p-1">
         {/* aria-disabled, not disabled: at the limit the button keeps keyboard focus */}
         <button type="button" data-sound={value <= min ? "none" : "tick"} aria-label={`Lower: ${label}`} aria-disabled={value <= min} onClick={() => { if (value > min) onChange(value - step); }} className={button}><Minus className="size-4" /></button>
         <span aria-live="polite" className="min-w-20 text-center text-sm font-medium tabular-nums">{shown}</span>
@@ -59,7 +59,7 @@ export function LookSettings() {
       <div className={ROW}>
         <p id="theme-label" className="font-medium">Light or dark</p>
         <Segments options={THEMES} value={theme} labelledBy="theme-label" onChange={(next) => { setTheme(next); setSetting("theme", next); }}
-          className="flex flex-wrap gap-1 rounded-[1.6rem] bg-background p-1" itemClassName="min-h-11 max-sm:px-2.5" />
+          className="flex flex-wrap gap-1 rounded-[1.6rem] bg-accent p-1" itemClassName="min-h-11 max-sm:px-2.5" />
       </div>
       <Switch name="sound" label="Button sounds" hint="Short, quiet sounds when you press things. Always silent while you record." />
     </div>
@@ -96,7 +96,7 @@ function QaVoice() {
         <p className="text-base font-medium">Q&amp;A coach&apos;s voice</p>
         <p className="text-sm text-muted-foreground">{name}</p>
       </div>
-      <Button variant="outline" className="border-foreground/30!" onClick={() => setOpen(true)}><AudioLines /> Change</Button>
+      <Button variant="outline" className="h-11 px-4" onClick={() => setOpen(true)}><AudioLines /> Change</Button>
       <VoicePanel voice={voice} open={open} onOpenChange={setOpen} />
     </div>
   );
@@ -105,12 +105,10 @@ function QaVoice() {
 export function WeeklyGoal({ savedGoal }: { savedGoal: number }) {
   const { goal, changeGoal, errorMessage } = useWeeklyGoal(savedGoal);
   return (
-    <div className={BOX}>
-      <div>
-        <Stepper label="Weekly practice goal" hint="How many practices you aim for each week." value={goal} shown={`${goal} a week`} step={1}
-          min={MIN_WEEKLY_GOAL} max={MAX_WEEKLY_GOAL} onChange={changeGoal} />
-        {errorMessage && <p role="alert" className="mt-2 text-sm text-destructive">{errorMessage}</p>}
-      </div>
+    <div>
+      <Stepper label="Weekly practice goal" hint="How many practices you aim for each week." value={goal} shown={`${goal} a week`} step={1}
+        min={MIN_WEEKLY_GOAL} max={MAX_WEEKLY_GOAL} onChange={changeGoal} />
+      {errorMessage && <p role="alert" className="mt-2 text-sm text-destructive">{errorMessage}</p>}
     </div>
   );
 }

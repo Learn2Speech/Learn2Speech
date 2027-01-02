@@ -83,5 +83,14 @@ export function speechTypeInfo(value: unknown): SpeechTypeInfo {
   return SPEECH_TYPES[isSpeechType(value) ? value : "general"];
 }
 
-// What the analyze route passes to the feedback step for a run with a topic
+// What the analyze route passes to the feedback step for a run with a topic, or with a kind of speech picked by hand.
+// topic is "" when the speaker picked a kind of speech but typed no topic: the pace target still applies, and there
+// are no topic tips.
 export type TopicInfo = { topic: string; speechType: SpeechType };
+
+// Puts the two together. The speaker's own pick (from the menu on Record and Upload) always wins over the coach's guess.
+// Both null = a plain run.
+export function topicInfo(topic: string, guessed: SpeechType | null, picked: SpeechType | null): TopicInfo | null {
+  if (!topic && !picked) return null;
+  return { topic, speechType: picked ?? guessed ?? "general" };
+}

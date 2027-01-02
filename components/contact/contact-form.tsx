@@ -87,7 +87,7 @@ export default function ContactForm({ tip = false }: { tip?: boolean }) {
     <div className="grid gap-8">
       {sent ? (
         // role="status": screen readers announce the thank-you. rise-in: it slides up as the form goes (off with reduced motion)
-        <div ref={thanksRef} tabIndex={-1} role="status" className="rise-in rounded-[1.75rem] border border-green-600/30 bg-green-600/10 p-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" style={{ animationDelay: "0ms" }}>
+        <div ref={thanksRef} tabIndex={-1} role="status" className="rise-in rounded-[1.75rem] bg-green-600/10 p-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" style={{ animationDelay: "0ms" }}>
           <CircleCheck aria-hidden="true" className="pop-in size-10 text-green-800 dark:text-green-400" />
           <p className="mt-4 text-2xl font-semibold">{tip ? "Thanks for the tip!" : "Thanks for the feedback!"}</p>
           <p className="mt-2 text-lg text-muted-foreground">{tip ? "Our team will read it before adding anything to these pages." : "It's been sent to our team. If it needs an answer, we'll reply to the email on your account."}</p>
@@ -133,7 +133,7 @@ export default function ContactForm({ tip = false }: { tip?: boolean }) {
           <p className="text-muted-foreground">Rather use email? Write to us:</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <a href={`mailto:${EMAIL}`} className="text-lg font-medium break-all underline underline-offset-4">{EMAIL}</a>
-            <Button type="button" variant="outline" onClick={copy}>
+            <Button type="button" variant="outline" className="h-11 px-4" onClick={copy}>
               <IconSwap swapped={copied === "copied"} from={Copy} to={Check} />
               <span aria-live="polite">{copied === "copied" ? "Copied" : copied === "failed" ? "Couldn't copy" : "Copy address"}</span>
             </Button>

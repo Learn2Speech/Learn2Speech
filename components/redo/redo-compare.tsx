@@ -116,7 +116,7 @@ export default function RedoCompare({ earlier, earlierId, earlierName, current }
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums">
           <thead>
-            <tr className="border-b border-foreground text-sm text-muted-foreground">
+            <tr className="border-b text-sm text-muted-foreground">
               <th scope="col" className="py-3 pr-4 font-medium">Measure</th>
               <th scope="col" className="py-3 pr-4 font-medium">Earlier take</th>
               <th scope="col" className="py-3 pr-4 font-medium">This take</th>

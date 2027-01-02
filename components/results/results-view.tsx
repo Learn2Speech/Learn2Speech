@@ -121,7 +121,7 @@ export default function ResultsView({ metrics, feedback, transcript, impromptu, 
         </section>
       )}
 
-      {!impromptu && feedback.topic && (
+      {!impromptu && feedback.topic?.topic && (
         <section aria-label="Topic checks and tips">
           <TopicReview review={feedback.topic} />
         </section>

@@ -9,7 +9,7 @@ const buttonVariants = cva(
       variant: {
         // press-spring (globals.css): the main buttons squish and bounce back; the small, often-used ghost
         // and link buttons keep the plain press (the more something is used, the less it should move)
-        default: "press-spring bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "press press-spring bg-primary text-primary-foreground hover:bg-primary/80",
         outline:
           "press-spring border-transparent bg-accent hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_8%)] hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:

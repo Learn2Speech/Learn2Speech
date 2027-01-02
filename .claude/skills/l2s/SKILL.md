@@ -15,8 +15,9 @@ code names.
 request that doesn't change the guide, use the newest one: `git show origin/main:.claude/skills/l2s/SKILL.md`.
 
 **The one-line version:** a conversation. Speech bubbles, the shape of our logo, are the one building block: teal
-bubbles hold what you said, pale bubbles hold what the coach says back. Round, flat, roomy; one typeface
-(Lexend); orange only on things you press; small motion and quiet sounds that answer what you did.
+bubbles hold what you said, pale bubbles hold what the coach says back. Round, calm, roomy; one thing to do per screen,
+the rest one press away; rows with hairlines instead of boxes on boxes; one typeface (Lexend); orange and a little
+depth only on things you press; small motion and quiet sounds that answer what you did.
 
 ## 0. Running this on a page or a pull request
 
@@ -28,7 +29,14 @@ bubbles hold what you said, pale bubbles hold what the coach says back. Round, f
 |---|---|
 | Section opened by an ink rule: `border-t border-foreground pt-6` | space and an `h2` (`text-2xl font-semibold`), or a tinted box: `rounded-[1.75rem] bg-accent p-6 sm:p-9` |
 | 5/7 or 7/5 split with a heading alone on the left | heading above its content; two columns only when both hold real content |
-| Lists ruled with `divide-y border-y` | `space-y-3` to `space-y-5`, or one tinted box per item |
+| Lists ruled with `divide-y border-y`, or one tinted box per item | `.rows`: a hairline between rows, none around them |
+| Two or more tinted boxes in a row | keep the one that matters; the others become rows or plain text with space |
+| A row of 3+ buttons | the main one, maybe one quiet one, and `<MoreMenu>` for the rest |
+| A column of settings beside the main thing | `<Drawer>` behind an "Options" button, with what's on said beside it |
+| A bar of filters | search stays; the rest goes in a `<Popover>` behind "Filters", with the number that are on |
+| `shadow-sm`, `shadow-md`, `shadow-lg` | `lift` if it floats, `press` if it's pushed, otherwise nothing |
+| A number that changes, without `tabular-nums` | add `tabular-nums` |
+| `h-8` / `h-9` fields | `Input` is 2.75rem by itself; `h-12` in sign-in forms and popups |
 | Metrics in ruled columns (`divide-x`) | plain columns with `gap-8`, no lines |
 | Boxed cards: `rounded-md` / `rounded-lg` + `border` | `rounded-[1.75rem] bg-accent`, no border (`bg-background`, `rounded-[1.25rem]` when it sits inside another tint) |
 | `border-foreground/30!` on an outline button | nothing: `variant="outline"` is already a soft tint. On a tinted box add `bg-background` |
@@ -45,8 +53,8 @@ bubbles hold what you said, pale bubbles hold what the coach says back. Round, f
 | A paragraph on the page explaining how something works | a short label and a `<HelpTip>` beside it |
 | Skeleton with `rounded-md` / `rounded-lg` | the radius of the thing it stands for |
 
-Leave alone: printable reports (`components/report/*`) stay ruled and plain because they are for paper; hairlines
-between short settings rows on the practice pages; the ruler under the timeline.
+Leave alone: printable reports (`components/report/*`) stay ruled and plain because they are for paper; the ruler under
+the timeline; the home page (`components/home/*`), which has its own pace and motion.
 
 ## 1. Who it's for and the tone
 
@@ -75,9 +83,12 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
     asks you to do something now (a drill, the daily limit).
   At most three bubbles with tails on a screen. Things that aren't speech (settings, charts, tools) are the same
   shape without a tail: `rounded-[1.75rem] bg-accent`. Never put a tailed bubble inside another one.
-- **Recorder.** The round teal `Dial` with the clock and `VoiceRays` around it (they swell with your voice), the main button under it, settings in a narrow column beside it.
-- **Settings rows.** Small muted label, value under it, one button on the right. Keep the value short. See
-  `TopicBar`, `ScriptBar`.
+- **Recorder.** One centred column: the topic and kind-of-speech pills (`SpeechSetup`), the round teal `Dial` with the clock,
+  `VoiceRays` and the voice bars, the main button, then `Options` (a `Drawer`). While recording only the clock, the
+  voice level and Stop stay, plus the script or live count if they're on.
+- **Rows.** `<div className="rows">` (or `<ul>`): children get a hairline between them and 0.875rem above and below. A row is a label
+  with its value under it, and one control on the right. Settings, History, past sessions and drawers use it.
+- **Reading width.** Pages that are read or filled in use `max-w-[44rem]`; text inside stays at 65 characters.
 - **Empty state.** A coach bubble in the middle: a small `EmptyPicture` of what belongs there, what will appear here, one main button, maybe one quiet one.
 - **Tab title.** Every page sets a short `metadata.title`. Client pages can't, so give their folder a tiny
   `layout.tsx` that does.
@@ -117,23 +128,32 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - Sentence case everywhere. No label above a heading unless it adds a fact.
 - Radius: bubbles and boxes 1.75rem; a box inside a box 1.25rem; fields 1rem (`rounded-lg`); anything you press is a
   full pill. **Never `rounded-md` on a box.**
-- Flat: no shadows, gradients or glass.
+- Headings are balanced and paragraphs are `pretty` by themselves (globals.css). Numbers that change or line up: `tabular-nums`.
+- **Two depths, no others** (globals.css): `press` on what you push (solid buttons, the dial, switch knobs; automatic in
+  `Button`), `lift` on what floats (menus, popovers, drawers, popups, pinned bars). Boxes, bubbles, rows, charts
+  and fields are flat. No gradients or glass.
+- **Hairlines** are 1px `border-border`, between rows only.
 - A filler word in text gets a soft orange pill behind it (`bg-highlight/30`).
 
 ## 5. Components (reuse, don't rebuild)
 
 - `Button` / `buttonVariants`: main action `h-12 px-6 text-base` (the recorder's is `h-14`); others `size="lg"`. One orange button per
   group; the second is `variant="outline"`; ways out and undo are `variant="ghost"`.
-- `Segments` (`components/ui/segments.tsx`): pick one of a few. `SwitchToggle`: on or off. `ExpandingButton`, `Magnetic`,
+- **Tucking away** (`components/ui/`): `Drawer` (settings; right side on wide screens, bottom on phones), `Popover` (filters beside
+  what they change), `MoreMenu` (actions on one thing), `Fold` (`<details>` with a chevron, for reading). The button always
+  has a word on it. If something inside is on, say so beside the button.
+- `PillSelect` (`components/ui/pill-select.tsx`): a native `<select>` drawn as a pill, for one choice from more than four.
+- `Segments` (`components/ui/segments.tsx`): pick one of a few. `SwitchToggle`: on or off. `Magnetic`,
   `IconSwap` in `components/ui/`: the small motion pieces; use them only where they already fit.
 - `PageHeader`, `ReadingPage`, `AuthCard`, `AuthMessage`, `Tour`, `Reveal`, `Logo` / `LogoMark`, `Waveform`.
-- Practice: `Dial` (inside `practice-recorder.tsx`), `TopicBar`, `ScriptBar`, `RedoBanner`, `LiveFillerToggle`, `Waiting`.
+- Practice: `Dial` (inside `practice-recorder.tsx`), `SpeechSetup` (topic + kind of speech), `PracticeOptions` (the
+  drawer), `ScriptBar`, `RedoBanner`, `LiveFillerToggle`, `Waiting`.
 - **Question marks** (`components/help/help-tip.tsx`): `<HelpTip topic="pace" />` right after a label or heading (beside it, never
   inside it). It opens a popup: one line, a picture, two to four short points, "Got it". The words and pictures live in
   `help-topics.tsx`. Add one when a new feature has a word, number or limit a ninth grader wouldn't know; not on plain
   buttons. Take every number in it from the code (`USER_DAILY_LIMIT`, the gauge bands), so it can't go out of date.
 - **Runs left** (`components/usage/runs-left.tsx`): `useUsage()` asks `/api/usage`; `RunsBar` shows "17 of 20" as a sound wave,
-  one bar per run (`RunWave`, orange from 3 left); `LimitReached` says which limit was hit, when the next run opens, and links to `/support`; `LimitNotice` shows
+  one bar per run (`RunWave`, orange from 3 left), inside Options; `RunsLow` puts a line on the page at 3 or fewer; `LimitReached` says which limit was hit, when the next run opens, and links to `/support`; `LimitNotice` shows
   only that message. Anything that starts an analysis calls `usageChanged()` when it ends or is refused. The limit
   itself lives in `lib/limits.ts`; never type the number into a page. The wording follows `lib/donate.ts`: it only
   says "Donate" once there is a donation page, and never promises that person a higher limit.
@@ -155,7 +175,12 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - **Say the answer, then the detail.**
 - **Limits are never a surprise.** Show what's left before someone starts. At the limit say why, when it ends and what
   still works; never disable something that would still work.
-- **Lock, don't hide:** while recording, settings stay visible without their buttons (`locked`).
+- **One thing per screen.** Ask of every control: does someone need it before their first press? If not, it goes in Options, Filters
+  or More. Count what's pressable in the main area: about five is right, ten is too many.
+- **Tucked, never secret.** The button that opens it has a word on it, and the page says what's on ("Script on").
+- **Never tuck away:** consent and privacy notices, anything asked before a speech (`QaAsk`), microphone prompts and
+  problems, errors, limits that are close or reached.
+- **While recording, get out of the way.** Options goes too; what was switched on (script, live count) stays.
 - **Keep the place** for anything that loads late, so nothing jumps.
 - The forward action is orange; destructive or reset actions are ghost or `variant="destructive"`.
 
@@ -202,6 +227,8 @@ one-time entrance can take 600ms. Animate `transform` and `opacity` only. Everyt
 | `.word-in`, `.talk` | the logo says a tip word by word | the waiting screen |
 | `<details>` | opens by growing | questions |
 
+- **Practice is never kept waiting.** In the workspace nothing over 300ms, and nothing blocks the next press. Slow, drifting
+  motion is for the home hero and pictures nobody is waiting on. Leaving is faster than arriving.
 - **Motion answers a person.** On load, at most one moment per screen. No endless loops beside text, no fade-up on
   every section.
 - The more often something is used, the less it moves. Keyboard shortcuts don't animate.
@@ -289,7 +316,10 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 
 - [ ] Nothing left from the "Old look" column in the files you touched. This should print nothing new:
       `grep -rnE "border-t border-foreground|border-foreground/30|uppercase|font-black|divide-y border-y" app components`
-      (known and fine: the award line, the account initial, `components/report/*`).
+      (known and fine: the award line, the account initial, `components/home/*`, `components/report/*`).
+- [ ] `grep -rnE "shadow-(sm|md|lg|xl)" app components` prints nothing new: use `lift` or `press`.
+- [ ] Count: one orange button, about five things to press in the main area, no two tinted boxes in a row.
+- [ ] Everything on the never-tuck-away list shows without a press.
 - [ ] Screenshots at 1280px and 375px, light and dark; no sideways scroll at 320px
       (`document.documentElement.scrollWidth === innerWidth`).
 - [ ] Worst case: a long name, no data, one item, many items.
@@ -306,6 +336,12 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2027-01-01: Calm, one thing per screen.** Practice pages and results showed too much at once. Extras moved behind Options,
+  Filters and More; lists and settings became rows with hairlines instead of stacked boxes; two depths (`press`, `lift`)
+  replaced "no shadows ever". Record shows the topic, kind of speech, dial, voice level and Record. The kind of speech can now
+  be picked by hand (it used to be only the coach's guess), and that sets the pace target. **Rules: tucked, never secret;
+  never tuck away consent, privacy, a question asked before a speech, or a problem; hairlines between rows only.**
+  `app/globals.css`, `components/ui/{drawer,popover,more-menu,fold,pill-select}.tsx`, `components/record/*`, `components/topic/speech-setup.tsx`.
 - **2026-12-24: Memorize mode.** `/memorize`, open to everyone, listed in the Practice and side menus but not the phone
   switch (only four fit at 320px). Left: script row, a "ROUND 3 OF 6" eyebrow over a giant teal "50%", six progress bars,
   Back a level (outline) and Next round (orange), Lines to work on, an optional Final take box. Right: the script in large

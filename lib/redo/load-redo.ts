@@ -5,12 +5,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { impromptuFromRow, type ImpromptuInfo } from "@/lib/impromptu/topics";
 import type { CoachingFeedback } from "@/lib/feedback/types";
+import { isSpeechType, type SpeechType } from "@/lib/topic/speech-types";
 
 export type RedoInfo = {
   id: string;
   name: string; // the earlier take's file name, for the banner
   impromptu: ImpromptuInfo | null;
   topic: string | null; // typed topic (topic mode)
+  speechType: SpeechType | null; // the kind of speech it was judged as, so both takes get the same pace target
   script: string | null; // pasted script (script mode)
 };
 
@@ -36,7 +38,8 @@ export async function loadRedo(supabase: SupabaseClient, id: string): Promise<Re
     id: data.id,
     name: data.original_name,
     impromptu: impromptuFromRow(data),
-    topic: feedback?.topic?.topic ?? null,
+    topic: feedback?.topic?.topic || null,
+    speechType: isSpeechType(feedback?.topic?.speechType) ? feedback.topic.speechType : null,
     script: feedback?.script?.text ?? null,
   };
 }

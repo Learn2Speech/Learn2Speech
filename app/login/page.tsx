@@ -65,7 +65,7 @@ export default function LoginPage() {
             title="Welcome back"
             subtitle="Log in to keep practicing."
             footer={<p>Don&apos;t have an account? <Link href="/signup" className="font-medium text-foreground underline-offset-4 hover:underline">Sign up</Link></p>}>
-            <form onSubmit={Submission} className="space-y-4">
+            <form onSubmit={Submission} className="space-y-5 [&_[data-slot=input]]:h-12">
                 {/* Suspense: Next.js needs it around anything that reads the address bar, so the rest of the page can load first */}
                 <Suspense fallback={null}><LoginNotice /></Suspense>
                 <div className="space-y-2">

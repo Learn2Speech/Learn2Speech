@@ -16,7 +16,7 @@ import type { PaceRange } from "@/lib/topic/speech-types";
 import { CARD_SIZES, CARD_THEMES, cardContent, cardFileName, type CardContent, type CardSize, type CardTheme, type Compare } from "@/lib/share-card/card";
 import { cn } from "@/lib/utils";
 
-type Props = {
+export type ShareCardProps = {
   metrics: SpeechMetrics;
   durationMs: number;
   pace?: PaceRange;
@@ -26,19 +26,8 @@ type Props = {
   createdAt: string;
 };
 
-export default function ShareCardButton(props: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        <Share2 /> Share card
-      </Button>
-      {open && <ShareCardDialog {...props} onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
-function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, topic, createdAt, onClose }: Props & { onClose: () => void }) {
+// opened from the More menu on a results page (components/history/recording-menu.tsx)
+export function ShareCardDialog({ metrics, durationMs, pace, previous = null, name, topic, createdAt, onClose }: ShareCardProps & { onClose: () => void }) {
   const content = useMemo(() => cardContent(metrics, durationMs, pace, previous), [metrics, durationMs, pace, previous]);
   const [size, setSize] = useState<CardSize>("square");
   const [theme, setTheme] = useState<CardTheme>(() =>

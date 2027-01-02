@@ -17,8 +17,8 @@ const GMAIL = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=Sponsor
 const MAILTO = `mailto:${EMAIL}?subject=Sponsoring%20Learn2Speech`;
 const CTA = "mt-8 h-12 px-6";
 
-const BOX = "rounded-[1.75rem] bg-accent p-7 sm:p-9";
-const BODY = "mt-3 max-w-[60ch] space-y-4 text-lg leading-relaxed text-muted-foreground";
+const BOX = "grid gap-x-10 py-8! sm:grid-cols-[14rem_minmax(0,1fr)]"; // a row: heading on the left, text on the right
+const BODY = "mt-3 sm:mt-0 max-w-[60ch] space-y-4 text-lg leading-relaxed text-muted-foreground";
 
 export default function SupportPage() {
   return (
@@ -45,8 +45,8 @@ export default function SupportPage() {
         </section>
       </div>
 
-      <div className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-2">
-        <section aria-labelledby="sponsor" className={cn(BOX, "lg:row-span-2")}>
+      <div className="rows mt-14 max-w-[52rem] sm:mt-20">
+        <section aria-labelledby="sponsor" className={BOX}>
           <h2 id="sponsor" className="text-2xl leading-tight font-semibold">Sponsor us</h2>
           <div className={BODY}>
             <p>For schools, parent groups, speech and debate boosters, civic clubs and local businesses. Learn2Speech is built by students and won 3rd place in the 2026 Congressional App Challenge.</p>

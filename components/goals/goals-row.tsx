@@ -58,14 +58,14 @@ export default function GoalsRow({ goals }: { goals: Goals }) {
   });
 
   return (
-    <section aria-labelledby="goals-heading" className="flex flex-col items-start justify-between gap-5 rounded-[1.75rem] bg-accent p-6">
-      <div>
-        <div className="mb-2 flex items-center gap-1"><h2 id="goals-heading" className="text-xl font-semibold">Your goals</h2><HelpTip topic="goals" /></div>
-        <p className="text-pretty text-muted-foreground">
+    <section aria-labelledby="goals-heading" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 flex-1 basis-60">
+        <div className="flex items-center gap-1"><h3 id="goals-heading" className="font-medium">Your goals</h3><HelpTip topic="goals" /></div>
+        <p className="text-sm text-muted-foreground">
           {set ? describeGoals(goals) : "None yet. Set your own targets and every result will say whether you hit them."}
         </p>
       </div>
-      <Button type="button" variant="outline" onClick={openForm} className="h-11 bg-background px-4">
+      <Button type="button" variant="outline" onClick={openForm} className="h-11 px-4">
         {set ? <><Pencil /> Edit goals</> : <><Plus /> Set goals</>}
       </Button>
 
@@ -88,7 +88,7 @@ export default function GoalsRow({ goals }: { goals: Goals }) {
                 <Input id="goal-pace-high" placeholder="150" {...field("paceHigh")} />
               </div>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Most speeches sit at 120 to 160. A speech with a typed topic keeps its own target.
+                Most speeches sit at 120 to 160. A speech with a topic or a kind you picked keeps its own target.
               </p>
             </fieldset>
             <div>

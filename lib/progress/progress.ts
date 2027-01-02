@@ -32,7 +32,7 @@ export type Take = {
   metrics: SpeechMetrics;
   kind: TakeKind;
   pace: PaceRange; // this take's own target
-  typedTopic?: boolean; // a typed topic sets the pace target, so a personal pace goal doesn't apply (lib/goals)
+  typedTopic?: boolean; // a typed topic or a picked kind of speech sets the pace target, so a personal pace goal doesn't apply (lib/goals)
 };
 
 // The row fields this needs (History's query has them all)

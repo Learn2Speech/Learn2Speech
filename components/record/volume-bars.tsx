@@ -69,10 +69,17 @@ export default function VolumeBars({stream, onHeard, onQuiet, onLevel}: {stream:
         };
     }, [stream]);
 
+    return <Bars refs={barsRef} />;
+}
+
+// The same bars at rest, shown before recording so you know where your voice will show. The microphone is off then.
+export const RestingBars = () => <Bars />;
+
+function Bars({refs}: {refs?: React.RefObject<(HTMLSpanElement | null)[]>}) {
     return (
         <div aria-hidden="true" className="flex h-8 items-center gap-1 sm:h-12">
             {Array.from({length: BARS}, (_, i) => (
-                <span key={i} ref={(el) => { barsRef.current[i] = el; }}
+                <span key={i} ref={(el) => { if (refs) refs.current[i] = el; }}
                     className="h-full w-1 rounded-full bg-teal-mark sm:w-1.5 transition-transform duration-75"
                     style={{transform: "scaleY(0.08)"}} />
             ))}

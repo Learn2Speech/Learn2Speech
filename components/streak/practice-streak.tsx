@@ -7,9 +7,9 @@
 // the user across devices without a database change.
 import HelpTip from "@/components/help/help-tip";
 import { useSyncExternalStore } from "react";
-import { Check, Minus, Plus } from "lucide-react";
-import { useWeeklyGoal } from "@/components/streak/use-weekly-goal";
-import { MAX_WEEKLY_GOAL, MIN_WEEKLY_GOAL, addDays, dayKey, summarize, weekStartDay, weekStartKey } from "@/lib/streak/streak";
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { addDays, dayKey, summarize, weekStartDay, weekStartKey } from "@/lib/streak/streak";
 
 const EVENING_HOUR = 18; // from 6 pm a gentle "still time today" instead of "practice today"
 
@@ -26,32 +26,26 @@ function subscribe(onChange: () => void) {
   return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onChange); };
 }
 
-const STEP_CLASS = "flex size-10 items-center justify-center rounded-full text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent";
 const shortDay = (key: string) => new Date(`${key}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 const practices = (n: number) => `${n} ${n === 1 ? "practice" : "practices"}`;
 
 export default function PracticeStreak({ times, savedGoal }: { times: string[]; savedGoal: number }) {
   const calendar = useSyncExternalStore(subscribe, readCalendar, () => null);
-  const { goal, changeGoal, errorMessage } = useWeeklyGoal(savedGoal);
-
   return (
     <section aria-labelledby="streak-heading" className="mb-10">
       <h2 id="streak-heading" className="sr-only">Your practice</h2>
       {calendar === null ? (
-        <div className="grid h-[30rem] gap-4 sm:h-64 sm:grid-cols-2" aria-hidden="true"><div className="rounded-[1.75rem] bg-teal" /><div className="rounded-[1.75rem] bg-accent" /></div>
+        <div className="h-56 sm:h-28" aria-hidden="true" />
       ) : (
-        <Calendar calendar={calendar} times={times} goal={goal} onGoal={changeGoal} errorMessage={errorMessage} />
+        <Calendar calendar={calendar} times={times} goal={savedGoal} />
       )}
-      <p className="mt-3 text-sm text-muted-foreground">
-        Counts finished recordings of 15 seconds or more, by your own calendar day. Deleting a recording takes it out.
-      </p>
     </section>
   );
 }
 
-function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
-  calendar: string; times: string[]; goal: number; onGoal: (goal: number) => void; errorMessage: string;
+function Calendar({ calendar, times, goal }: {
+  calendar: string; times: string[]; goal: number;
 }) {
   const [timeZone, firstDayText, today, evening] = calendar.split("|");
   const firstDay = Number(firstDayText);
@@ -70,41 +64,34 @@ function Calendar({ calendar, times, goal, onGoal, errorMessage }: {
     : `${goal - thisWeek} more to reach your goal.`;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="on-teal rounded-[1.75rem] bg-teal p-6 sm:p-8">
-        <div className="flex items-center gap-1"><p className="font-medium">Streak</p><HelpTip topic="streak" /></div>
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
-          <span className="text-7xl leading-none font-bold tracking-[-0.04em] tabular-nums">{streak}</span>
+    <div className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
+      <div>
+        <div className="flex items-center gap-1"><p className="text-sm font-medium text-muted-foreground">Streak</p><HelpTip topic="streak" /></div>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
+          <span className="text-5xl leading-none font-bold tracking-[-0.04em] text-(--brand) tabular-nums">{streak}</span>
           <span className="text-xl font-semibold">{streak === 1 ? "day" : "days"} in a row</span>
         </p>
-        <p className="mt-4 max-w-[45ch] text-lg">{streakLine}</p>
+        <p className="mt-2 text-muted-foreground">{streakLine}</p>
         {best > streak && <p className="mt-1 text-sm text-muted-foreground tabular-nums">Your best: {days(best)} in a row</p>}
       </div>
 
-      <div className="rounded-[1.75rem] bg-accent p-6 sm:p-8">
-        <p className="font-medium">This week</p>
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <p className="text-sm font-medium text-muted-foreground">This week</p>
+          {/* the goal itself is changed in one place, Settings */}
+          <Link href="/settings#goals" className="inline-flex min-h-6 pointer-coarse:min-h-11 items-center rounded-full text-sm underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Change goal</Link>
+        </div>
         <div className="mt-2 flex flex-wrap items-center gap-5">
           <GoalRing done={thisWeek} goal={goal} />
           <div className="min-w-0 flex-1 basis-40">
             <p className="text-xl font-semibold tabular-nums">{thisWeek > goal ? `${practices(thisWeek)} this week` : `${thisWeek} of ${practices(goal)}`}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-lg">
+            <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
               {reached && <Check className="size-5 shrink-0 text-(--brand)" aria-hidden="true" />}
               {weekLine}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{shortDay(weekStart)} to {shortDay(addDays(weekStart, 6))}</p>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <span id="goal-label" className="text-sm font-medium text-muted-foreground">Weekly goal</span>
-          <div role="group" aria-labelledby="goal-label" className="inline-flex max-w-full flex-wrap items-center justify-center rounded-[1.75rem] bg-background p-1">
-            <button type="button" onClick={() => onGoal(goal - 1)} disabled={goal <= MIN_WEEKLY_GOAL}
-              data-sound="tick" aria-label="Lower weekly goal" className={STEP_CLASS}><Minus className="size-4" /></button>
-            <span className="min-w-20 text-center text-sm font-medium tabular-nums" aria-live="polite">{goal} a week</span>
-            <button type="button" onClick={() => onGoal(goal + 1)} disabled={goal >= MAX_WEEKLY_GOAL}
-              data-sound="tick" aria-label="Raise weekly goal" className={STEP_CLASS}><Plus className="size-4" /></button>
-          </div>
-        </div>
-        {errorMessage && <p role="alert" className="mt-2 text-sm text-destructive">{errorMessage}</p>}
       </div>
     </div>
   );

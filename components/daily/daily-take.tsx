@@ -61,7 +61,7 @@ export default function DailyTake({ id, topic, createdAt, squares, takes }: {
           </p>
         </div>
         {counted ? (
-          <Button onClick={share} className="h-12 px-6 text-base">
+          <Button variant="outline" onClick={share} className="h-12 bg-background px-6 text-base">
             <IconSwap swapped={copied === "copied"} from={Copy} to={Check} />
             <span aria-live="polite">{copied === "copied" ? "Copied" : "Share your grid"}</span>
           </Button>

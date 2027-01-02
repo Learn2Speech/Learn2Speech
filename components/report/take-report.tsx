@@ -41,7 +41,7 @@ export default function TakeReport({ recording, goals, back }: { recording: Done
     .filter((row): row is [string, GoalCheck] => row[1] !== null);
   const fillers = fillerBreakdown(metrics.fillers, recording.created_at, durationMs, null).rows;
   const kind = impromptu ? `Impromptu, ${formatClock(impromptu.targetSeconds)} target` : feedback.script ? "Practice with a script" : typedTopic ? `Practice: ${typeInfo!.label.toLowerCase()}` : "Free practice";
-  const topic = impromptu?.topic ?? typedTopic?.topic ?? null;
+  const topic = impromptu?.topic || typedTopic?.topic || null;
   const clean = longestCleanStretch(metrics, transcript.words);
   // against the target length: impromptu and script runs only (the same length the results page and the rating use)
   const time = impromptu ? impromptuTime(transcript.durationMs / 1000, impromptu.targetSeconds)

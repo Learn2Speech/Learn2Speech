@@ -41,9 +41,9 @@ export default function FillerBreakdown({ fillers, createdAt, durationMs, previo
           <p className="mt-2 max-w-[45ch] text-sm text-muted-foreground">Your last take was a different length, so compare the counts with care.</p>
         )}
       </div>
-      <ul className="mt-4 space-y-1">
+      <ul className="rows mt-6">
         {b.rows.map((r) => (
-          <li key={r.word} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)_14.5rem]">
+          <li key={r.word} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 sm:grid-cols-[6rem_minmax(0,1fr)_14.5rem]">
             <span className="text-lg font-medium">
               <mark className="rounded-full bg-highlight/30 px-2 text-foreground">{r.word}</mark>
             </span>

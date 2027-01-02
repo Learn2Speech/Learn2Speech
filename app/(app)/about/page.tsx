@@ -2,6 +2,7 @@
 // A plain link instead of an embedded player, so YouTube loads nothing (and sets no cookies) until someone clicks.
 import type { Metadata } from "next";
 import Link from "next/link";
+import Fold from "@/components/ui/fold";
 import { ExternalLink, Play } from "lucide-react";
 import Waveform from "@/components/brand/waveform";
 import { sampleFeedback, sampleMetrics, sampleTranscript } from "@/components/home/sample-result";
@@ -123,9 +124,11 @@ export default function AboutPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-10 max-w-[75ch] leading-relaxed text-muted-foreground">
+        <Fold title="What it's built with" className="mt-10 max-w-[75ch]">
+        <p className="leading-relaxed text-muted-foreground">
           The app is built with Next.js and TypeScript and runs on Vercel. Supabase handles logins and stores each recording privately, with database rules so you only ever see your own data. AssemblyAI turns your speech into text with a timestamp for every word. Our own code uses those timestamps to measure your pace, filler words and pauses, and Claude, by Anthropic, turns those numbers into coaching feedback.
         </p>
+        </Fold>
       </section>
 
       <div className="mt-16 gap-x-20 sm:mt-24 lg:columns-2">

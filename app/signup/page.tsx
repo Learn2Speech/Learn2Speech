@@ -20,7 +20,7 @@ const YEARS = Array.from({length: 100}, (_, i) => THIS_YEAR - i);
 // back and picking an older year doesn't work. Session only, so one misclick doesn't lock anyone out forever.
 const UNDER_AGE_KEY = "l2s-under-13";
 // Same look as our text inputs
-const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
+const SELECT_CLASS = "h-12 w-full rounded-lg border-2 border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 export default function SignUpPage() {
     const[email, setEmail]=useState("")
     const[password, setPassword]=useState("")
@@ -110,7 +110,7 @@ export default function SignUpPage() {
             title="Welcome to Learn2Speech"
             subtitle="Create a free account and get feedback on your first speech in seconds."
             footer={<p>Already have an account? <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">Log in</Link></p>}>
-            <form onSubmit={newSubmission} className="space-y-4">
+            <form onSubmit={newSubmission} className="space-y-5 [&_[data-slot=input]]:h-12">
                 <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
                     <Input value={email} onChange={(e) => setEmail(e.target.value)} id="email" type="email" autoComplete="email" required />
@@ -118,7 +118,7 @@ export default function SignUpPage() {
                 <div className="space-y-2">
                     <Label htmlFor="password">Password</Label>
                     <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} id="password" autoComplete="new-password" required minLength={8} />
-                    <p className="text-xs text-muted-foreground">At least 8 characters.</p>
+                    <p className="text-sm text-muted-foreground">At least 8 characters.</p>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="confirm-password">Confirm password</Label>
@@ -138,11 +138,11 @@ export default function SignUpPage() {
                         </select>
                     </div>
                     {/* short on purpose: the full explanation is in the Privacy Policy */}
-                    <p className="text-xs text-muted-foreground">We don&apos;t save this.</p>
+                    <p className="text-sm text-muted-foreground">We don&apos;t save this.</p>
                 </fieldset>
                 {/* The terms and privacy policy open in a new tab so the email and password typed here aren't lost */}
                 <div className="flex items-start gap-2">
-                    <input checked={agreed} onChange={(e) => setAgreed(e.target.checked)} id="agree" type="checkbox" className="mt-0.5 size-4 accent-primary" />
+                    <input checked={agreed} onChange={(e) => setAgreed(e.target.checked)} id="agree" type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" />
                     <Label htmlFor="agree" className="text-sm font-normal leading-snug">
                         <span>I agree to the <Link href="/terms" target="_blank" className="font-medium text-foreground underline underline-offset-4">Terms and Conditions</Link> and the <Link href="/privacy" target="_blank" className="font-medium text-foreground underline underline-offset-4">Privacy Policy</Link></span>
                     </Label>
