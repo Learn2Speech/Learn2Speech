@@ -17,6 +17,7 @@ import { Rating } from "@/components/results/impromptu-review";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Segments from "@/components/ui/segments";
+import CharacterCount from "@/components/ui/character-count";
 import { playSound } from "@/components/ui-sounds";
 import { useLeaveWarning } from "@/components/leave-page";
 import { countChecks, moodOf, MOOD_WORDS, partialEvaluation, type Mood, type PartialEvaluation } from "@/lib/qa/feedback";
@@ -522,9 +523,10 @@ function Setup({ topic, interview, difficulty, setDifficulty, count, setCount, s
   voice: CoachVoice; onVoice: () => void;
 }) {
   // interview rounds come from our own question bank, so they use none of today's rounds, only answers
-  const canStart = (interview || left.roundsLeft > 0) && sizes.length > 0 && !starting && left.blocked !== "off";
+  const tooLong = (interview?.purpose.length ?? 0) > MAX_PURPOSE_CHARS; // no maxLength, so a paste is never cut silently
+  const canStart = (interview || left.roundsLeft > 0) && sizes.length > 0 && !starting && left.blocked !== "off" && !tooLong;
   const levels = interview ? INTERVIEW_LEVELS : DIFFICULTIES;
-  const canFlagged = flaggedCount > 0 && flaggedCount <= left.answersLeft && !starting && left.blocked === null;
+  const canFlagged = flaggedCount > 0 && flaggedCount <= left.answersLeft && !starting && left.blocked === null && !tooLong;
   const hidden = ROUND_SIZES.filter((n) => !sizes.includes(n));
   const voiceName = !voice.on ? "Off" : voice.voices.find((v) => v.id === voice.choice)?.name
     ?? (voice.choice.startsWith("device:") ? voice.choice.slice(7) : "This device's voice");
@@ -542,12 +544,13 @@ function Setup({ topic, interview, difficulty, setDifficulty, count, setCount, s
             <div className="space-y-2">
               <p id="qa-type" className="text-sm font-medium">Interview for</p>
               <Segments options={INTERVIEW_TYPE_NAMES.map((t) => [t, INTERVIEW_TYPES[t].label] as const)} value={interview.type} onChange={interview.setType}
-                labelledBy="qa-type" className="flex w-fit flex-wrap rounded-[1.25rem] bg-background p-1" itemClassName="h-10 px-4" />
+                labelledBy="qa-type" className="grid grid-cols-2 rounded-[1.25rem] bg-background p-1 sm:flex sm:w-fit sm:flex-wrap" itemClassName="h-10 px-4" />
             </div>
             <div className="space-y-2">
               <label htmlFor="qa-purpose" className="text-sm font-medium">What is it for? <span className="font-normal text-muted-foreground">(optional)</span></label>
-              <Input id="qa-purpose" value={interview.purpose} maxLength={MAX_PURPOSE_CHARS} onChange={(e) => interview.setPurpose(e.target.value)}
-                placeholder="Biology at a state college" aria-describedby="qa-purpose-hint" autoComplete="off" className="h-11 bg-background text-base" />
+              <Input id="qa-purpose" value={interview.purpose} onChange={(e) => interview.setPurpose(e.target.value)}
+                placeholder="Biology at a state college" aria-describedby={tooLong ? "qa-purpose-count qa-purpose-hint" : "qa-purpose-hint"} autoComplete="off" className="h-11 bg-background text-base" />
+              {tooLong && <CharacterCount id="qa-purpose-count" length={interview.purpose.length} max={MAX_PURPOSE_CHARS} />}
               <p id="qa-purpose-hint" className="text-sm text-muted-foreground">Only the coach&apos;s feedback uses it. The questions stay the same.</p>
             </div>
           </>
@@ -571,7 +574,7 @@ function Setup({ topic, interview, difficulty, setDifficulty, count, setCount, s
         {/* phones use the Voice button in the top bar, so Start stays on the first screen */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:hidden">
           <p><span className="text-sm font-medium">Coach&apos;s voice</span><span className="block text-muted-foreground">{voiceName}</span></p>
-          <Button variant="outline" className="border-foreground/30!" onClick={onVoice}><AudioLines /> Change</Button>
+          <Button variant="outline" className="bg-background" onClick={onVoice}><AudioLines /> Change</Button>
         </div>
         <p className="text-sm">
           {interview ? `Today: ${left.answersLeft} answers left. Each answer and each second try uses one.`
