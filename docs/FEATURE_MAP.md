@@ -50,7 +50,7 @@ comparison is done in code. Claude only adds a comment and tips.
 ## Redo a speech (side-by-side compare)
 
 "Redo this speech" on a results page opens `/record?redo=<id>`, which reuses the earlier topic and script. The
-new results then start with both takes side by side.
+new results then show both takes side by side, right under "What to work on" and the three numbers.
 
 | Piece | File |
 |---|---|
@@ -515,7 +515,7 @@ Owner only: the results page, not the printable report or the share card.
 ## Q&A practice (any finished recording's results, /questions/<id>)
 
 After an impromptu run, a coach asks follow-up questions out loud and reacts to each spoken answer. "Ready for
-questions?" sits under the numbers on the results page (start, resume, review, flagged questions with their last
+questions?" sits under the detail behind the numbers on the results page (start, resume, review, flagged questions with their last
 score). The session is full screen (no top bar): level Friendly 60 s / Judge 60 s / Grill 90 s, 3, 5 or 8 questions.
 Each question: spoken (on-device voices only), a 3-second ready beat (the mic opens here), a countdown ring with
 Done and a 10-second warning, then the coach's reaction (streamed, and spoken as soon as it's written), three
@@ -645,6 +645,27 @@ Design rules are in `DESIGN.md`; the short version for building is `.claude/skil
 | "More" menu, and the one for a recording | `components/ui/more-menu.tsx`, `components/history/recording-menu.tsx` |
 | Dropdown that looks like a pill | `components/ui/pill-select.tsx` |
 | `rows`, `press` and `lift` styles | `app/globals.css` |
+
+## Results page layout (`/history/<id>` and `/demo`)
+
+"What to work on" and the three numbers are the centre of the page; everything else backs them up. Top to bottom:
+
+| Order | What | File |
+|---|---|---|
+| 1 | Off-topic warning (impromptu only, when the topic wasn't answered) | `components/results/results-view.tsx` |
+| 2 | The centre, left: summary and what to work on (one bubble), then what went well | `components/results/feedback-panel.tsx` |
+| 2 | The centre, right: pace, filler words, long pauses, with your goal, most-used filler and pause quality | `components/results/metrics-cards.tsx` |
+| 2 | Under the numbers: the change since your last recording | `components/results/since-last-time.tsx` |
+| 3 | Redo: both takes side by side. Topic of the day grid | `components/redo/redo-compare.tsx`, `components/daily/daily-take.tsx` |
+| 4 | Practice drills | `components/results/practice-drills.tsx` |
+| 5 | Pace across the take, beside your filler words | `components/results/pace-consistency.tsx`, `components/results/filler-breakdown.tsx` |
+| 6 | Ready for questions? | `components/qa/qa-entry.tsx` |
+| 7 | Where it happened: longest clean stretch, timeline, best and roughest 10 seconds | `components/results/speech-timeline.tsx`, `components/results/moments.tsx` |
+| 8 | Transcript: player, unclear words, search, copy, download | `components/results/transcript-view.tsx` |
+| 9 | Impromptu checks, topic tips or script comparison (time against the target is in the impromptu and script ones) | `components/results/impromptu-review.tsx`, `components/topic/topic-review.tsx`, `components/script/script-review.tsx` |
+
+On phones the centre is one column: what to work on, the numbers, what went well. The tutorial's steps
+(`components/tour.tsx`) follow the same order, by the `data-tour` names.
 
 ## Shared plumbing
 
