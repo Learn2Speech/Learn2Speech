@@ -1,0 +1,121 @@
+/* The home page's Acoustic Seascape. Loaded on "/" only. This is the one page with gradients, glow and slow motion
+   (DESIGN.md "The landing page"); none of these rules reach the app.
+   <html data-home="walk"> is the sideways walk. Anything else, or no JavaScript, is one ordinary page. */
+.sea {
+  --sea-top: #6fb0bb; --sea-horizon: #eadccb; --sea-water: #2f7f8a; --sea-stone: #e9f1ef; --sea-bar: #2b98a3; --sea-ember: #e06a30;
+  --sea-h: calc(100svh - var(--sea-award, 2.5rem));
+  position: relative; isolation: isolate; margin-top: -4rem; background: var(--background);
+}
+.sea.dark, .dark .sea { --sea-top: #071722; --sea-horizon: #2d6571; --sea-water: #06222b; --sea-stone: #7fa9af; --sea-bar: #3fb9c2; --sea-ember: #f0763a; }
+
+/* the top bar lies on the sea until you scroll to the footer */
+html[data-home="walk"]:not([data-scrolled]) body > header { background: transparent; color: var(--foreground); }
+
+.sea-sky { position: absolute; inset: 0 0 auto; height: min(var(--sea-h), 60rem); z-index: -1; overflow: hidden; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+html[data-home="walk"] .sea-sky { height: 100%; -webkit-mask-image: none; mask-image: none; }
+.sea-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease-out; }
+.sea-canvas canvas { display: block; width: 100%; height: 100%; }
+.sea[data-live="true"] .sea-canvas { opacity: 1; }
+
+/* still picture */
+.sea-still { position: absolute; inset: 0; background: linear-gradient(var(--sea-top), var(--sea-horizon) 61.8%, color-mix(in oklab, var(--sea-water) 55%, var(--sea-horizon)) 62.2%, var(--sea-water)); }
+.sea-still-world { position: absolute; left: 50%; top: 62%; width: min(44vw, 44rem); translate: 4% 0; transform: translateX(calc(var(--p, 0) * -6%)); }
+.sea-still svg { position: absolute; left: 0; width: 100%; overflow: visible; }
+.sea-still-up { bottom: -1.2rem; }
+.sea-still-down { top: -1.2rem; transform: scaleY(-1); opacity: 0.3; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+
+/* a soft veil between the scene and the words, so text always passes contrast */
+.sea-veil { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--background) 86%, transparent), color-mix(in srgb, var(--background) 66%, transparent) 32%, transparent 58%); }
+.sea-veil::after { content: ""; position: absolute; inset: 0; background: var(--background); opacity: calc(0.12 * clamp(0, min(var(--p, 0), 4.6 - var(--p, 0)), 1)); }
+
+/* ---- one ordinary page ---- */
+.sea-toggle { position: absolute; z-index: 5; top: 5rem; right: max(1.5rem, calc((100vw - 90rem) / 2 + 1.5rem)); }
+.sea-words { width: 100%; max-width: 90rem; margin-inline: auto; padding: 3rem 1.5rem; }
+[data-stop] { scroll-margin-top: 4rem; }
+[data-stop="0"] .sea-words { display: flex; flex-direction: column; justify-content: flex-end; min-height: min(var(--sea-h), 54rem); padding-top: 10rem; }
+.sea-split { display: grid; gap: 2rem 3.5rem; }
+.sea-parts { display: grid; gap: 3.5rem; min-width: 0; }
+html:not([data-home="walk"]) .sea-walk-only { display: none; }
+html[data-home="walk"] .sea-read-only { display: none; }
+.sea-panel { border-radius: 1.75rem; }
+.sea-card { position: relative; }
+
+/* ---- the sideways walk ---- */
+html[data-home="walk"] {
+  & .sea { height: var(--sea-h); min-height: 30rem; overflow: hidden; }
+  & .sea-track { display: flex; height: 100%; overflow: hidden; }
+  & [data-stop] { flex: none; width: 160%; height: 100%; }
+  & [data-stop]:last-child { width: 100%; }
+  & .sea-words-hold { position: sticky; left: 0; width: 100vw; height: 100%; padding-block: 7.5rem calc(5rem + var(--notice-h, 0px)); }
+  & .sea-words { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; min-height: 0; padding-block: 1rem; overflow-y: auto; -webkit-mask-image: linear-gradient(transparent, #000 1rem calc(100% - 1rem), transparent); mask-image: linear-gradient(transparent, #000 1rem calc(100% - 1rem), transparent); scrollbar-width: none; }
+  & .sea-words > * { margin-block: auto; }
+  & [data-stop="0"] .sea-words > *, & [data-stop="5"] .sea-words > * { margin-bottom: 0; }
+  & .sea-part:not([data-on="true"]) { display: none; }
+  & .sea-panel { background: color-mix(in srgb, var(--background) 90%, transparent); padding: 1.75rem; }
+  & #main { min-height: 0; }
+}
+.sea[data-dragging] { cursor: grabbing; user-select: none; }
+
+/* the sample card: clear while the particles gather, then there */
+.sea-card { border-radius: 1.75rem; background: var(--card); padding: 1.25rem 1.5rem; }
+.sea:not([data-live="true"]) .sea-card, html:not([data-home="walk"]) .sea-card { background: var(--accent); }
+.sea-card > * { transition: opacity 260ms ease-out; }
+.sea-card { transition: background-color 320ms ease-out; }
+.sea-card[data-forming="true"] { background: transparent; }
+.sea-card[data-forming="true"] > * { opacity: 0; transition-duration: 90ms; }
+
+.sea-side { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.sea-side[data-on="true"] { visibility: visible; opacity: 1; }
+
+/* the rail: a line of sound with a light that travels with you */
+.sea-rail { position: absolute; z-index: 5; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom) + var(--notice-h, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 0.25rem; max-width: calc(100vw - 1rem); border-radius: 999px; background: color-mix(in srgb, var(--background) 92%, transparent); box-shadow: var(--lift); padding: 0.25rem; }
+.sea-arrow { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; outline: none; }
+.sea-arrow svg { width: 1.25rem; }
+.sea-arrow:hover:not(:disabled), .sea-stop-button:hover { background: var(--accent); }
+.sea-arrow:disabled { opacity: 0.35; }
+.sea-arrow:focus-visible, .sea-stop-button:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+.sea-stops { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 7.6rem)); }
+.sea-stop-button { position: relative; display: block; width: 100%; height: 2.75rem; padding: 0 0.25rem 1.1rem; border-radius: 999px; outline: none; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); }
+.sea-stop-button[aria-current] { color: var(--foreground); font-weight: 600; }
+.sea-stop-button::after { content: ""; position: absolute; left: 50%; bottom: 0.56rem; width: 0.5rem; height: 0.5rem; translate: -50% 0; border-radius: 50%; background: var(--teal-mark); }
+.sea-line { position: absolute; z-index: 1; pointer-events: none; left: calc(100% / 12); right: calc(100% / 12); bottom: 0.75rem; height: 2px; background: color-mix(in srgb, var(--teal-mark) 45%, transparent); }
+.sea-bead { position: absolute; left: calc(var(--p, 0) * 20%); top: 50%; width: 1.1rem; height: 1.1rem; translate: -50% -50%; border-radius: 50%; background: var(--teal-mark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal-mark) 28%, transparent), 0 0 1.25rem var(--teal-mark); }
+
+@media (min-width: 64rem) {
+  .sea-split { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; }
+  html[data-home="walk"] .sea-split { align-items: center; }
+  /* narrower on the walk, so the scene shows between the words and the panel */
+  html[data-home="walk"] .sea-slim { width: 100%; max-width: 31rem; justify-self: end; }
+  html[data-home="walk"] .sea-low { align-self: end; }
+}
+/* phones: names don't fit, so only the current one shows, above the line */
+@media (max-width: 63.99rem) {
+  .sea-stops { grid-template-columns: repeat(6, clamp(1.9rem, 10vw, 4rem)); }
+  .sea-stop-button { padding: 0; color: transparent; }
+  .sea-stop-button span { position: absolute; left: 50%; top: 0.2rem; translate: -50% 0; opacity: 0; }
+  .sea-stop-button[aria-current] span { opacity: 1; color: var(--foreground); }
+  li:nth-child(2) > .sea-stop-button span { left: 0; translate: 0.2rem 0; }
+  li:last-child > .sea-stop-button span { left: auto; right: 0.2rem; translate: 0 0; }
+}
+@media (max-width: 40rem) {
+  html[data-home="walk"] .sea-words-hold { padding-block: 7rem calc(4.25rem + var(--notice-h, 0px)); }
+  html[data-home="walk"] .sea-words { padding-inline: 1.25rem; }
+  html[data-home="walk"] .sea-panel { padding: 1.1rem; }
+  .sea-toggle { right: 1rem; top: 4.25rem; }
+}
+/* tall screens: the monument on top, the words under it */
+@media (max-aspect-ratio: 95/100) {
+  .sea-veil { background: linear-gradient(transparent 28%, color-mix(in srgb, var(--background) 82%, transparent) 47%, color-mix(in srgb, var(--background) 92%, transparent)); }
+  /* the middle stops are mostly words here, so the scene steps back; the last two keep it clear above the words */
+  .sea-veil::after { opacity: calc(0.78 * clamp(0, min(var(--p, 0), 3.9 - var(--p, 0)), 1)); }
+  html[data-home="walk"] .sea-split { gap: 1.25rem; }
+  html[data-home="walk"] :is([data-stop="4"], [data-stop="5"]) .sea-words { padding-top: 27svh; }
+  .sea-still { background: linear-gradient(var(--sea-top), var(--sea-horizon) 42%, color-mix(in oklab, var(--sea-water) 55%, var(--sea-horizon)) 42.3%, var(--sea-water)); }
+  .sea-still-world { left: 50%; top: 42%; width: min(74vw, 30rem); translate: -50% 0; }
+}
+/* short phones: the words reach up over the monument, so the veil does too */
+@media (max-aspect-ratio: 95/100) and (max-height: 44rem) {
+  .sea-veil { background: linear-gradient(color-mix(in srgb, var(--background) 50%, transparent) 16%, color-mix(in srgb, var(--background) 84%, transparent) 30%, color-mix(in srgb, var(--background) 92%, transparent)); }
+}
+/* windows (Edge, Firefox) with forced colours */
+@media (forced-colors: active) { .sea-canvas, .sea-veil { display: none; } .sea-bead { background: Highlight; } }

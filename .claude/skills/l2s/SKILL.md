@@ -54,7 +54,8 @@ depth only on things you press; small motion and quiet sounds that answer what y
 | Skeleton with `rounded-md` / `rounded-lg` | the radius of the thing it stands for |
 
 Leave alone: printable reports (`components/report/*`) stay ruled and plain because they are for paper; the ruler under
-the timeline; the home page (`components/home/*`), which has its own pace and motion.
+the timeline; the home page (`components/home/*`), which has its own rules (DESIGN.md, "The landing page"): gradients,
+glow, shadows and slow motion are allowed on `/` only, in `components/home/sea/`. Never copy them into the app.
 
 ## 1. Who it's for and the tone
 
@@ -145,7 +146,7 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
 - `PillSelect` (`components/ui/pill-select.tsx`): a native `<select>` drawn as a pill, for one choice from more than four.
 - `Segments` (`components/ui/segments.tsx`): pick one of a few. `SwitchToggle`: on or off. `Magnetic`,
   `IconSwap` in `components/ui/`: the small motion pieces; use them only where they already fit.
-- `PageHeader`, `ReadingPage`, `AuthCard`, `AuthMessage`, `Tour`, `Reveal`, `Logo` / `LogoMark`, `Waveform`.
+- `PageHeader`, `ReadingPage`, `AuthCard`, `AuthMessage`, `Tour`, `Logo` / `LogoMark`, `Waveform`.
 - Practice: `Dial` (inside `practice-recorder.tsx`), `SpeechSetup` (topic + kind of speech), `PracticeOptions` (the
   drawer), `ScriptBar`, `RedoBanner`, `LiveFillerToggle`, `Waiting`.
 - **Question marks** (`components/help/help-tip.tsx`): `<HelpTip topic="pace" />` right after a label or heading (beside it, never
@@ -337,6 +338,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2027-01-02: The home page became a place.** The Acoustic Seascape: a 3D sea with our logo as a monument, walked sideways in six
+  stops or read as one page. A landing-only exception to the flat rules; the app didn't change. Lessons: a canvas that was
+  handed back can't be reused, so make a new one each time (Next.js keeps a hidden page's elements when you leave); the first
+  client render must match the server's, so the theme waits for hydration; an overflowing box that lines up at the bottom
+  cuts off its top, so use auto margins. `components/home/sea/*`, `lib/home/*`, `app/(app)/page.tsx`.
 - **2027-01-02: Results open on "What to work on".** It sat in a narrow side column, below the numbers. It is now the one big
   coach bubble (summary, then the fixes), with the three numbers as rows beside it and what went well under it. Since last
   time, redo and topic of the day moved from above the coaching to below it. Pace across the take, Q&A and topic of the day

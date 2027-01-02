@@ -291,34 +291,14 @@
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(0.75rem); }
 }
-/* ...then echoes: three hairline teal rings pulse out from the word as it lands, like a sound wave.
-   Hairlines, not a glow, so the page stays flat. It plays three times and stops (one moment, not a loop);
-   only transform and opacity move. With reduced motion the rings never show. */
-@keyframes um-wave {
-  from { transform: scale(0.35); opacity: 0.7; }
-  to { transform: scale(1.25); opacity: 0; }
-}
-.um-wave {
-  position: absolute; left: 50%; top: 55%; width: min(90%, 24rem); aspect-ratio: 1; translate: -50% -50%; z-index: -1;
-  border: 1px solid var(--teal-mark); border-radius: 50%; opacity: 0; pointer-events: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   .um-in { animation: um-in 1100ms cubic-bezier(0.23, 1, 0.32, 1) 150ms backwards; }
-  .um-wave { animation: um-wave 2400ms cubic-bezier(0.23, 1, 0.32, 1) 900ms 3; }
-  .um-wave:nth-of-type(2) { animation-delay: 1500ms; }
-  .um-wave:nth-of-type(3) { animation-delay: 2100ms; }
   /* a bubble grows out of its own tail, like someone starting to talk; the coach's answer comes a beat later */
   .say { animation: say 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards; transform-origin: 85% 100%; }
   .say.from-coach { transform-origin: 10% 100%; animation-delay: 350ms; }
   details[open] .say.from-coach { animation-duration: 260ms; animation-delay: 0ms; }
   /* the headline, text and button follow the word in */
   .rise-in { animation: rise-in 600ms cubic-bezier(0.23, 1, 0.32, 1) 450ms backwards; }
-  /* scroll reveal (components/reveal.tsx): the text slides up, then the example after it */
-  .reveal > * { opacity: 0; transform: translateY(1.5rem); transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1), transform 600ms cubic-bezier(0.23, 1, 0.32, 1); }
-  .reveal > :nth-child(2) { transition-delay: 150ms; }
-  /* the giant "um" waits until you scroll to it */
-  .reveal:not(.is-in) :is(.um-in, .um-wave) { animation-play-state: paused; }
-  .reveal.is-in > * { opacity: 1; transform: none; }
   /* Main buttons (components/ui/button.tsx): one springy curve on the press scale, so pressing squishes a
      touch past 0.97 and letting go overshoots a hair before settling (squash and follow-through).
      Colors keep a plain ease so they never overshoot. Under 300 ms. */

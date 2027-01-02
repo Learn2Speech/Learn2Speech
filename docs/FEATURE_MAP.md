@@ -503,6 +503,31 @@ Until it runs, `/interview` says "opens soon" and speech Q&A works as before (it
   `components/interview/interview-past.tsx` (past rounds, delete). Privacy note on the setup screen and in /privacy.
   In the Practice menu (not the practice switch: it wouldn't fit 320px). Tests: `tests/interview.test.ts`.
 
+## Home page: the Acoustic Seascape (/)
+
+Six stops walked sideways over a 3D sea (Welcome, Try a sample, Your delivery, Practice, Award and privacy, Start), or the
+same six as one page with "Read all at once" (top right; remembered in localStorage `l2s-home-view`, listed in /privacy).
+Moves with the wheel, drag, swipe, left/right, Page Up/Down, Home/End, and the rail. Wheel down at the last stop goes on to
+the footer. Less motion starts on the one-page view. Each stop has an address (`/#sample`, `/#practice`...); `/#today` still works.
+
+Two things to try, with no account, server call or cost: **Make a card** (kind of speech + topic; the particles gather into a fixed, made-up
+card labelled as one) and **With coaching / Just the transcript** (the sample result, laid out like the real results page).
+
+The scene is fetched only on `/`, after the page has loaded and gone quiet (about 150 KB zipped, mostly three.js). It starts at a modest sharpness and
+adjusts every 45 frames (never above 1.75), pauses when hidden or scrolled away, and is thrown away completely when you leave.
+
+| Piece | File |
+|---|---|
+| The words and links | `app/(app)/page.tsx` |
+| The walk, rail, view switch, starting and stopping the scene | `components/home/sea/sea-shell.tsx` |
+| Styles (this page only) | `components/home/sea/sea.css` |
+| One-page or sideways, and the script that decides before the first paint | `components/home/sea/view.ts`, `view-script.ts` |
+| The 3D scene, its shaders and its light at each stop | `components/home/sea/scene/{world,shaders,moods}.ts` |
+| Still picture (no WebGL, less motion, data saver) | `components/home/sea/still.tsx` |
+| Make a card, coaching switch, parts of a stop | `components/home/sea/{sandbox,coaching-switch,parts}.tsx` |
+| The walk's maths and the made-up cards | `lib/home/walk.ts`, `lib/home/example-card.ts` |
+| Tests | `tests/home-walk.test.ts` |
+
 ## Topic of the day (home, Impromptu, results page)
 
 - One impromptu topic for everyone each day, numbered from day #1 = 2026-12-24, changing at the person's local
