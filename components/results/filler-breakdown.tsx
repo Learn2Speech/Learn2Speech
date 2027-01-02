@@ -1,6 +1,6 @@
 // Results page: "Your filler words": the answer in a sentence ("“Um” is 70% of your filler words. 3 fewer than
 // your last take."), then a bar per word with its count, its share (from 5 fillers up) and the change since the
-// last take. All from lib/metrics/filler-breakdown.ts. Shown under the three numbers, with the coaching beside it.
+// last take. All from lib/metrics/filler-breakdown.ts. Shown beside "Pace across the take", as the detail behind the three numbers.
 import { FILLER_WORDS } from "@/lib/metrics/fillers";
 import { fillerBreakdown, type Previous } from "@/lib/metrics/filler-breakdown";
 import type { FillerHit } from "@/lib/metrics/types";
@@ -33,7 +33,7 @@ export default function FillerBreakdown({ fillers, createdAt, durationMs, previo
   const max = Math.max(...b.rows.map((r) => Math.max(r.count, r.before ?? 0)), 1);
 
   return (
-    <section aria-labelledby="filler-breakdown">
+    <section aria-labelledby="filler-breakdown" className="min-w-0">
       <div>
         <h2 id="filler-breakdown" className="text-2xl font-semibold">Your filler words</h2>
         <p className="mt-2 max-w-[60ch] text-lg">{b.headline}</p>

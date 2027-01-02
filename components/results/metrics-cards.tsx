@@ -1,5 +1,5 @@
-// The three numbers we measured, each plotted on its own scale so you can see where you landed
-// against the target, instead of a bare number. The bands below are the same cutoffs
+// The three numbers we measured, as rows beside "What to work on". Each is plotted on its own scale so you can see
+// where you landed against the target, instead of a bare number. The bands below are the same cutoffs
 // lib/metrics/describe.ts uses for the rating, so the picture and the words always agree.
 // Display only: the math and the ratings live in lib/metrics.
 import HelpTip from "@/components/help/help-tip";
@@ -65,38 +65,48 @@ type ReadoutProps = {
   aside?: string | null; // a muted line under the note: what it tends to mean, and where it came from
 };
 
+// One number as a row: its dial on the left, what it means on the right, anything longer underneath.
 function Readout({ help, label, value, unit, rating, target, gauge, goal, note, aside }: ReadoutProps) {
   return (
-    <div className="text-center">
-      <div className="mb-4 flex items-center justify-center gap-1 pl-9"><p className="text-lg font-semibold">{label}</p><HelpTip topic={help} /></div>
-      {/* the number sits inside its dial */}
-      <div className="relative mx-auto flex aspect-[200/112] w-full max-w-64 flex-col items-center justify-end">
-        {gauge && <Gauge {...gauge} />}
-        <p className="text-6xl leading-none font-bold tracking-[-0.04em] tabular-nums">
-          {/* counts up to it (globals.css); screen readers get the number itself */}
-          {typeof value === "number" ? <><span className="sr-only">{value}</span><span aria-hidden="true" className="count-up" style={{ "--to": value } as React.CSSProperties} /></> : value}
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">{unit}</p>
+    <li>
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-4 py-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-6">
+        {/* the number sits inside its dial, with its unit under it so three digits never touch the arc */}
+        <div className="text-center">
+          <div className="relative flex aspect-[200/112] w-full items-end justify-center">
+            {gauge && <Gauge {...gauge} />}
+            <p className="text-3xl leading-none font-bold tracking-[-0.04em] tabular-nums sm:text-5xl">
+              {/* counts up to it (globals.css); screen readers get the number itself */}
+              {typeof value === "number" ? <><span className="sr-only">{value}</span><span aria-hidden="true" className="count-up" style={{ "--to": value } as React.CSSProperties} /></> : value}
+            </p>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">{unit}</p>
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1"><h3 className="text-base text-muted-foreground">{label}</h3><HelpTip topic={help} /></div>
+          <p className="text-lg leading-snug font-semibold">{rating.label}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{target}</p>
+        </div>
+        {(goal || note || aside) && (
+          <div className="col-span-2 mt-3 space-y-1">
+            {/* the personal goal sits beside the coaching target: hit or miss in words, with an icon, never colour alone */}
+            {goal && (
+              <p className="flex items-start gap-1.5">
+                {goal.met === true && <Check className="mt-0.5 size-4.5 shrink-0 text-green-800 dark:text-green-400" aria-hidden="true" />}
+                {goal.met === false && <X className="mt-0.5 size-4.5 shrink-0 text-destructive" aria-hidden="true" />}
+                <span>
+                  <span className="text-muted-foreground">Your goal, {goal.target}: </span>
+                  <span className={cn("font-semibold", goal.met === true ? "text-green-800 dark:text-green-400" : goal.met === false ? "text-destructive" : "font-normal text-muted-foreground")}>
+                    {goal.met === true ? "Met" : goal.met === false ? `Missed, ${goal.detail.charAt(0).toLowerCase()}${goal.detail.slice(1)}` : goal.detail}
+                  </span>
+                </span>
+              </p>
+            )}
+            {note && <p className="max-w-[60ch]">{note}</p>}
+            {aside && <p className="max-w-[60ch] text-sm text-muted-foreground">{aside}</p>}
+          </div>
+        )}
       </div>
-      <p className="mt-4 text-lg font-semibold">{rating.label}</p>
-      {/* the goal: one size up from a caption so it gets read, still muted so the number stays the star */}
-      <p className="mt-0.5 text-base text-muted-foreground">{target}</p>
-      {note && <p className="mx-auto mt-2 max-w-[28ch] text-base text-pretty">{note}</p>}
-      {aside && <p className="mx-auto mt-1 max-w-[34ch] text-sm text-pretty text-muted-foreground">{aside}</p>}
-      {/* the personal goal sits beside the coaching target: hit or miss in words, with an icon, never colour alone */}
-      {goal && (
-        <p className="mt-2 flex items-start justify-center gap-1.5 text-base">
-          {goal.met === true && <Check className="mt-0.5 size-4.5 shrink-0 text-green-800 dark:text-green-400" aria-hidden="true" />}
-          {goal.met === false && <X className="mt-0.5 size-4.5 shrink-0 text-destructive" aria-hidden="true" />}
-          <span>
-            <span className="text-muted-foreground">Your goal, {goal.target}: </span>
-            <span className={cn("font-semibold", goal.met === true ? "text-green-800 dark:text-green-400" : goal.met === false ? "text-destructive" : "font-normal text-muted-foreground")}>
-              {goal.met === true ? "Met" : goal.met === false ? `Missed, ${goal.detail.charAt(0).toLowerCase()}${goal.detail.slice(1)}` : goal.detail}
-            </span>
-          </span>
-        </p>
-      )}
-    </div>
+    </li>
   );
 }
 
@@ -127,7 +137,7 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
   const checks = goals ? checkGoals(metrics, durationMs, goals, typedTopic) : null;
   return (
     <>
-    <div className="grid gap-12 py-4 sm:grid-cols-3 sm:gap-8">
+    <ul className="rows mt-3">
       <Readout
         help="pace"
         label="Pace"
@@ -168,9 +178,9 @@ export default function MetricsCards({ metrics, durationMs, pace = DEFAULT_PACE,
         note={pauseSplit?.summary}
         aside={pauseSplit?.detail}
       />
-    </div>
+    </ul>
     {goals && (
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-sm text-muted-foreground">
         {hasGoals(goals) ? "Your goals are set on the Progress page. " : "Want your own targets? "}
         <Link href="/progress#goals-heading" className="font-medium text-foreground underline underline-offset-4">
           {hasGoals(goals) ? "Change your goals" : "Set personal goals"}

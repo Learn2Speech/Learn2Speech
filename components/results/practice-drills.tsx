@@ -1,5 +1,5 @@
 // "Practice drill": one or two short exercises picked by code from this take's numbers (lib/drills), shown
-// right after the coach's feedback. Labelled as coming from the numbers, so it reads as an extra to the
+// right under the coach's feedback and the three numbers. Labelled as coming from the numbers, so it reads as an extra to the
 // coach's tips, not a second opinion. Nothing shows for takes too short to measure.
 import Link from "next/link";
 import { Timer } from "lucide-react";
@@ -25,10 +25,10 @@ export default function PracticeDrills({ drills, href, tooShort }: {
         </p>
       </div>
       {drills.length > 0 && (
-        <ol className="mt-4 space-y-3">
+        <ol className={`mt-4 grid gap-3 ${many ? "lg:grid-cols-2" : ""}`}>
           {drills.map((drill, i) => (
             // the first drill is the one to do; a second is plain, so there's only one tinted box
-            <li key={drill.kind} className={i === 0 ? "rounded-[1.75rem] bg-pair p-5" : "px-5 pt-4"}>
+            <li key={drill.kind} className={i === 0 ? "rounded-[1.75rem] bg-pair p-5 sm:p-6" : "p-5 sm:p-6"}>
               <h3 className="text-lg font-semibold">{drill.title}</h3>
               <p className="mt-1 text-sm text-foreground/80">{drill.measured}</p>
               <p className="mt-3 max-w-[65ch]">{drill.exercise}</p>

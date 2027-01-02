@@ -48,7 +48,7 @@ export default function DailyTake({ id, topic, createdAt, squares, takes }: {
   }
 
   return (
-    <section aria-labelledby="daily-take" className="mb-10 rounded-[1.75rem] bg-accent p-6 sm:p-8 print:hidden">
+    <section aria-labelledby="daily-take" className="print:hidden">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="daily-take" className="flex items-center gap-2 text-xl font-semibold">
@@ -61,7 +61,7 @@ export default function DailyTake({ id, topic, createdAt, squares, takes }: {
           </p>
         </div>
         {counted ? (
-          <Button variant="outline" onClick={share} className="h-12 bg-background px-6 text-base">
+          <Button variant="outline" onClick={share} className="h-12 px-6 text-base">
             <IconSwap swapped={copied === "copied"} from={Copy} to={Check} />
             <span aria-live="polite">{copied === "copied" ? "Copied" : "Share your grid"}</span>
           </Button>
@@ -73,7 +73,7 @@ export default function DailyTake({ id, topic, createdAt, squares, takes }: {
         <>
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {squares.map((s) => (
-              <li key={s.label} className="flex items-center gap-3 rounded-2xl bg-background p-3">
+              <li key={s.label} className="flex items-center gap-3">
                 <span aria-hidden="true" className={cn("size-8 shrink-0 rounded-lg", TONE[s.rating.tone].box)} />
                 <span className="min-w-0">
                   <span className="block font-semibold">{s.label}</span>

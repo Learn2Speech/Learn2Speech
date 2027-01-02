@@ -11,9 +11,9 @@ import { useBarHeight } from "@/components/use-bar-height";
 
 const STEPS = [
   { target: "headline", title: "The headline", text: "First you see the coach's short summary: the main thing to know about this run." },
-  { target: "metrics", title: "Your three numbers", text: "Pace, filler words and long pauses. The orange tick is where you landed; the teal stretch is the range to aim for." },
+  { target: "feedback", title: "What to work on", text: "The heart of the page: what to fix, with the most important first. What went well is close by." },
+  { target: "metrics", title: "Your three numbers", text: "Pace, filler words and long pauses. The orange dot is where you landed; the teal stretch is the range to aim for." },
   { target: "timeline", title: "Where it happened", text: "The whole recording from left to right. Orange bars are filler words, and gaps are silence." },
-  { target: "feedback", title: "Your coaching", text: "What went well, then what to work on, with the most important fix first." },
   { target: "transcript", title: "Your words", text: "Everything you said, with each filler word and long pause marked where it happened." },
 ];
 

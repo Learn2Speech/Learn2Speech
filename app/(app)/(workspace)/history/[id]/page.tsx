@@ -117,19 +117,19 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
       previous: compareWith?.metrics ? { metrics: compareWith.metrics, durationMs: compareWith.duration_ms ?? 0 } : null,
       name: recording.original_name, topic: impromptu?.topic || typedTopic?.topic || null, createdAt: recording.created_at,
     };
+    const redo = earlier?.metrics && earlier.feedback ? (
+      <RedoCompare earlierId={earlier.id} earlierName={earlier.original_name}
+        earlier={{ metrics: earlier.metrics, feedback: earlier.feedback, durationMs: earlier.duration_ms ?? 0 }}
+        current={{ metrics: recording.metrics, feedback: recording.feedback, durationMs: recording.duration_ms ?? recording.transcript.durationMs }} />
+    ) : null;
     return (
       <>
         {renderHeader(share)}
-        {daily}
-        {earlier?.metrics && earlier.feedback ? (
-          <RedoCompare earlierId={earlier.id} earlierName={earlier.original_name}
-            earlier={{ metrics: earlier.metrics, feedback: earlier.feedback, durationMs: earlier.duration_ms ?? 0 }}
-            current={{ metrics: recording.metrics, feedback: recording.feedback, durationMs: recording.duration_ms ?? recording.transcript.durationMs }} />
-        ) : (
-          previous && <SinceLastTime current={recording.metrics} previous={previous} />
-        )}
         <ResultsView metrics={recording.metrics} feedback={recording.feedback} transcript={recording.transcript} impromptu={impromptu} goals={goals}
           createdAt={recording.created_at} previous={previousFillers} recordingId={recording.id} name={recording.original_name}
+          // a redo gets the full side-by-side table instead of the short "since last time" line
+          since={!redo && previous && <SinceLastTime current={recording.metrics} previous={previous} />}
+          followUp={<>{redo}{daily}</>}
           qa={qa && (
             <QaIfWanted keep={Boolean(qa.active) || qa.done.length > 0 || qa.flags.length > 0}>
               <QaEntry recordingId={recording.id} active={qa.active} done={qa.done} flags={qa.flags} left={qa.left} />
@@ -179,13 +179,14 @@ async function RecordingResults({ params }: { params: Promise<{ id: string }> })
 // Gray placeholders shaped like the results while they load.
 function ResultsSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <Skeleton className="h-9 w-2/3" />
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-[1.75rem]" />)}
+      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <Skeleton className="h-112 rounded-[1.75rem]" />
+        <div className="space-y-6">
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-[1.75rem]" />)}
+        </div>
       </div>
-      <Skeleton className="h-28 rounded-[1.75rem]" />
-      <Skeleton className="h-64 rounded-[1.75rem]" />
     </div>
   );
 }
