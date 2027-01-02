@@ -5,6 +5,7 @@ export const PAGE_NAMES: Record<string, string> = {
   upload: "Practice",
   record: "Practice",
   impromptu: "Practice",
+  interview: "Interview practice",
   history: "History",
   progress: "Progress",
   contact: "Contact us",

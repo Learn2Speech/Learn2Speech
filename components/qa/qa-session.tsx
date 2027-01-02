@@ -4,8 +4,10 @@
 // it's written: scores, an answer checklist, what worked, the one fix, a line said better, a model answer in four
 // parts, and a practice step. Flag, Try again (once per question), Next; a summary with a plan at the end.
 // Costs and limits: lib/qa/limits.ts and lib/qa/voice-limits.ts. The server does all the checking.
+// One screen for both kinds of round: questions about a recording (app/questions/[id]) and interview practice
+// (app/interview), which differ only in their setup, checklist, level names and where Exit goes.
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, AudioLines, Check, ChevronDown, Flag, Mic, Play, RotateCcw, SkipForward, Square, X } from "lucide-react";
 import Coach, { type CoachState } from "@/components/qa/coach";
 import { useAnswerRecorder } from "@/components/qa/use-answer-recorder";
@@ -13,6 +15,7 @@ import { useCoachVoice, type CoachVoice } from "@/components/qa/use-coach-voice"
 import VoicePanel from "@/components/qa/voice-panel";
 import { Rating } from "@/components/results/impromptu-review";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import Segments from "@/components/ui/segments";
 import { playSound } from "@/components/ui-sounds";
 import { useLeaveWarning } from "@/components/leave-page";
@@ -20,9 +23,10 @@ import { countChecks, moodOf, MOOD_WORDS, partialEvaluation, type Mood, type Par
 import { QA_USER_DAILY_ROUNDS, sizesThatFit, type QaLeft } from "@/lib/qa/limits";
 import { latestAnswers, roundSummary } from "@/lib/qa/summary";
 import {
-  CHECKS, DIFFICULTIES, DIFFICULTY_NAMES, MAX_ATTEMPTS, MODEL_PARTS, ROUND_SIZES, SCORE_PARTS,
-  type AnswerRow, type Check as CheckKey, type Difficulty, type Evaluation, type ModelAnswer, type RoundRow, type RoundSize, type Score,
+  checksFor, DIFFICULTIES, DIFFICULTY_NAMES, MAX_ATTEMPTS, modelPartsFor, ROUND_SIZES, SCORE_PARTS,
+  type AnswerRow, type Check as CheckKey, type Difficulty, type Evaluation, type ModelAnswer, type QaKind, type RoundRow, type RoundSize, type Score,
 } from "@/lib/qa/types";
+import { INTERVIEW_LEVELS, INTERVIEW_TYPE_NAMES, INTERVIEW_TYPES, MAX_PURPOSE_CHARS, type InterviewType } from "@/lib/interview/bank";
 import { cn } from "@/lib/utils";
 
 type Stage = "setup" | "starting" | "paused" | "asking" | "ready" | "recording" | "sending" | "feedback" | "problem" | "summary";
@@ -34,18 +38,31 @@ const READY_SECONDS = 3;
 const WARN_SECONDS = 10;
 const RING = 2 * Math.PI * 54;
 
+// What the rounds are about: one recording, or interview practice (the type is picked on the setup screen)
+export type SessionContext =
+  | { kind: "speech"; recordingId: string; topic: string | null } // topic: none for Record or Upload without one
+  | { kind: "interview"; type: InterviewType | null; purpose: string | null };
+
 export type SessionProps = {
-  recordingId: string;
-  topic: string | null; // none for a Record or Upload recording without a topic
+  context: SessionContext;
   round: (RoundRow & { answers: AnswerRow[] }) | null; // an unfinished round to resume, or a finished one to review
-  flagged: string[]; // the flagged questions of this speech
+  flagged: string[]; // the flagged questions of this speech, or of interview practice
   left: QaLeft;
   startFlagged: boolean;
+  below?: ReactNode; // shown under the setup screen (interview: past rounds)
 };
+
+// the round's kind, for the parts deep in the screen that differ (checklist, model answer names, level names)
+const KindContext = createContext<QaKind>("speech");
+const levelsFor = (kind: QaKind) => (kind === "interview" ? INTERVIEW_LEVELS : DIFFICULTIES);
 
 const questionClip = (round: RoundRow, i: number) => ({ text: round.questions[i]?.text ?? "", src: `/api/qa/voice?what=question&round=${round.id}&i=${i}` });
 
-export default function QaSession({ recordingId, topic, round: initial, flagged: initialFlagged, left: initialLeft, startFlagged }: SessionProps) {
+export default function QaSession({ context, round: initial, flagged: initialFlagged, left: initialLeft, startFlagged, below }: SessionProps) {
+  const kind = context.kind;
+  const exitHref = context.kind === "speech" ? `/history/${context.recordingId}` : "/";
+  const [interviewType, setInterviewType] = useState<InterviewType>(context.kind === "interview" ? context.type ?? "college" : "college");
+  const [purpose, setPurpose] = useState(context.kind === "interview" ? context.purpose ?? "" : "");
   const voice = useCoachVoice();
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [stage, setStage] = useState<Stage>(initial ? (initial.status === "done" ? "summary" : "paused") : "setup");
@@ -278,7 +295,8 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
     let body: { round?: RoundRow; error?: string } = {};
     try {
       const response = await fetch("/api/qa/rounds", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ recordingId, difficulty, count, fromFlags }) });
+        body: JSON.stringify(context.kind === "speech" ? { recordingId: context.recordingId, difficulty, count, fromFlags }
+          : { kind: "interview", interviewType, purpose, difficulty, count, fromFlags }) });
       body = await response.json();
     } catch { /* shown below */ }
     if (!body.round) {
@@ -286,7 +304,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
       setStage("setup");
       return;
     }
-    if (!fromFlags) setLeft((l) => ({ ...l, roundsLeft: Math.max(0, l.roundsLeft - 1) }));
+    if (!fromFlags && kind === "speech") setLeft((l) => ({ ...l, roundsLeft: Math.max(0, l.roundsLeft - 1) })); // interview rounds use none
     const started = { ...body.round, answers: [] };
     setRound(started);
     setAnswers([]);
@@ -355,10 +373,12 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
   const feedbackAnswer: Pick<AnswerRow, "transcript" | "duration_ms" | "filler_count"> | null = stage === "feedback" && current ? current
     : live.heard ? { transcript: live.heard.text, duration_ms: live.heard.seconds * 1000, filler_count: live.heard.fillers } : null;
 
+  const canNewRound = (kind === "interview" || left.roundsLeft > 0) && sizes.length > 0;
   return (
+    <KindContext value={kind}>
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 pt-4 pb-10 sm:px-8">
       <header className="flex items-center justify-between gap-3">
-        <Link href={`/history/${recordingId}`} className={buttonVariants({ variant: "ghost" })} onClick={() => { voice.stop(); recorder.cancel(); }}>
+        <Link href={exitHref} className={buttonVariants({ variant: "ghost" })} onClick={() => { voice.stop(); recorder.cancel(); }}>
           <ArrowLeft /> Exit
         </Link>
         {round && stage !== "setup" && stage !== "summary" && stage !== "starting" && (
@@ -380,17 +400,21 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
 
       <main id="main" className="mt-2 flex flex-1 flex-col gap-6">
         {stage === "setup" || stage === "starting" ? (
-          <Setup topic={topic} difficulty={difficulty} setDifficulty={setDifficulty} count={sizes.includes(count) ? count : (sizes[sizes.length - 1] ?? 3)}
+          <>
+          <Setup topic={context.kind === "speech" ? context.topic : null} difficulty={difficulty}
+            interview={kind === "interview" ? { type: interviewType, setType: setInterviewType, purpose, setPurpose } : null} setDifficulty={setDifficulty} count={sizes.includes(count) ? count : (sizes[sizes.length - 1] ?? 3)}
             setCount={setCount} sizes={sizes} left={left} flaggedCount={flaggedCount} starting={stage === "starting"}
             preferFlagged={startFlagged} onStart={start} problem={problem} focusRef={focusTarget} voice={voice} onVoice={() => setVoiceOpen(true)} />
+          {stage === "setup" && below}
+          </>
         ) : stage === "summary" && round ? (
-          <Summary round={round} answers={answers} flagged={flagged} onFlag={toggleFlag} flagError={flagError} recordingId={recordingId} voice={voice}
-            canStart={left.roundsLeft > 0 && sizes.length > 0} canFlagged={flaggedCount > 0 && flaggedCount <= left.answersLeft}
+          <Summary round={round} answers={answers} flagged={flagged} onFlag={toggleFlag} flagError={flagError} exitHref={exitHref} voice={voice}
+            canStart={canNewRound} canFlagged={flaggedCount > 0 && flaggedCount <= left.answersLeft}
             onNew={() => { setProblem(null); setStage("setup"); }} onFlagged={() => void start(true)} focusRef={focusTarget} />
         ) : round && question ? (
           <>
             <div className="text-center">
-              <p className="text-sm text-muted-foreground">{DIFFICULTIES[round.difficulty].label} · {limit} seconds to answer{attempt === 2 ? " · second try" : ""}</p>
+              <p className="text-sm text-muted-foreground">{levelsFor(kind)[round.difficulty].label} · {limit} seconds to answer{attempt === 2 ? " · second try" : ""}</p>
               <h1 ref={focusTarget} tabIndex={-1} dir="auto" className="mx-auto mt-2 max-w-[34ch] text-2xl leading-snug font-semibold text-balance outline-none sm:text-3xl">
                 {question.text}
               </h1>
@@ -477,6 +501,7 @@ export default function QaSession({ recordingId, topic, round: initial, flagged:
         ) : null}
       </main>
     </div>
+    </KindContext>
   );
 }
 
@@ -493,13 +518,17 @@ function viewOfPartial(p: PartialEvaluation): View {
   return { ...p };
 }
 
-function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left, flaggedCount, starting, preferFlagged, onStart, problem, focusRef, voice, onVoice }: {
-  topic: string | null; difficulty: Difficulty; setDifficulty: (d: Difficulty) => void; count: RoundSize; setCount: (n: RoundSize) => void;
+type InterviewSetup = { type: InterviewType; setType: (t: InterviewType) => void; purpose: string; setPurpose: (p: string) => void };
+
+function Setup({ topic, interview, difficulty, setDifficulty, count, setCount, sizes, left, flaggedCount, starting, preferFlagged, onStart, problem, focusRef, voice, onVoice }: {
+  topic: string | null; interview: InterviewSetup | null; difficulty: Difficulty; setDifficulty: (d: Difficulty) => void; count: RoundSize; setCount: (n: RoundSize) => void;
   sizes: RoundSize[]; left: QaLeft; flaggedCount: number; starting: boolean; preferFlagged: boolean;
   onStart: (fromFlags: boolean) => void; problem: Problem | null; focusRef: React.RefObject<HTMLHeadingElement | null>;
   voice: CoachVoice; onVoice: () => void;
 }) {
-  const canStart = left.roundsLeft > 0 && sizes.length > 0 && !starting;
+  // interview rounds come from our own question bank, so they use none of today's rounds, only answers
+  const canStart = (interview || left.roundsLeft > 0) && sizes.length > 0 && !starting && left.blocked !== "off";
+  const levels = interview ? INTERVIEW_LEVELS : DIFFICULTIES;
   const canFlagged = flaggedCount > 0 && flaggedCount <= left.answersLeft && !starting && left.blocked === null;
   const hidden = ROUND_SIZES.filter((n) => !sizes.includes(n));
   const voiceName = !voice.on ? "Off" : voice.voices.find((v) => v.id === voice.choice)?.name
@@ -507,15 +536,32 @@ function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left,
   return (
     <div className="space-y-5 sm:space-y-7">
       <div className="text-center">
-        <h1 ref={focusRef} tabIndex={-1} className="text-3xl font-bold outline-none sm:text-4xl">Ready for questions?</h1>
-        <p className="mx-auto mt-2 max-w-[50ch] text-muted-foreground">{topic ? <>About your speech on &ldquo;{topic}&rdquo;.</> : "About the speech you just practiced."} The coach asks out loud, you answer out loud.</p>
+        <h1 ref={focusRef} tabIndex={-1} className="text-3xl font-bold outline-none sm:text-4xl">{interview ? "Interview practice" : "Ready for questions?"}</h1>
+        <p className="mx-auto mt-2 max-w-[50ch] text-muted-foreground">
+          {interview ? "Real interview questions, no speech first." : topic ? <>About your speech on &ldquo;{topic}&rdquo;.</> : "About the speech you just practiced."} The coach asks out loud, you answer out loud.
+        </p>
       </div>
       <div className="space-y-5 rounded-[1.75rem] bg-accent p-5 sm:space-y-6 sm:p-8">
+        {interview && (
+          <>
+            <div className="space-y-2">
+              <p id="qa-type" className="text-sm font-medium">Interview for</p>
+              <Segments options={INTERVIEW_TYPE_NAMES.map((t) => [t, INTERVIEW_TYPES[t].label] as const)} value={interview.type} onChange={interview.setType}
+                labelledBy="qa-type" className="flex w-fit flex-wrap rounded-[1.25rem] bg-background p-1" itemClassName="h-10 px-4" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="qa-purpose" className="text-sm font-medium">What is it for? <span className="font-normal text-muted-foreground">(optional)</span></label>
+              <Input id="qa-purpose" value={interview.purpose} maxLength={MAX_PURPOSE_CHARS} onChange={(e) => interview.setPurpose(e.target.value)}
+                placeholder="Biology at a state college" aria-describedby="qa-purpose-hint" autoComplete="off" className="h-11 bg-background text-base" />
+              <p id="qa-purpose-hint" className="text-sm text-muted-foreground">Only the coach&apos;s feedback uses it. The questions stay the same.</p>
+            </div>
+          </>
+        )}
         <div className="space-y-2">
           <p id="qa-level" className="text-sm font-medium">Level</p>
-          <Segments options={DIFFICULTY_NAMES.map((d) => [d, DIFFICULTIES[d].label] as const)} value={difficulty} onChange={setDifficulty}
+          <Segments options={DIFFICULTY_NAMES.map((d) => [d, levels[d].label] as const)} value={difficulty} onChange={setDifficulty}
             labelledBy="qa-level" className="flex w-fit flex-wrap rounded-full bg-background p-1" itemClassName="h-10 px-4" />
-          <p className="text-muted-foreground">{DIFFICULTIES[difficulty].who}. {DIFFICULTIES[difficulty].seconds} seconds per answer.</p>
+          <p className="text-muted-foreground">{levels[difficulty].who}. {DIFFICULTIES[difficulty].seconds} seconds per answer.</p>
         </div>
         <div className="space-y-2">
           <p id="qa-count" className="text-sm font-medium">Questions</p>
@@ -533,24 +579,32 @@ function Setup({ topic, difficulty, setDifficulty, count, setCount, sizes, left,
           <Button variant="outline" className="bg-background" onClick={onVoice}><AudioLines /> Change</Button>
         </div>
         <p className="text-sm">
-          Today: {left.roundsLeft} of {QA_USER_DAILY_ROUNDS} rounds and {left.answersLeft} answers left. Each answer and each second try uses one.
+          {interview ? `Today: ${left.answersLeft} answers left. Each answer and each second try uses one.`
+            : `Today: ${left.roundsLeft} of ${QA_USER_DAILY_ROUNDS} rounds and ${left.answersLeft} answers left. Each answer and each second try uses one.`}
         </p>
       </div>
+      {interview && (
+        <p className="rounded-2xl bg-pair px-4 py-3">
+          Interview answers can be personal. Talk about school, activities and goals, and leave out things you want kept
+          private, like health or family details. Your answers&apos; audio and text go to AssemblyAI, which may use them to
+          improve its service. <Link href="/privacy" className="font-medium underline underline-offset-2">Privacy Policy</Link>
+        </p>
+      )}
       {left.blocked && (
         <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-destructive">
           {left.blocked === "off" ? "Q&A practice is switched off right now. Please try again later." : "Learn2Speech has reached its free limit for Q&A today. Please try again tomorrow."}
         </p>
       )}
-      {!left.blocked && left.roundsLeft === 0 && (
+      {!left.blocked && !interview && left.roundsLeft === 0 && (
         <p className="rounded-2xl bg-pair px-4 py-3">You&apos;ve used today&apos;s {QA_USER_DAILY_ROUNDS} rounds. A round opens again 24 hours after you started one.{flaggedCount ? " Flagged questions still work." : ""}</p>
       )}
-      {!left.blocked && left.roundsLeft > 0 && sizes.length === 0 && (
+      {!left.blocked && (interview || left.roundsLeft > 0) && sizes.length === 0 && (
         <p className="rounded-2xl bg-pair px-4 py-3">You&apos;ve used today&apos;s answers. They open again 24 hours after each one.</p>
       )}
       {problem && <p role="alert" className="shake rounded-2xl bg-destructive/10 px-4 py-3 text-destructive">{problem.message}</p>}
       <div className={cn("flex flex-wrap justify-center gap-3", preferFlagged && "flex-row-reverse")}>
         <Button className="h-12 px-6 text-base" disabled={!canStart} onClick={() => onStart(false)}>
-          {starting ? "Writing your questions..." : `Start ${count} questions`}
+          {starting ? (interview ? "Starting..." : "Writing your questions...") : `Start ${count} questions`}
         </Button>
         {flaggedCount > 0 && (
           <Button variant="outline" size="lg" className="h-12 px-6" disabled={!canFlagged} onClick={() => onStart(true)}>
@@ -580,11 +634,12 @@ function Tick({ met, label, note }: { met: boolean | undefined; label: string; n
 }
 
 function ModelParts({ model, stronger }: { model: Partial<ModelAnswer>; stronger?: string }) {
-  const hasParts = MODEL_PARTS.some(([key]) => model[key]);
+  const parts = modelPartsFor(useContext(KindContext));
+  const hasParts = parts.some(([key]) => model[key]);
   if (!hasParts) return <p className="mt-2 text-lg leading-relaxed">{stronger || <Pending />}</p>;
   return (
     <ol className="mt-3 space-y-3">
-      {MODEL_PARTS.map(([key, label, hint]) => (
+      {parts.map(([key, label, hint]) => (
         <li key={key} className="grid gap-x-4 sm:grid-cols-[7.5rem_1fr]">
           <p className="text-sm font-semibold">{label}<span className="block font-normal opacity-80 max-sm:inline max-sm:before:content-['_·_']">{hint}</span></p>
           <p className="text-lg leading-relaxed">{model[key] || <Pending />}</p>
@@ -615,6 +670,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
   canRetry: boolean; retryNote: string | null; onRetry: () => void; onNext: () => void; last: boolean;
 }) {
   const counted = countChecks(answer.duration_ms, answer.filler_count, limit);
+  const checks = checksFor(useContext(KindContext));
   const quote = view.said && view.better ? view.said : null;
   return (
     <div className="space-y-5" aria-busy={!done}>
@@ -648,7 +704,7 @@ function Feedback({ boxRef, view, answer, limit, done, voice, modelClip, flagged
         <section className="rounded-[1.75rem] bg-accent p-6">
           <h2 className="text-lg font-semibold">Answer checklist</h2>
           <ul className="mt-3 space-y-2">
-            {CHECKS.map((c) => <Tick key={c.key} met={view.checklist?.[c.key]} label={c.label} />)}
+            {checks.map((c) => <Tick key={c.key} met={view.checklist?.[c.key]} label={c.label} />)}
             {counted.map((c) => <Tick key={c.key} met={c.met} label={c.label} note={c.note} />)}
           </ul>
         </section>
@@ -706,17 +762,18 @@ function Highlight({ text, part }: { text: string; part: string | null }) {
   return <>{text.slice(0, at)}<mark className="rounded bg-primary/15 px-0.5 text-foreground">{text.slice(at, at + part.length)}</mark>{text.slice(at + part.length)}</>;
 }
 
-function Summary({ round, answers, flagged, onFlag, flagError, recordingId, voice, canStart, canFlagged, onNew, onFlagged, focusRef }: {
-  round: RoundRow; answers: AnswerRow[]; flagged: Set<string>; onFlag: (answerId: string, text: string) => void; flagError: { id: string; message: string } | null; recordingId: string; voice: CoachVoice;
+function Summary({ round, answers, flagged, onFlag, flagError, exitHref, voice, canStart, canFlagged, onNew, onFlagged, focusRef }: {
+  round: RoundRow; answers: AnswerRow[]; flagged: Set<string>; onFlag: (answerId: string, text: string) => void; flagError: { id: string; message: string } | null; exitHref: string; voice: CoachVoice;
   canStart: boolean; canFlagged: boolean; onNew: () => void; onFlagged: () => void; focusRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const limit = DIFFICULTIES[round.difficulty].seconds;
-  const summary = roundSummary(round.questions.length, answers, round.difficulty, limit);
+  const kind = useContext(KindContext);
+  const summary = roundSummary(round.questions.length, answers, round.difficulty, limit, kind);
   const latest = latestAnswers(answers);
   return (
     <div className="space-y-8">
       <div className="text-center">
-        <p className="text-sm text-muted-foreground">{DIFFICULTIES[round.difficulty].label} round · {summary.answered} of {summary.asked} answered</p>
+        <p className="text-sm text-muted-foreground">{levelsFor(kind)[round.difficulty].label} round · {summary.answered} of {summary.asked} answered</p>
         <h1 ref={focusRef} tabIndex={-1} className="mx-auto mt-2 max-w-[30ch] text-3xl font-bold text-balance outline-none">{summary.headline}</h1>
         {summary.answered > 0 && (
           <p className="mt-2 text-muted-foreground">
@@ -819,7 +876,7 @@ function Summary({ round, answers, flagged, onFlag, flagError, recordingId, voic
       </section>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Link href={`/history/${recordingId}`} className={buttonVariants({ className: "h-12 px-6 text-base" })}>Back to your results</Link>
+        <Link href={exitHref} className={buttonVariants({ className: "h-12 px-6 text-base" })}>{kind === "interview" ? "Done" : "Back to your results"}</Link>
         {canStart && <Button variant="outline" size="lg" className="h-12 px-6" onClick={onNew}>New round</Button>}
         {canFlagged && <Button variant="outline" size="lg" className="h-12 px-6" onClick={onFlagged}><Flag /> Practice flagged ({flagged.size})</Button>}
       </div>

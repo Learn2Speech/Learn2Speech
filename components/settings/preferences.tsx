@@ -78,6 +78,7 @@ export function PracticeSettings() {
       <Switch name="live_fillers_free" startsOn={false} label="Live filler counter in Record"
         hint="Either counter only starts by itself if your browser can listen without sending your voice anywhere. Otherwise, turn it on when you record." />
       <Switch name="space_shortcut" label="Space bar starts and stops recording" hint="Only on a keyboard, on Record and Impromptu." />
+      <Switch name="qa_offer" label="Q&A with your results" hint="A coach can ask you follow-up questions about a speech." />
       <QaVoice />
     </div>
   );

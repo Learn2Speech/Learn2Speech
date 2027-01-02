@@ -1,6 +1,7 @@
 // Server only: small checks the Q&A routes share. Reads go through the user's own Supabase client, so row level
 // security decides what exists for them; writes go through the admin client afterwards.
 import { impromptuFromRow } from "@/lib/impromptu/topics";
+import { readInterviewContext, type InterviewContext } from "@/lib/interview/bank";
 import { isDifficulty, type Question, type RoundRow } from "@/lib/qa/types";
 import { cleanText, MAX_QUESTION_CHARS } from "@/lib/qa/validate";
 import type { Recording } from "@/lib/recording-types";
@@ -23,6 +24,29 @@ export async function loadQaRecording(supabase: SupabaseClient, id: string) {
   const topic = impromptuFromRow(row)?.topic ?? (typeof typed === "string" ? cleanText(typed).slice(0, MAX_TOPIC_CHARS) || null : null);
   return { id: row.id, topic, speech: row.transcript.text };
 }
+
+// What a round is about, for the answer route's coach. Both kinds are found only through the person's own client:
+// a speech round needs their own finished recording (loadQaRecording, row level security), and an interview round
+// was itself read through row level security (loadRound), so only its owner gets here. Anything else: null.
+export type QaContext =
+  | { kind: "speech"; recordingId: string; topic: string | null; speech: string }
+  | { kind: "interview"; interview: InterviewContext };
+export async function loadQaContext(supabase: SupabaseClient, round: RoundRow): Promise<QaContext | null> {
+  const kind = round.kind ?? "speech";
+  if (kind === "speech") {
+    const recording = round.recording_id ? await loadQaRecording(supabase, round.recording_id) : null;
+    return recording ? { kind, recordingId: recording.id, topic: recording.topic, speech: recording.speech } : null;
+  }
+  if (kind === "interview" && round.recording_id === null) {
+    const interview = readInterviewContext(round.context);
+    return interview ? { kind, interview } : null;
+  }
+  return null;
+}
+
+// Before migration 0019 runs, the kind and context columns don't exist (42703) and recording_id can't be empty
+// (23502): interview practice then says it isn't open yet instead of failing oddly.
+export const notMigrated = (code: string | undefined) => code === "42703" || code === "23502" || code === "PGRST204";
 
 // The saved questions, checked before use (the column is jsonb)
 export function readQuestions(x: unknown): Question[] {

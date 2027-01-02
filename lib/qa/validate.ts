@@ -1,6 +1,6 @@
 // Claude's replies and anything a person said are outside our control, so they are checked here before they are
 // saved or shown. Nothing from a reply is kept unless it has exactly the shape we expect.
-import { CHECKS, type Check, type Evaluation, type ModelAnswer, type Score } from "@/lib/qa/types";
+import { CHECKS, INTERVIEW_CHECKS, type Check, type Evaluation, type ModelAnswer, type Score } from "@/lib/qa/types";
 
 export const MAX_QUESTION_CHARS = 220;
 export const MAX_REACTION_CHARS = 260;
@@ -45,11 +45,12 @@ const line = (x: unknown, max = MAX_LINE_CHARS) => (typeof x === "string" ? cut(
 // letters and digits only, for checking a quote really comes from the transcript
 const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
-function readChecklist(x: unknown): Record<Check, boolean> | undefined {
+// One kind's full set of checks (speech or interview), or nothing
+function readChecklist(x: unknown): Partial<Record<Check, boolean>> | undefined {
   if (typeof x !== "object" || x === null) return undefined;
   const c = x as Record<string, unknown>;
-  if (!CHECKS.every(({ key }) => typeof c[key] === "boolean")) return undefined;
-  return Object.fromEntries(CHECKS.map(({ key }) => [key, c[key] as boolean])) as Record<Check, boolean>;
+  const set = [CHECKS, INTERVIEW_CHECKS].find((list) => list.every(({ key }) => typeof c[key] === "boolean"));
+  return set ? Object.fromEntries(set.map(({ key }) => [key, c[key] as boolean])) : undefined;
 }
 
 // The core every evaluation needs (old saved ones too): reaction, three scores, tip, stronger
