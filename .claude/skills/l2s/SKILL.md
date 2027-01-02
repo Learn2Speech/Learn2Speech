@@ -158,7 +158,8 @@ clear enough for a ninth grader. Never invent numbers, users, prices or testimon
   itself lives in `lib/limits.ts`; never type the number into a page. The wording follows `lib/donate.ts`: it only
   says "Donate" once there is a donation page, and never promises that person a higher limit.
 - Popups use `DIALOG_CLASS` (`components/topic/topic-dialog.tsx`): way out on the left, main button on the right.
-- Results: `MetricsCards` (gauges), `SpeechTimeline` in a teal bubble, `FeedbackPanel` (numbered discs), `PracticeDrills`,
+- Results: `WorkOn` and `WentWell` (`feedback-panel.tsx`) with `MetricsCards` (gauges as rows) beside them are the centre;
+  nothing but an off-topic warning goes above them. Then `PracticeDrills`, `SpeechTimeline` in a teal bubble,
   `PaceConsistency`, `FillerBreakdown`, `TranscriptView`. `Rating` always says the word, never colour alone.
 - Charts (`components/history/progress-chart.tsx`, which also exports `Bars`): rounded bars, the newest in teal, older
   ones grey, the target as a faint band. The answer comes first in words, plus an `sr-only` sentence.
@@ -336,6 +337,11 @@ The legal pages are `/privacy`, `/terms` and `/accessibility`, all linked in the
 Newest first: date, what changed, why, where. Entries from before the redesign are in `HISTORY.md`; they describe the
 old look, so take the reasons from them, not the styling.
 
+- **2027-01-02: Results open on "What to work on".** It sat in a narrow side column, below the numbers. It is now the one big
+  coach bubble (summary, then the fixes), with the three numbers as rows beside it and what went well under it. Since last
+  time, redo and topic of the day moved from above the coaching to below it. Pace across the take, Q&A and topic of the day
+  lost their tint, so boxes don't pile up, and Redo is the only orange button in the results.
+  `components/results/{results-view,feedback-panel,metrics-cards}.tsx`.
 - **2027-01-01: Calm, one thing per screen.** Practice pages and results showed too much at once. Extras moved behind Options,
   Filters and More; lists and settings became rows with hairlines instead of stacked boxes; two depths (`press`, `lift`)
   replaced "no shadows ever". Record shows the topic, kind of speech, dial, voice level and Record. The kind of speech can now

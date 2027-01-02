@@ -172,7 +172,7 @@ and muted small text. If a fourth seems needed, something should be tucked away 
 
 One 90rem column with 24px gutters. On monitors wider than about 1670px the base text size grows with the screen, so the
 whole app scales up instead of sitting small in the middle. Practice pages have a side menu on wide screens and a switch on phones. Results
-pair a wide column (timeline, words, transcript) with a narrow one (what to work on, what went well, drills). Pages that
+open on what to work on, with the three numbers beside it; everything under that is full width, or two even columns. Pages that
 are read or filled in (settings, tips, legal, sign-in) keep one column of about 44rem. On phones everything stacks in
 reading order.
 
@@ -247,8 +247,11 @@ Under it, Options. While recording, only the clock, your voice and Stop stay, pl
 them on.
 
 ### Results (signature)
-The coach's summary types itself into a bubble. Three half-circle gauges show pace, fillers and pauses against their target
-ranges. The timeline is your bubble, facing the coach's advice.
+"What to work on" is the centre of the page: one large coach bubble that opens with the summary typing itself in, then
+the fixes, most important first. Beside it, never in a box, the three numbers are rows: a half-circle gauge for pace, fillers
+and pauses against its target range. What went well sits under the bubble. Everything below backs the centre up, in this order:
+both takes of a redo, drills, the detail behind the numbers, questions, your recording (your bubble), the transcript, and
+the topic or script checks. On phones it is one column: what to work on, the numbers, what went well.
 
 ### Runs left
 A sound wave with one bar for each of today's runs; used ones fade to grey. It lives in Options, and comes out onto the page when
