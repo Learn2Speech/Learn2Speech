@@ -275,6 +275,23 @@ arriving. On practice pages nothing waits for an animation. Slow, drifting motio
 nobody is waiting on; a result may count up once. All of it stops under `prefers-reduced-motion`. Sounds are quiet, can be
 muted, and stay silent while recording.
 
+## The landing page (an exception)
+
+The home page, and only the home page, may break the flat rules. It is a place: the Acoustic Seascape, a still sea with our
+logo standing in it as a monument. It may use gradients, shadows, glow and slow motion. **None of that goes anywhere else**:
+the signed-in app, the shared colour tokens and the workspace rules stay as they are. Its styles live in
+`components/home/sea/sea.css`, which only `/` loads.
+
+- **Same voice, grander room.** Same bubble, same teal and orange, same Lexend, same buttons. Orange in the scene marks one bar, the
+  beacon and the award star; the button is still the only orange thing to press.
+- **Light follows the walk.** Light theme: a pearl morning for three stops, then dusk and stars. Dark theme: moonlit mist to
+  stars. From the fourth stop the words are light in both themes.
+- **Words first.** Words, links and buttons are ordinary HTML that works before the scene loads and without it. Words sit
+  on a veil or a panel, and must pass 4.5:1 against the brightest thing that can drift behind them.
+- **Two ways through.** Sideways, six stops, or "Read all at once" as one ordinary page. Everything is in both.
+- **Nobody waits.** A walk between stops takes at most 1.1 seconds, and any press or scroll can interrupt it.
+- **Still is fine.** Less motion, no WebGL or data saver: a still drawing of the same place.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -288,7 +305,7 @@ muted, and stay silent while recording.
 ### Don't:
 - **Don't** put a line under a heading or a border around a box. Hairlines go between rows.
 - **Don't** stack tinted boxes. Use rows, or plain text with space.
-- **Don't** add a shadow to anything that isn't pressed or floating, and no gradients or blurred glass.
+- **Don't** add a shadow to anything that isn't pressed or floating, and no gradients or blurred glass (the landing page is the one exception).
 - **Don't** tuck away consent, privacy, a question we ask before a speech, or a problem.
 - **Don't** put a small label above every heading.
 - **Don't** add testimonials, user counts or prices that are not real.
